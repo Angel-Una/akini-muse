@@ -10629,6 +10629,10 @@ html body .chat-body .msg-row.ta .msg-content-line > .bubble-wrap {
   width: 150px;
   padding: 8px 8px 24px 8px;
   transform: rotate(-3.5deg);
+  /* 与右侧图标区顶部对齐：父容器 .s1-bottom-fig3 为 align-items:flex-end，
+     自定义功能图标会把图标撑大、图标区变高，底部对齐会把拍立得整体顶下去；
+     固定为顶部对齐后，拍立得位置不再随图标区高度变化而下移 */
+  align-self: flex-start;
 }
 .s1-apps-pure {
   display: flex;
@@ -11245,4 +11249,29 @@ html body .beautify-area {
 .wb-pick-group-btn:active {
   background: #e8e8e8 !important;
   color: #000 !important;
+}
+
+/* ===== 面板/页面打开淡入：对齐参考项目的顺滑打开效果。
+   仅用 opacity，不用 transform，避免影响浮层内部 fixed/absolute 子元素定位。
+   浮层从 display:none 切到显示(.show)时，该动画自动播放一次，无需改 JS。 */
+@keyframes akiniLayerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#settingsArea.show,
+#beautifyArea.show,
+#wordbankOverlay.show,
+#icityArea.show,
+#storageArea.show,
+#app-friends.show,
+#app-mail.show,
+#app-shop.show,
+#app-novel.show,
+#app-companion.show,
+#app-music.show {
+  animation: akiniLayerFadeIn 0.22s ease-out;
 }
