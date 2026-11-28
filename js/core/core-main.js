@@ -1517,52 +1517,53 @@ function j(t, e, n, i) {
             var m = 1500 + 2500 * Math.random(),
               u = Math.max(500, Math.round(1e3 * d));
             "number" == typeof n && n > 0 && (u = n);
-            var g = o.memberId || null;
-            if (
-              ((o.readTimer = setTimeout(function () {
-                o.readTimer = null;
-                try {
-                  !(function () {
-                    var t = document.getElementById("chatBody");
-                    if (t) {
-                      t.querySelectorAll(".msg-row.me[data-read-pending]").forEach(function (t) {
-                        try {
-                          f(t);
-                        } catch (t) {}
-                      });
-                      try {
-                        t.querySelectorAll(".msg-row.me").forEach(function (t) {
-                          if ("1" !== t.getAttribute("data-had-read-receipt"))
-                            try {
-                              (t.setAttribute("data-read-pending", "1"), f(t));
-                            } catch (t) {}
-                        });
-                      } catch (t) {}
-                    }
-                  })();
-                } catch (t) {}
-                if ("none" !== r.type);
-                else {
-                  try {
-                    z(t);
-                  } catch (t) {}
-                  try {
-                    window.akiniContacts.getSession(t) &&
-                      window.akiniContacts.updateSession(t, {
-                        unread: 0,
-                      });
-                  } catch (t) {}
-                  try {
-                    var e = document.getElementById("readReceiptToggle");
-                    (e && !e.classList.contains("on")) || !window.__akiniMarkLastRead || window.__akiniMarkLastRead(t);
-                  } catch (t) {}
-                }
-              }, m)),
-              "none" !== r.type)
-            ) {
+            var g = o.memberId || null,
+              _deliverAt = Math.max(u, m + 800);
+            /* 时序：消息发出后先等一会儿把消息标记「已读」，已读之后再出现
+               「对方正在输入」，最后按回复延迟把消息投递过来。 */
+            o.readTimer = setTimeout(function () {
+              o.readTimer = null;
               try {
-                t === window.akiniContacts.getActiveChatId() && !document.hidden && O(t, g);
+                !(function () {
+                  var t = document.getElementById("chatBody");
+                  if (t) {
+                    t.querySelectorAll(".msg-row.me[data-read-pending]").forEach(function (t) {
+                      try {
+                        f(t);
+                      } catch (t) {}
+                    });
+                    try {
+                      t.querySelectorAll(".msg-row.me").forEach(function (t) {
+                        if ("1" !== t.getAttribute("data-had-read-receipt"))
+                          try {
+                            (t.setAttribute("data-read-pending", "1"), f(t));
+                          } catch (t) {}
+                      });
+                    } catch (t) {}
+                  }
+                })();
               } catch (t) {}
+              if ("none" !== r.type) {
+                try {
+                  t === window.akiniContacts.getActiveChatId() && !document.hidden && O(t, g);
+                } catch (t) {}
+              } else {
+                try {
+                  z(t);
+                } catch (t) {}
+                try {
+                  window.akiniContacts.getSession(t) &&
+                    window.akiniContacts.updateSession(t, {
+                      unread: 0,
+                    });
+                } catch (t) {}
+                try {
+                  var e = document.getElementById("readReceiptToggle");
+                  (e && !e.classList.contains("on")) || !window.__akiniMarkLastRead || window.__akiniMarkLastRead(t);
+                } catch (t) {}
+              }
+            }, m);
+            if ("none" !== r.type) {
               o.timer = setTimeout(function () {
                 o.timer = null;
                 try {
@@ -1574,12 +1575,12 @@ function j(t, e, n, i) {
                     window.__akiniReportErr && window.__akiniReportErr("回复-定时器", e),
                     z(t));
                 }
-              }, u);
+              }, _deliverAt);
               try {
                 var p = (window.__akiniPendingReplyMap || {})[t];
                 p && (p.settling = !0);
               } catch (t) {}
-              o.dueAt = Date.now() + u;
+              o.dueAt = Date.now() + _deliverAt;
             }
           }
         }
@@ -9613,7 +9614,10 @@ window.__akiniCleanGhostBubbles = function (root) {
               (o > 0 || (o = 3), r >= o || (r = Math.max(o, 5)));
               var c = 1e3 * (i + Math.random() * (a - i)),
                 s = null,
-                _frCid = t;
+                _frCid = t,
+                _deliverAt = Math.max(c, n + 800);
+              /* 时序：先过一会儿模拟「已读」，已读之后再出现「对方正在输入」，
+                 最后按回复延迟把消息投递过来（与主动消息/正常回复同一套节奏）。 */
               return (
                 setTimeout(function () {
                   try {
@@ -9626,7 +9630,6 @@ window.__akiniCleanGhostBubbles = function (root) {
                           } catch (t) {}
                       });
                   } catch (t) {}
-                  // 已读后出现输入动态
                   try {
                     window.akiniContacts &&
                       window.akiniContacts.getActiveChatId &&
@@ -9642,7 +9645,7 @@ window.__akiniCleanGhostBubbles = function (root) {
                   try {
                     window.I(t, e, null, !0);
                   } catch (t) {}
-                }, c)
+                }, _deliverAt)
               );
             }
             J(window.akiniContacts ? window.akiniContacts.getActiveChatId() : null);
@@ -20306,22 +20309,43 @@ window.__akiniPatchAvatarCell = function (t, e) {
             r = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
           (o > 0 || (o = 3), r >= o || (r = Math.max(o, 7)));
           var c = Math.max(600 + 900 * Math.random(), 1e3 * (o + Math.random() * (r - o)));
-          ("number" == typeof e && e > 0 && (c = Math.max(c, e)),
-            i && O(t, null),
-            window._akiniTimer.schedule("activeMsgReply", function () {
-              if (replyRoundBusy(t)) return;
-              if (
-                window.__akiniHasReplyPool &&
-                !window.__akiniHasReplyPool(n.id || t)
-              ) {
-                R(t);
-                window.__akiniNotifyEmptyReply && window.__akiniNotifyEmptyReply();
-                return;
+          "number" == typeof e && e > 0 && (c = Math.max(c, e));
+          /* 时序：先过一会儿模拟「已读」，已读之后再出现「对方正在输入」，
+             最后按回复延迟把消息投递过来。 */
+          var m = 1500 + 2500 * Math.random(),
+            _readAt = Math.max(600, Math.min(m, c * 0.6)),
+            _deliverAt = Math.max(c, _readAt + 800);
+          setTimeout(function () {
+            try {
+              if (i) {
+                var cb = document.getElementById("chatBody");
+                cb &&
+                  cb.querySelectorAll(".msg-row.me").forEach(function (row) {
+                    if ("1" !== row.getAttribute("data-had-read-receipt"))
+                      try {
+                        (row.setAttribute("data-read-pending", "1"), f(row));
+                      } catch (t) {}
+                  });
               }
-              var l = P();
-              if (!l || "none" === l.type) return void R(t);
-              window.I(t, n, l, !0);
-            }, c));
+            } catch (t) {}
+            try {
+              i && !document.hidden && O(t, null);
+            } catch (t) {}
+          }, _readAt);
+          window._akiniTimer.schedule("activeMsgReply", function () {
+            if (replyRoundBusy(t)) return;
+            if (
+              window.__akiniHasReplyPool &&
+              !window.__akiniHasReplyPool(n.id || t)
+            ) {
+              R(t);
+              window.__akiniNotifyEmptyReply && window.__akiniNotifyEmptyReply();
+              return;
+            }
+            var l = P();
+            if (!l || "none" === l.type) return void R(t);
+            window.I(t, n, l, !0);
+          }, _deliverAt);
         }),
         (window.getContactStickersSync = function (t) {
           var e = "akini_stickers_" + t;
@@ -20375,55 +20399,25 @@ window.__akiniPatchAvatarCell = function (t, e) {
             } catch (t) {}
           return "";
         }),
-        (function t(e) {
-          if (
-            (window.__activeMsgTimer && (clearTimeout(window.__activeMsgTimer), (window.__activeMsgTimer = null)),
-            !window.__akiniToggleOn || !window.__akiniToggleOn("contactActiveMsgToggle", !1))
-          )
-            return;
-          var n = 60 * parseFloat(localStorage.getItem("akini_num_activeMsgMin") || "5") * 1e3,
-            i = 60 * parseFloat(localStorage.getItem("akini_num_activeMsgMax") || "10") * 1e3,
-            a = e ? n : n + Math.random() * Math.max(0, i - n);
-          function o() {
-            try {
-              if (!Ai.active) {
-                if (!window.akiniContacts || "function" != typeof window.akiniContacts.getContacts) return void t(!1);
-                var e = (function () {
-                  var dc = window.__akiniDefaultContact && window.__akiniDefaultContact();
-                  return dc ? dc.id : null;
-                })();
-                if (!e) return void t(!1);
-                var n = window.akiniContacts.getChatTarget(e);
-                if (!window.__akiniToggleOn("contactActiveMsgToggle", !1)) return void t(!1);
-                if (
-                  Ye() ||
-                  (Ai && Ai.active) ||
-                  !(Math.random() < window.AKR.getProb("groupCall")) ||
-                  !n ||
-                  "group" === n.type
-                )
-                  "function" == typeof window.triggerTaReplyOnce && window.triggerTaReplyOnce(e);
-                else {
-                  var i = {
-                    targetId: e,
-                  };
-                  ((i.callerName = n.name), (i.callerAvatar = n.avatar), Ve(n.name, !1, i));
-                }
-              }
-              t(!1);
-            } catch (e) {
-              (console.warn("[__amt] error", e), t(!1));
-            }
+        /* 主动消息里「随机转为视频来电」的能力，由 core 闭包提供；
+           排期与触发统一交给 app-active.js，避免两套定时器互相覆盖。 */
+        (window.__akiniMaybeActiveCall = function (e) {
+          try {
+            if (Ai && Ai.active) return !1;
+            var n =
+              window.akiniContacts && window.akiniContacts.getChatTarget
+                ? window.akiniContacts.getChatTarget(e)
+                : null;
+            if (Ye() || (Ai && Ai.active) || !(Math.random() < window.AKR.getProb("groupCall")) || !n || "group" === n.type)
+              return !1;
+            var i = {
+              targetId: e,
+            };
+            return ((i.callerName = n.name), (i.callerAvatar = n.avatar), Ve(n.name, !1, i), !0);
+          } catch (t) {
+            return !1;
           }
-          (console.log("[Akini 主动发消息] 下次调度：", (a / 6e4).toFixed(1), "分钟后触发"),
-            (window._akiniActiveMsgAction = o),
-            (window._akiniRescheduleActiveMsg = function () {
-              t(!1);
-            }),
-            (window.__activeMsgTimer = setTimeout(function () {
-              ((window.__activeMsgTimer = null), o());
-            }, a)));
-        })(!0),
+        }),
         (function () {
           var t = !1,
             e = null;
