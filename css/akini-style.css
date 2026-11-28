@@ -10633,6 +10633,7 @@ html body .chat-body .msg-row.ta .msg-content-line > .bubble-wrap {
      自定义功能图标会把图标撑大、图标区变高，底部对齐会把拍立得整体顶下去；
      固定为顶部对齐后，拍立得位置不再随图标区高度变化而下移 */
   align-self: flex-start;
+  margin-top: 10px;
 }
 .s1-apps-pure {
   display: flex;
