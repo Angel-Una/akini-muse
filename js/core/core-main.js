@@ -2454,6 +2454,7 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
                         var _h = jn.scrollHeight,
                           _st = jn.scrollTop;
                         jn.insertAdjacentHTML("afterbegin", _add);
+                        __akiniPatchChatAvatars(jn, t);
                         _starts[t] = _nextStart;
                         window.__akiniShownRows[t] = _total - _nextStart;
                         try {
@@ -2522,12 +2523,17 @@ function X(t, e) {
                   _dv > _domMaxTs && (_domMaxTs = _dv);
                 }
               } catch (_dte) {}
-            if (_domMaxTs > 0 && !window.__akiniChatLog) {
+            /* 对齐 ZY：DOM 里已有内容时走增量插入，不做全量 innerHTML 重建。
+               之前的 !window.__akiniChatLog 条件导致有 chatLog 时永远全量重建 →
+               每次打开聊天/hydrate 回调都销毁全部 DOM → 卡顿 + 图片重新加载 → 闪烁。
+               现在只要 DOM 有内容（_domMaxTs > 0）就优先增量。 */
+            if (_domMaxTs > 0) {
               var _addSrc = __akiniChatSliceAfterTs(n, _domMaxTs);
               if (_addSrc) {
                 try {
                   var _addHtml = Gt(_addSrc, e).replace(/\s*akini-jump-flash/g, "");
                   jn.insertAdjacentHTML("beforeend", _addHtml);
+                  __akiniPatchChatAvatars(jn, e);
                   try {
                     var _rowsNow = jn.querySelectorAll(".msg-row");
                     if (_rowsNow.length > 80) {
@@ -2569,6 +2575,8 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
             ((c = Gt(c, e)),
               (c = c.replace(/\s*akini-jump-flash/g, "")),
               (jn.innerHTML = c),
+              /* 在真实 DOM 上 patch 头像（替代 Gt 的 DOMParser 重路径） */
+              __akiniPatchChatAvatars(jn, e),
               V(e));
             /* 整段重渲染：底部隐藏计数归零 */
             try {
@@ -4077,70 +4085,53 @@ function Jt(t) {
         return e && e[1] ? e[1] : "";
       }
 function Gt(t, e) {
+        /* 对齐 ZY：不再走 DOMParser 解析→改头像→innerHTML 序列化 的重路径。
+           之前每次渲染都把整段聊天 HTML 解析成 DOM 树再序列化回字符串，
+           等于同一段 HTML 被解析 2 次 + 序列化 1 次，25 条消息就是几百毫秒卡顿。
+           现在直接返回原字符串，头像 patch 在真实 DOM 插入后由 __akiniPatchChatAvatars 完成。 */
+        return t;
+      }
+/* 在真实 DOM 上更新聊天头像（替代 Gt 的 DOMParser 方案） */
+function __akiniPatchChatAvatars(container, chatId) {
         try {
-          if (!t) return t;
-          if (!window.akiniContacts) return t;
-          var n = "";
+          if (!container || !window.akiniContacts) return;
+          var _myAv = "";
           try {
-            n = Jt(window.getMyAvatar ? window.getMyAvatar() : "");
-          } catch (t) {}
-          var i = n && !qt(n) ? n : "",
-            a = {};
+            _myAv = Jt(window.getMyAvatar ? window.getMyAvatar() : "");
+          } catch (_e) {}
+          var myAv = _myAv && !qt(_myAv) ? _myAv : "";
+          var contactAvMap = {};
           try {
-            (window.akiniContacts.getContacts ? window.akiniContacts.getContacts() : []).forEach(function (t) {
-              if (t && t.name) {
-                var e = "";
-                (t.avatar && /^(data:|https?:|blob:)/.test(String(t.avatar)) && (e = String(t.avatar)),
-                  e && !qt(e) && (a[String(t.name)] = e));
+            (window.akiniContacts.getContacts ? window.akiniContacts.getContacts() : []).forEach(function (c) {
+              if (c && c.name) {
+                var av = "";
+                (c.avatar && /^(data:|https?:|blob:)/.test(String(c.avatar)) && (av = String(c.avatar)),
+                  av && !qt(av) && (contactAvMap[String(c.name)] = av));
               }
             });
-          } catch (t) {}
-          var o = null;
-          try {
-            o = window.akiniContacts.getChatTarget(e);
-          } catch (t) {}
-          var r = !(!o || "group" !== o.type),
-            c = "";
-          o && !r && o.avatar && /^(data:|https?:|blob:)/.test(String(o.avatar)) && (c = String(o.avatar));
-          var s = c;
-          if (!s)
+          } catch (_e) {}
+          var target = null;
+          try { target = window.akiniContacts.getChatTarget(chatId); } catch (_e) {}
+          var isGroup = !(!target || "group" !== target.type);
+          var taAv = "";
+          target && !isGroup && target.avatar && /^(data:|https?:|blob:)/.test(String(target.avatar)) && (taAv = String(target.avatar));
+          if (!taAv && !isGroup)
             try {
-              var l = window.akiniContacts.getChatTarget(e);
-              l &&
-                "group" !== l.type &&
-                l.avatar &&
-                /^(data:|https?:|blob:)/.test(String(l.avatar)) &&
-                (s = String(l.avatar));
-            } catch (t) {}
-          if (!s)
-            try {
-              var _tag = window.getTaAvatar ? window.getTaAvatar(e) : "";
-              if (_tag) {
-                var _tas = Jt(_tag);
-                if (_tas && !qt(_tas)) s = _tas;
-              }
-            } catch (t) {}
-          if ((s && qt(s) && (s = ""), !i && !Object.keys(a).length && !s)) return t;
-          var d = new DOMParser().parseFromString(t, "text/html"),
-            u = !1;
-          return (
-            i &&
-              d.querySelectorAll(".msg-row.me .msg-avatar img").forEach(function (t) {
-                if (t.getAttribute("src") !== i) {
-                  (t.setAttribute("src", i), (u = !0));
-                }
-              }),
-            d.querySelectorAll(".msg-row.other .msg-avatar img").forEach(function (t) {
-              var e = t.closest ? t.closest(".msg-avatar") : null,
-                n = (e && e.getAttribute("data-sender-name")) || "",
-                i = (n && a[n]) || (r ? "" : s) || "";
-              i && t.getAttribute("src") !== i && (t.setAttribute("src", i), (u = !0));
-            }),
-            u ? d.body.innerHTML : t
-          );
-        } catch (e) {
-          return t;
-        }
+              var _tag = window.getTaAvatar ? window.getTaAvatar(chatId) : "";
+              if (_tag) { var _tas = Jt(_tag); if (_tas && !qt(_tas)) taAv = _tas; }
+            } catch (_e) {}
+          if (taAv && qt(taAv)) taAv = "";
+          if (myAv)
+            container.querySelectorAll(".msg-row.me .msg-avatar img").forEach(function (img) {
+              if (img.getAttribute("src") !== myAv) img.setAttribute("src", myAv);
+            });
+          container.querySelectorAll(".msg-row.other .msg-avatar img").forEach(function (img) {
+            var wrap = img.closest ? img.closest(".msg-avatar") : null;
+            var senderName = (wrap && wrap.getAttribute("data-sender-name")) || "";
+            var src = (senderName && contactAvMap[senderName]) || (isGroup ? "" : taAv) || "";
+            if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+          });
+        } catch (_e) {}
       }
 function Ut() {
         try {
@@ -23381,7 +23372,32 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 oe(t.url, n ? "fetch-retry" : "fetch"),
                 Promise.resolve()
               );
-            return e || n || !le(t) ? r() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
+            return e || n || !le(t) ? neFirst() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
+            /* 登录态优先走自建后端取歌：_akiniNeSongUrl 带会话 cookie，VIP 歌曲可拿完整版。
+               原实现只打公共代理 /song/url，公共转发拿不到 VIP 播放地址，
+               导致"账号已是 VIP、自己播放正常，联系人切歌却提示 VIP 不可播放"。
+               取不到再回退原公共代理逻辑，未登录/无版权时行为与之前一致。 */
+            function neFirst() {
+              var ck = "";
+              try {
+                ck = localStorage.getItem("akini_netease_cookie") || "";
+              } catch (e) {}
+              if (ck && "function" == typeof window._akiniNeSongUrl)
+                return window._akiniNeSongUrl(t.id).then(
+                  function (res) {
+                    if (i !== window.__akiniWtGen) return;
+                    if (res && res.url) {
+                      var u = String(res.url).replace(/^http:\/\//i, "https://");
+                      return (V = u), (X = Date.now()), (Q = t.id), void oe(u, n ? "fetch-retry" : "fetch");
+                    }
+                    return r();
+                  },
+                  function () {
+                    return r();
+                  },
+                );
+              return r();
+            }
             function r() {
               var a = "";
               try {
