@@ -503,7 +503,9 @@
           row.innerHTML =
             '<div class="msg-content-line"><div class="bubble shop-card-bubble" id="' +
             cardId +
-            '">' +
+            '" onclick="window.__shopOpenReceiveDetail(\'' +
+            orderId +
+            "')\">" +
             '<div class="shop-card-bubble-inner">' +
             iconHtml +
             '<div class="shop-card-bubble-text">' +
@@ -565,10 +567,7 @@
     var isDel = statusEl.textContent === "待付款";
     statusEl.textContent = isDel ? "已付款" : "已接收";
     statusEl.className = "shop-card-bubble-status done";
-    var bubble = document.getElementById(cardId);
-    if (bubble) {
-      bubble.setAttribute("onclick", "");
-    }
+    // 卡片始终可点：不管是 pending / 已接收 / 拒接收，都允许用户随时点开查详情
     var orderId = cardId.replace("shop-card-", "");
     _shopLsAsync(OK, function (O) {
       var orderIdx = O.findIndex(function (o) {
@@ -579,6 +578,7 @@
         _shopLsSet(OK, O);
       }
     });
+    var bubble = document.getElementById(cardId);
     var U = document.getElementById("chatBody");
     if (U && window.akiniContacts && window.__akiniChatLog) {
       var activeId = window.akiniContacts.getActiveChatId();
@@ -598,10 +598,8 @@
     if (statusEl.classList.contains("done")) return;
     statusEl.textContent = isDel ? "拒收款" : "拒接收";
     statusEl.className = "shop-card-bubble-status done";
+    // 卡片始终可点：不管是 pending / 已接收 / 拒接收，都允许用户随时点开查详情
     var bubble = document.getElementById(cardId);
-    if (bubble) {
-      bubble.setAttribute("onclick", "");
-    }
     var orderId = cardId.replace("shop-card-", "");
     _shopLsAsync(OK, function (O) {
       var orderIdx = O.findIndex(function (o) {
@@ -740,8 +738,7 @@
         statusEl.textContent = order.type === "delegate" ? "已付款" : "已接收";
         statusEl.className = "shop-card-bubble-status done";
       }
-      var bubble = document.getElementById(cardId);
-      if (bubble) bubble.setAttribute("onclick", "");
+      // 卡片始终可点：不管是 pending / 已接收 / 拒接收，都允许用户随时点开查详情
       var o = document.getElementById("shopDetailOverlay");
       if (o) o.style.display = "none";
       addSystemMsg(order.contactId || "ta", order.type === "delegate" ? "你已付款" : "你已收下");
@@ -766,8 +763,7 @@
         statusEl.textContent = order.type === "delegate" ? "已拒付款" : "已拒接收";
         statusEl.className = "shop-card-bubble-status done";
       }
-      var bubble = document.getElementById(cardId);
-      if (bubble) bubble.setAttribute("onclick", "");
+      // 卡片始终可点：不管是 pending / 已接收 / 拒接收，都允许用户随时点开查详情
       var o = document.getElementById("shopDetailOverlay");
       if (o) o.style.display = "none";
       addSystemMsg(order.contactId || "ta", order.type === "delegate" ? "你已拒绝付款" : "你已拒绝接收");
