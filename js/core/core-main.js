@@ -10754,10 +10754,17 @@ window.__akiniBindSettingsControls = function () {
             if (window.__akiniLastHideFlush && t - window.__akiniLastHideFlush < 6e4) return;
             ((window.__akiniLastHideFlush = t), setTimeout(Ut, 0));
            }), window.__akiniOnVisible(function () {
-            /* 回前台只落盘，不按最近 25 条重绘非空聊天；新消息追加时已同步 DOM，
-               空聊天由 openChat/restore 恢复，避免把切前仍在显示的卡片裁掉。 */
+            /* 回前台先落盘，再补齐后台期间只写进完整历史的尾部消息。
+               不重渲染最近 25 条，避免把切前正在显示的卡片裁掉。 */
             try {
               window.__akiniChatLog && window.__akiniChatLog.flush();
+            } catch (t) {}
+            try {
+              setTimeout(function () {
+                try {
+                  window.__akiniCatchUpChat && window.__akiniCatchUpChat();
+                } catch (eC) {}
+              }, 60);
             } catch (t) {}
            }),
         (window._restoringChatHistory = !0),
@@ -24012,3 +24019,85 @@ window.__akiniPatchAvatarCell = function (t, e) {
     } catch (a) {}
   });
 })());
+
+/* 回前台补渲染：后台期间收到的转账/卡片消息只会写进完整历史（__akiniChatLog），
+   不一定会插入当前聊天 DOM（隐藏时 __akiniIsChatActive 为 false）。
+   这里在回到前台时把缺失的尾部消息补进 DOM，避免「要返回首页再点进来才看到」。 */
+(function () {
+  "use strict";
+  if (window.__akiniChatCatchUpReady) return;
+  window.__akiniChatCatchUpReady = true;
+  var MAX_ROWS = 200;
+
+  function catchUp() {
+    try {
+      if (document.hidden || window.__akiniWiping) return 0;
+      if (window._restoringData || window._restoringChatHistory) return 0;
+      if (!window.akiniContacts || !window.__akiniChatLog) return 0;
+      var body = document.getElementById("chatBody");
+      if (!body) return 0;
+      var id =
+        window.akiniContacts.getActiveChatIdStrict
+          ? window.akiniContacts.getActiveChatIdStrict()
+          : window.akiniContacts.getActiveChatId
+            ? window.akiniContacts.getActiveChatId()
+            : null;
+      if (!id) return 0;
+      if (String(body.getAttribute("data-rendered-chat-id") || "") !== String(id)) return 0;
+      var log = window.__akiniChatLog;
+      var total = log.count(id) || 0;
+      if (!total) return 0;
+      var domRows = body.querySelectorAll(".msg-row").length;
+      var starts = (window.__akiniChatStart = window.__akiniChatStart || {});
+      var start = typeof starts[id] === "number" ? starts[id] : Math.max(0, total - domRows);
+      var have = Math.min(total, start + domRows);
+      if (total <= have) return 0;
+      var hidden = (window.__akiniBottomHidden && window.__akiniBottomHidden[id]) || 0;
+      var atBottom = !hidden && body.scrollHeight - body.scrollTop - body.clientHeight < 150;
+      /* 用户正在上滑看旧消息：不强行插到底部，先记账，滑到底部时再按原有逻辑补回。 */
+      if (!atBottom) {
+        window.__akiniBottomHidden = window.__akiniBottomHidden || {};
+        window.__akiniBottomHidden[id] = hidden + (total - have);
+        return 0;
+      }
+      var slice = log.range(id, have, Math.min(total, have + MAX_ROWS));
+      if (!slice) return 0;
+      var box = document.createElement("div");
+      box.innerHTML = slice;
+      try {
+        window.__akiniMedia && window.__akiniMedia.resolve(box);
+      } catch (e1) {}
+      try {
+        window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(box);
+      } catch (e2) {}
+      while (box.firstChild) body.appendChild(box.firstChild);
+      var rows = body.querySelectorAll(".msg-row");
+      if (rows.length > MAX_ROWS) {
+        var cut = rows.length - MAX_ROWS;
+        for (var i = 0; i < cut && i < rows.length; i++) {
+          try {
+            rows[i].remove();
+          } catch (e3) {}
+        }
+        starts[id] = (typeof starts[id] === "number" ? starts[id] : Math.max(0, total - rows.length)) + cut;
+      }
+      window.__akiniShownRows = window.__akiniShownRows || {};
+      window.__akiniShownRows[id] = total - (typeof starts[id] === "number" ? starts[id] : 0);
+      try {
+        body.scrollTop = body.scrollHeight;
+      } catch (e4) {}
+      return total - have;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  /* 只注册全局入口：回前台由上面的生命周期回调统一调度，
+     避免再挂一个 visibilitychange 监听与恢复流程抢同一次重绘。 */
+  window.__akiniCatchUpChat = catchUp;
+  try {
+    window.addEventListener("pageshow", function () {
+      setTimeout(catchUp, 120);
+    });
+  } catch (e) {}
+})();
