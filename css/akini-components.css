@@ -389,19 +389,19 @@ html body #app-chat#app-chat .chat-body .msg-row.system .bubble {
   white-space: nowrap;
 }
 html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  padding: 7px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 4px;
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.58);
-  border-radius: 12px;
+  border-radius: 15px;
   background: rgba(255,255,255,.38);
   box-shadow: 0 3px 12px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.4);
   -webkit-backdrop-filter: blur(12px) saturate(135%);
@@ -426,8 +426,12 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
   border-radius: 3px !important;
 }
 .folder-mini-icon > span {
-  font-size: 8px !important;
+  font-size: 10px !important;
   line-height: 1;
+}
+body.akini-folder-open #bottomBar {
+  display: none !important;
+  visibility: hidden !important;
 }
 .app-folder-overlay {
   position: absolute !important;
@@ -447,11 +451,15 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
   opacity: 1;
 }
 .app-folder-panel {
+  position: relative;
   width: min(100%, 340px);
+  aspect-ratio: 1 / 1;
   box-sizing: border-box;
-  padding: 24px 18px;
+  display: flex;
+  align-items: center;
+  padding: 28px 24px 42px;
   border: 1px solid rgba(255,255,255,.58);
-  border-radius: 34px;
+  border-radius: 38px;
   background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(255,255,255,.2));
   box-shadow: 0 22px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.48);
   -webkit-backdrop-filter: blur(24px) saturate(135%);
@@ -464,8 +472,8 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
 }
 .app-folder-title {
   position: absolute;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  left: 24px;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: 26px;
   z-index: 1;
   min-width: 0;
   max-width: calc(100% - 48px);
@@ -476,7 +484,7 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
   background: transparent;
   color: #fff;
   font: inherit;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.25;
   text-align: left;
@@ -486,6 +494,7 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
   cursor: default;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -494,11 +503,19 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
 }
 .app-folder-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-items: center;
+  touch-action: none;
 }
 html body .app-folder-grid .app-folder-item {
+  position: relative;
   width: 100% !important;
+  height: 100%;
   min-width: 0 !important;
   max-width: none !important;
   margin: 0 !important;
@@ -506,6 +523,11 @@ html body .app-folder-grid .app-folder-item {
   background: transparent !important;
   border: none !important;
   transition: transform .12s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 html body .app-folder-grid .app-folder-item:active {
   transform: scale(.92);
@@ -540,10 +562,10 @@ html body .app-folder-grid .app-folder-item .icon-wrap img {
 }
 html body .app-folder-grid .app-folder-item .label {
   width: 100%;
-  margin-top: 0;
+  margin-top: 4px;
   overflow: hidden;
   color: #666;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
@@ -551,18 +573,62 @@ html body .app-folder-grid .app-folder-item .label {
   white-space: nowrap;
   text-shadow: none;
 }
+.app-folder-pagination {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.app-folder-page-dot {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-folder-page-dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(102,102,102,.35);
+  transition: transform .15s ease, background .15s ease;
+}
+.app-folder-page-dot.is-active::after {
+  background: #666;
+  transform: scale(1.2);
+}
+html body .app-folder-grid .app-folder-item.is-dragging {
+  z-index: 30;
+  opacity: .88;
+  transition: none !important;
+}
 @media (max-width: 360px), (max-height: 650px) {
   .app-folder-overlay { padding: 16px; }
   .app-folder-title {
-    top: calc(14px + env(safe-area-inset-top, 0px));
-    left: 16px;
-    max-width: calc(100% - 32px);
+    top: calc(54px + env(safe-area-inset-top, 0px));
+    left: 20px;
+    max-width: calc(100% - 40px);
+    font-size: 20px;
   }
-  .app-folder-panel { padding: 20px 14px; border-radius: 28px; }
-  .app-folder-grid { gap: 16px 8px; }
+  .app-folder-panel {
+    width: min(100%, 280px);
+    padding: 22px 20px 36px;
+    border-radius: 32px;
+  }
+  .app-folder-grid { gap: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-folder-overlay,
   .app-folder-panel,
+  .app-folder-page-dot::after,
   html body .app-folder-grid .app-folder-item { transition: none; }
 }
