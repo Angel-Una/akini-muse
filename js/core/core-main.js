@@ -20304,8 +20304,246 @@ window.__akiniPatchAvatarCell = function (t, e) {
               }
             }
           }
-                    function m() {
-            return Promise.resolve();
+          function u(t, e, n) {
+            if (!t.__nePainting) {
+              ((t.__nePainting = 1),
+                setTimeout(function () {
+                  t.__nePainting = 0;
+                }, 0));
+              var i = l() || [],
+                a = {},
+                o = {};
+              i.forEach(function (t) {
+                (t && t.neId && (a[String(t.neId)] = t), t && (o[String(t.name)] = t));
+              });
+              var r =
+                '<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#f8f8f8;border:1px solid #f0f0f0"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:600;color:#1a1a1a">我的歌单（' +
+                e.length +
+                '）</div><button id="nePlRefresh" type="button" style="border:1px solid #e0e0e0;border-radius:8px;background:#fff;font-size:12px;color:#555;padding:4px 10px;cursor:pointer">刷新</button></div>';
+              (e.length ||
+                (r += '<div style="font-size:12px;color:#999;text-align:center;padding:8px">账号里还没有歌单</div>'),
+                e.forEach(function (t, e) {
+                  var n = a[String(t.id)] || o[String(t.name)],
+                    i = !!n,
+                    c = i ? (n.tracks || []).length : t.trackCount || 0;
+                  r +=
+                    '<div style="display:flex;align-items:center;gap:10px;padding:8px;background:#fff;border-radius:10px;border:1px solid #eee"><img src="' +
+                    (t.coverImgUrl || "") +
+                    '" style="width:38px;height:38px;border-radius:8px;object-fit:cover;background:#eee;flex-shrink:0" onerror="this.style.visibility=\'hidden\'"/><div style="flex:1;min-width:0"><div style="font-size:13px;color:#1a1a1a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+                    String(t.name || "") +
+                    '</div><div style="font-size:11px;color:#999;margin-top:2px">' +
+                    (i ? "已导入 · 本地 " + c + " 首" : "未导入 · 共 " + c + " 首") +
+                    '</div></div><button type="button" data-nepl-import="' +
+                    e +
+                    '" style="flex-shrink:0;height:32px;padding:0 14px;border:none;border-radius:8px;background:#1a1a1a;color:#fff;font-size:12px;cursor:pointer">' +
+                    (i ? "更新" : "导入") +
+                    "</button></div>";
+                }),
+                (r +=
+                  '<div style="font-size:11px;color:#999;line-height:1.5">点「导入」抓取该歌单；改动后点「更新」同步；app 删除歌单后点「刷新」自动清理本地。</div></div>'),
+                (t.innerHTML = r));
+              var c = document.getElementById("nePlRefresh");
+              (c &&
+                c.addEventListener("click", function () {
+                  m(!0);
+                }),
+                t.querySelectorAll("[data-nepl-import]").forEach(function (t) {
+                  t.addEventListener("click", function () {
+                    var n = e[parseInt(t.getAttribute("data-nepl-import"), 10)];
+                    n &&
+                      ((t.textContent = "导入中…"),
+                      (t.disabled = !0),
+                      g(String(n.id), n.name, !1)
+                        .then(function () {
+                          ((t.textContent = "已更新"),
+                            setTimeout(function () {
+                              m();
+                            }, 600));
+                        })
+                        .catch(function () {
+                          ((t.textContent = "重试"), (t.disabled = !1));
+                        }));
+                  });
+                }));
+            }
+          }
+          function m(t) {
+            var e = document.getElementById("neMyPlaylists");
+            if (!e)
+              try {
+                (e = document.createElement("div")).id = "neMyPlaylists";
+                var n = document.getElementById("musicNeAccountRow");
+                if (!n || !n.parentNode) return Promise.resolve();
+                n.parentNode.insertBefore(e, n.nextSibling);
+              } catch (t) {
+                return Promise.resolve();
+              }
+            if (!window.__akiniNeLoggedIn)
+              return (
+                e.innerHTML ||
+                  (e.innerHTML =
+                    '<div style="padding:12px;border-radius:12px;background:#f8f8f8;border:1px dashed #e0e0e0;font-size:12px;color:#999;text-align:center;line-height:1.6">「我的歌单」面板<br>扫码登录后自动展示账号全部歌单</div>'),
+                Promise.resolve()
+              );
+            var i = "";
+            try {
+              i =
+                window.__akiniNeCk ||
+                localStorage.getItem("akini_ne_ck") ||
+                sessionStorage.getItem("akini_ne_ck") ||
+                localStorage.getItem("akini_netease_cookie") ||
+                "";
+            } catch (t) {}
+            i.indexOf("MUSIC_U=") < 0 && (i = "");
+            var a = !1;
+            try {
+              var o = JSON.parse(localStorage.getItem("akini_ne_pl_cache") || "null");
+              o &&
+                Array.isArray(o.list) &&
+                o.list.length &&
+                (!o.ck || o.ck === i) &&
+                ((a = !0),
+                (window.__akiniDbgPlN = o.list.length),
+                (window.__akiniDbgExtra = "缓存直显·静默刷新"),
+                window.__akiniNeDbg && window.__akiniNeDbg(),
+                u(e, o.list, o.ts));
+            } catch (t) {}
+            if (a && !t) {
+              try {
+                (window.__akiniDbgExtra = "缓存直显"),
+                  window.__akiniNeDbg && window.__akiniNeDbg();
+              } catch (t) {}
+              return Promise.resolve();
+            }
+            return (
+              (e.innerHTML =
+                '<div style="padding:10px 4px;font-size:12px;color:#999;text-align:center">正在拉取歌单…</div>'),
+              fetch(
+                "https://backend.miaoda.online/projects/supabase364656900228300800/functions/v1/akini-netease?action=playlists",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "text/plain;charset=utf-8",
+                  },
+                  body: JSON.stringify({
+                    sid: window.__akiniGetNeSid ? window.__akiniGetNeSid() : "",
+                    cookie: i,
+                  }),
+                },
+              )
+                .then(function (t) {
+                  return t.json();
+                })
+                .then(function (t) {
+                  if (t && 401 === t.code && !e.__neAdoptTried) {
+                    e.__neAdoptTried = 1;
+                    var n = "";
+                    try {
+                      n =
+                        localStorage.getItem("akini_ne_ck") ||
+                        sessionStorage.getItem("akini_ne_ck") ||
+                        window.__akiniNeCk ||
+                        "";
+                    } catch (t) {}
+                    if (n.indexOf("MUSIC_U=") >= 0)
+                      return (
+                        (e.innerHTML =
+                          '<div style="padding:10px;font-size:12px;color:#999;text-align:center">正在同步登录状态…</div>'),
+                        fetch(
+                          "https://backend.miaoda.online/projects/supabase364656900228300800/functions/v1/akini-netease?action=session/adopt",
+                          {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "text/plain;charset=utf-8",
+                            },
+                            body: JSON.stringify({
+                              sid: window.__akiniGetNeSid ? window.__akiniGetNeSid() : "",
+                              cookie: n,
+                            }),
+                          },
+                        )
+                          .then(function () {
+                            return (e.__neAdoptTried = 0), m(!0);
+                          })
+                          .catch(function () {
+                            e.innerHTML =
+                              '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败：登录状态同步失败</div>';
+                          })
+                      );
+                  }
+                  if (t && 200 === t.code) {
+                    var a = t.playlists || [];
+                    try {
+                      localStorage.setItem(
+                        "akini_ne_pl_cache",
+                        JSON.stringify({
+                          ts: Date.now(),
+                          ck: i,
+                          list: a,
+                        }),
+                      );
+                    } catch (t) {}
+                    try {
+                      (window.__akiniDbgPlN = a.length),
+                        (window.__akiniDbgExtra = "playlists code " + t.code),
+                        window.__akiniNeDbg && window.__akiniNeDbg();
+                    } catch (t) {}
+                    var o = l() || [],
+                      r = {};
+                    a.forEach(function (t) {
+                      r[String(t.id)] = 1;
+                    });
+                    var c = !1;
+                    if (a.length > 0) {
+                      o = o.filter(function (t) {
+                        return !(t && t.neId && !r[String(t.neId)]) || ((c = !0), !1);
+                      });
+                    }
+                    if (c) {
+                      try {
+                        localStorage.setItem(
+                          "akini_music_playlists_v2",
+                          JSON.stringify(o),
+                        );
+                      } catch (t) {}
+                      var s = "";
+                      try {
+                        s = localStorage.getItem("akini_music_playlist_cur") || "";
+                      } catch (t) {}
+                      var w = !1;
+                      o.forEach(function (t) {
+                        t.key === s && (w = !0);
+                      }),
+                        !w && o.length && d(o[0].key, !1);
+                      try {
+                        window._renderPlaylist && window._renderPlaylist();
+                      } catch (t) {}
+                    }
+                    u(e, a);
+                  } else {
+                    e.innerHTML =
+                      '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败：' +
+                      ((t && t.msg) || "未登录") +
+                      "</div>";
+                    try {
+                      (window.__akiniDbgPlN = -1),
+                        (window.__akiniDbgExtra =
+                          "playlists code " + (t && t.code) + " msg " + (t && t.msg)),
+                        window.__akiniNeDbg && window.__akiniNeDbg();
+                    } catch (t) {}
+                  }
+                })
+                .catch(function () {
+                  if (a)
+                    try {
+                      (window.__akiniDbgExtra = "刷新失败·保留缓存"),
+                        window.__akiniNeDbg && window.__akiniNeDbg();
+                    } catch (t) {}
+                  else
+                    e.innerHTML =
+                      '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败，请检查网络</div>';
+                })
+            );
           }
           try {
             window._renderNeMyPlaylists = m;
@@ -20417,56 +20655,11 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   '<div style="text-align:center;color:#888;padding:20px;font-size:14px;">暂无歌曲，请导入歌单</div>';
             }
           }
-          function _neteasePlaylistId(value) {
-            var s = String(value == null ? "" : value).trim();
-            if (!s) return "";
-            var link = s.match(/(?:https?:\/\/)?(?:music\.163\.com|163cn\.tv)\/[^\s"'<>]+/i);
-            if (link) s = link[0];
-            s = s.replace(/[，。；、！？）】》」』”’\]\)}>]+$/g, "");
-            var m = s.match(/[?&#]id=(\d+)/i);
-            if (!m) m = s.match(/\/playlist\/(\d+)/i);
-            if (!m && /^\d{5,}$/.test(s)) return s;
-            if (!m && !/163cn\.tv\//i.test(s)) m = s.match(/(\d{5,})/);
-            return m && m[1] ? m[1] : "";
-          }
           function g(t, e, n) {
-            var i, a;
             if (((e = e || ""), "netease" !== tt.platform))
-              return (
-                alert("当前仅支持网易云音乐歌单解析，请复制网易云歌单链接或歌单ID后粘贴到此处导入"),
-                Promise.reject(new Error("暂不支持该平台"))
-              );
-            if (!t) {
-              i = String(D.playlistInput ? D.playlistInput.value : "").trim();
-              t = _neteasePlaylistId(i);
-              if (!t) {
-                var short = i.match(/(?:https?:\/\/)?163cn\.tv\/[^\s"'<>]+/i);
-                if (short) {
-                  var shortUrl = short[0].replace(/[，。；、！？）】》」』”’\]\)}>]+$/g, "");
-                  if (!/^https?:\/\//i.test(shortUrl)) shortUrl = "https://" + shortUrl;
-                  n || (D.importBtn && (D.importBtn.textContent = "解析中…"));
-                  return fetch(shortUrl, { redirect: "follow", credentials: "omit" }).then(
-                    function (res) {
-                      var id = _neteasePlaylistId((res && res.url) || "");
-                      if (!id) {
-                        n || alert("网易云短链解析失败，请打开链接后复制完整歌单链接");
-                        return Promise.reject(new Error("短链未解析出歌单 ID"));
-                      }
-                      return g(id, e, n);
-                    },
-                    function (err) {
-                      n || alert("网易云短链解析失败，请打开链接后复制完整歌单链接");
-                      return Promise.reject(err);
-                    },
-                  ).finally(function () {
-                    n || (D.importBtn && (D.importBtn.textContent = "导入"));
-                  });
-                }
-              }
-            }
-            if (!t) return (alert("请输入网易云歌单链接或ID"), Promise.reject(new Error("缺少歌单 ID")));
+              return Promise.reject(new Error("暂不支持该平台"));
+            if (!t) return Promise.reject(new Error("缺少歌单 ID"));
             var _pid = String(t);
-            n || (D.importBtn && (D.importBtn.textContent = "导入中…"));
             var o = encodeURIComponent(e || "");
             return fetch(L + "/playlist/track/all?id=" + encodeURIComponent(String(t)) + "&cookie=" + o)
               .then(function (t) {
@@ -20592,7 +20785,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                         (d(s, !1), console.log("[歌单] 新增歌单:", i, "歌曲数:", o.length));
                       }
                     })(),
-                    D.playlistInput && (D.playlistInput.value = ""),
                     h(),
                     se(N[O], !1),
                     ae("已导入 " + N.length + " 首（注：VIP歌曲受版权限制仅能试听片段）"),
@@ -20606,14 +20798,10 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 var e = t.message || "";
                 return (
                   (-1 === e.indexOf("歌单不存在") && -1 === e.indexOf("404")) ||
-                    (e =
-                      "歌单不存在或无法访问。请检查：\n1. 是否粘贴了 music.163.com 开头的完整链接；\n2. 歌单是否被删除或设为私密；\n3. 第三方短链接需要先在外部浏览器打开，再复制真实链接。"),
+                    (e = "歌单不存在或无法访问。请检查是否已登录、歌单是否被删除或设为私密。"),
                   n || alert("导入失败：" + e),
                   Promise.reject(t)
                 );
-              })
-              .finally(function () {
-                n || (D.importBtn && (D.importBtn.textContent = "导入"));
               });
           }
                               function y() {
@@ -20982,8 +21170,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             backBtn: document.getElementById("musicBackBtn"),
             menuBtn: document.getElementById("musicMenuBtn"),
             menuOverlay: document.getElementById("musicMenuOverlay"),
-            playlistInput: document.getElementById("musicPlaylistInput"),
-            importBtn: document.getElementById("musicImportBtn"),
             songName: document.getElementById("musicSongName"),
             artist: document.getElementById("musicArtist"),
             leftAvatar: document.getElementById("musicLeftAvatar"),
@@ -21342,14 +21528,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   try {
                     window._openMusicMenu && window._openMusicMenu();
                   } catch (t) {}
-                }),
-              D.importBtn &&
-                D.importBtn.addEventListener("click", function () {
-                  g("", tt.cookie).catch(function () {});
-                }),
-              D.playlistInput &&
-                D.playlistInput.addEventListener("keydown", function (t) {
-                  "Enter" === t.key && g("", tt.cookie).catch(function () {});
                 }));
             var wt = document.getElementById("musicSongUrlInput"),
               gt = document.getElementById("musicSongNameInput"),
@@ -22783,7 +22961,32 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 oe(t.url, n ? "fetch-retry" : "fetch"),
                 Promise.resolve()
               );
-            return e || n || !le(t) ? r() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
+            return e || n || !le(t) ? neFirst() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
+            /* 登录态优先走自建后端取歌：_akiniNeSongUrl 带会话 cookie，VIP 歌曲可拿完整版。
+               原实现只打公共代理 /song/url，公共转发拿不到 VIP 播放地址，
+               导致"账号已是 VIP、自己播放正常，联系人切歌却提示 VIP 不可播放"。
+               取不到再回退原公共代理逻辑，未登录/无版权时行为与之前一致。 */
+            function neFirst() {
+              var ck = "";
+              try {
+                ck = localStorage.getItem("akini_netease_cookie") || "";
+              } catch (e) {}
+              if (ck && "function" == typeof window._akiniNeSongUrl)
+                return window._akiniNeSongUrl(t.id).then(
+                  function (res) {
+                    if (i !== window.__akiniWtGen) return;
+                    if (res && res.url) {
+                      var u = String(res.url).replace(/^http:\/\//i, "https://");
+                      return (V = u), (X = Date.now()), (Q = t.id), void oe(u, n ? "fetch-retry" : "fetch");
+                    }
+                    return r();
+                  },
+                  function () {
+                    return r();
+                  },
+                );
+              return r();
+            }
             function r() {
               var a = "";
               try {

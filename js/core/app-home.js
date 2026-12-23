@@ -898,12 +898,16 @@ function syncHomeData() {
     var items = orderedItems();
     var count = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
     currentPage = Math.max(0, Math.min(currentPage, count - 1));
+    var visibleCount = 0;
     items.forEach(function (item, index) {
       var visible = Math.floor(index / PAGE_SIZE) === currentPage;
+      if (visible) visibleCount += 1;
       item.style.display = visible ? "flex" : "none";
       item.setAttribute("aria-hidden", visible ? "false" : "true");
       item.tabIndex = visible ? 0 : -1;
     });
+    var panel = el("appFolderPanel");
+    if (panel) panel.classList.toggle("is-sparse", visibleCount < PAGE_SIZE);
     grid.setAttribute("aria-label", "第" + (currentPage + 1) + "页，共" + count + "页");
     pagination.innerHTML = "";
     pagination.style.display = count > 1 ? "flex" : "none";
