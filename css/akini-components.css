@@ -400,7 +400,7 @@ html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
   gap: 4px;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.58);
+  border: none;
   border-radius: 15px;
   background: rgba(255,255,255,.38);
   box-shadow: 0 3px 12px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.4);
@@ -463,7 +463,7 @@ body.akini-folder-open #bottomBar {
   align-items: center;
   overflow: hidden;
   padding: 16px 16px 28px;
-  border: 1px solid rgba(255,255,255,.58);
+  border: none;
   border-radius: 28px;
   background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(255,255,255,.2));
   box-shadow: 0 22px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.48);
