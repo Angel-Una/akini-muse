@@ -847,24 +847,18 @@ function syncHomeData() {
   }
 }
 
-/* 首页应用分组：缩略图同步、分页、长按改名与拖动排序 */
+/* 首页应用分组：固定顺序、缩略图同步、分页与长按改名 */
 (function () {
   "use strict";
   var NAME_KEY = "akini_home_folder_name";
-  var ORDER_KEY = "akini_home_folder_order";
-  var APP_IDS = ["appBtnFriends", "appBtnShop", "appBtnTaPhone", "appBtnIcity", "appBtnCompanion"];
+  var APP_IDS = ["appBtnFriends", "appBtnShop", "appBtnCompanion", "appBtnIcity", "appBtnTaPhone"];
   var PAGE_SIZE = 4;
   var currentPage = 0;
   var titlePressTimer = null;
   var titlePressPoint = null;
   var suppressTitleClick = false;
-  var itemPressTimer = null;
-  var itemPress = null;
-  var dragState = null;
-  var edgeTimer = null;
   var suppressItemClickUntil = 0;
   var swipeStart = null;
-  var didDrag = false;
 
   function el(id) {
     return document.getElementById(id);
@@ -885,39 +879,17 @@ function syncHomeData() {
     if (label) label.textContent = name;
     if (trigger) trigger.setAttribute("aria-label", "打开" + name);
   }
-  function folderOrder() {
-    var order = APP_IDS.slice();
-    try {
-      var saved = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]");
-      if (Array.isArray(saved)) {
-        order = saved.filter(function (id, index) {
-          return APP_IDS.indexOf(id) !== -1 && saved.indexOf(id) === index;
-        });
-        APP_IDS.forEach(function (id) {
-          if (order.indexOf(id) === -1) order.push(id);
-        });
-      }
-    } catch (e) {}
-    return order;
-  }
   function orderedItems() {
     var grid = el("appFolderGrid");
     return grid ? Array.prototype.slice.call(grid.querySelectorAll(".app-folder-item")) : [];
   }
-  function applyOrder(order) {
+  function applyFixedOrder() {
     var grid = el("appFolderGrid");
     if (!grid) return;
-    (order || folderOrder()).forEach(function (id) {
+    APP_IDS.forEach(function (id) {
       var item = el(id);
       if (item) grid.appendChild(item);
     });
-  }
-  function saveOrder() {
-    var order = orderedItems().map(function (item) { return item.id; });
-    try {
-      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-    } catch (e) {}
-    return order;
   }
   function renderPages() {
     var grid = el("appFolderGrid");
@@ -956,7 +928,7 @@ function syncHomeData() {
     var preview = el("appFolderPreview");
     if (!preview) return;
     preview.innerHTML = "";
-    folderOrder().slice(0, PAGE_SIZE).forEach(function (id) {
+    APP_IDS.slice(0, PAGE_SIZE).forEach(function (id) {
       var source = el(id);
       var wrap = source && source.querySelector(".icon-wrap");
       if (!wrap) return;
@@ -975,7 +947,7 @@ function syncHomeData() {
     var trigger = el("appFolderBtn");
     if (!overlay) return;
     currentPage = 0;
-    applyOrder();
+    applyFixedOrder();
     renderPages();
     syncPreview();
     document.body.classList.add("akini-folder-open");
@@ -989,9 +961,7 @@ function syncHomeData() {
     var overlay = el("appFolderOverlay");
     var trigger = el("appFolderBtn");
     if (!overlay) return;
-    cancelItemPress();
-    finishDrag();
-    clearEdgeTimer();
+    cancelTitlePress();
     swipeStart = null;
     overlay.classList.remove("is-open");
     overlay.style.display = "none";
@@ -1037,189 +1007,28 @@ function syncHomeData() {
       cancelTitlePress();
     }
   }
-  function cancelItemPress() {
-    if (itemPressTimer) clearTimeout(itemPressTimer);
-    itemPressTimer = null;
-    itemPress = null;
-  }
-  function clearEdgeTimer() {
-    if (edgeTimer) clearTimeout(edgeTimer);
-    edgeTimer = null;
-  }
-  function finishDrag() {
-    if (!dragState) return;
-    var item = dragState.item;
-    clearEdgeTimer();
-    item.classList.remove("is-dragging");
-    item.style.transform = "";
-    item.style.zIndex = "";
-    item.style.transition = "";
-    var overlay = el("appFolderOverlay");
-    if (overlay) overlay.classList.remove("is-reordering");
-    dragState = null;
-    saveOrder();
-    renderPages();
-    syncPreview();
-    suppressItemClickUntil = Date.now() + 450;
-    didDrag = true;
-  }
-  function startItemPress(event) {
-    var item = event.target.closest(".app-folder-item");
-    if (!item || dragState || (event.pointerType === "mouse" && event.button !== 0)) return;
-    cancelItemPress();
-    itemPress = {
-      item: item,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      lastX: event.clientX,
-      lastY: event.clientY
-    };
-    try { item.setPointerCapture(event.pointerId); } catch (e) {}
-    itemPressTimer = setTimeout(function () {
-      if (!itemPress || itemPress.item !== item) return;
-      itemPressTimer = null;
-      dragState = {
-        item: item,
-        pointerId: itemPress.pointerId,
-        startX: itemPress.lastX,
-        startY: itemPress.lastY
-      };
-      didDrag = true;
-      suppressItemClickUntil = Date.now() + 1000;
-      item.classList.add("is-dragging");
-      item.style.zIndex = "30";
-      item.style.transition = "none";
-      var overlay = el("appFolderOverlay");
-      if (overlay) overlay.classList.add("is-reordering");
-    }, 480);
-  }
-  function findDropTarget(x, y) {
-    if (!dragState) return null;
-    var items = orderedItems();
-    for (var i = 0; i < items.length; i++) {
-      var item = items[i];
-      if (item === dragState.item || item.style.display === "none") continue;
-      var rect = item.getBoundingClientRect();
-      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return item;
-    }
-    return null;
-  }
-  function moveDraggedTo(target, x, y) {
-    if (!dragState || !target) return;
-    var grid = el("appFolderGrid");
-    var item = dragState.item;
-    var items = orderedItems();
-    var from = items.indexOf(item);
-    var to = items.indexOf(target);
-    if (from < 0 || to < 0 || from === to) return;
-    if (from < to) grid.insertBefore(item, target.nextSibling);
-    else grid.insertBefore(item, target);
-    dragState.startX = x;
-    dragState.startY = y;
-    item.style.transform = "scale(1.08)";
-  }
-  function moveDraggedAcrossPage(direction, x, y) {
-    if (!dragState) return;
-    var item = dragState.item;
-    var order = orderedItems().map(function (entry) { return entry.id; });
-    var from = order.indexOf(item.id);
-    var targetPage = currentPage + direction;
-    if (from < 0 || targetPage < 0 || targetPage >= Math.ceil(order.length / PAGE_SIZE)) return;
-    var targetIndex = direction > 0
-      ? Math.min(targetPage * PAGE_SIZE, order.length - 1)
-      : targetPage * PAGE_SIZE;
-    order.splice(from, 1);
-    order.splice(targetIndex, 0, item.id);
-    applyOrder(order);
-    currentPage = targetPage;
-    renderPages();
-    saveOrder();
-    syncPreview();
-    dragState.startX = x;
-    dragState.startY = y;
-    item.style.transform = "scale(1.08)";
-  }
-  function handleDragEdge(x, y) {
-    if (!dragState) return;
-    var panel = el("appFolderPanel");
-    if (!panel) return;
-    var rect = panel.getBoundingClientRect();
-    var direction = 0;
-    if (y >= rect.top && y <= rect.bottom) {
-      if (x >= rect.right - 26 && x <= rect.right + 30) direction = 1;
-      else if (x <= rect.left + 26 && x >= rect.left - 30) direction = -1;
-    }
-    var count = Math.ceil(orderedItems().length / PAGE_SIZE);
-    if (!direction || currentPage + direction < 0 || currentPage + direction >= count || edgeTimer) {
-      if (!direction) clearEdgeTimer();
-      return;
-    }
-    edgeTimer = setTimeout(function () {
-      edgeTimer = null;
-      moveDraggedAcrossPage(direction, x, y);
-    }, 350);
-  }
-  function moveItemPress(event) {
-    if (!itemPress || event.pointerId !== itemPress.pointerId) return;
-    itemPress.lastX = event.clientX;
-    itemPress.lastY = event.clientY;
-    if (dragState) {
-      event.preventDefault();
-      var item = dragState.item;
-      var dx = event.clientX - dragState.startX;
-      var dy = event.clientY - dragState.startY;
-      item.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.08)";
-      var target = findDropTarget(event.clientX, event.clientY);
-      if (target) {
-        clearEdgeTimer();
-        moveDraggedTo(target, event.clientX, event.clientY);
-      } else {
-        handleDragEdge(event.clientX, event.clientY);
-      }
-      return;
-    }
-    if (Math.abs(event.clientX - itemPress.startX) > 10 || Math.abs(event.clientY - itemPress.startY) > 10) {
-      if (itemPressTimer) clearTimeout(itemPressTimer);
-      itemPressTimer = null;
-    }
-  }
-  function endItemPress(event) {
-    var active = dragState || itemPress;
-    if (!active || event.pointerId !== active.pointerId) return;
-    var item = active.item;
-    if (dragState) finishDrag();
-    cancelItemPress();
-    try {
-      if (item.hasPointerCapture(event.pointerId)) item.releasePointerCapture(event.pointerId);
-    } catch (e) {}
-  }
   function init() {
     var trigger = el("appFolderBtn");
     var overlay = el("appFolderOverlay");
     var title = el("appFolderTitle");
     var grid = el("appFolderGrid");
-    var panel = el("appFolderPanel");
     var pagination = el("appFolderPagination");
-    if (!trigger || !overlay || !title || !grid || !panel || !pagination) return;
+    if (!trigger || !overlay || !title || !grid || !pagination) return;
 
     var frame = el("phoneFrame");
     if (frame && overlay.parentNode !== frame) frame.appendChild(overlay);
-    applyOrder();
+    applyFixedOrder();
     renderName();
     renderPages();
     syncPreview();
     setTimeout(syncPreview, 500);
     trigger.addEventListener("click", openFolder);
     overlay.addEventListener("click", function (event) {
+      if (Date.now() < suppressItemClickUntil) {
+        event.preventDefault();
+        return;
+      }
       if (event.target === overlay) closeFolder();
-    });
-    grid.addEventListener("pointerdown", startItemPress);
-    grid.addEventListener("pointermove", moveItemPress);
-    grid.addEventListener("pointerup", endItemPress);
-    grid.addEventListener("pointercancel", endItemPress);
-    grid.addEventListener("contextmenu", function (event) {
-      if (event.target.closest(".app-folder-item")) event.preventDefault();
     });
     grid.addEventListener("click", function (event) {
       if (event.target.closest(".app-folder-item") && Date.now() < suppressItemClickUntil) {
@@ -1237,19 +1046,14 @@ function syncHomeData() {
       event.preventDefault();
       setPage(Number(dot.dataset.page));
     });
-    panel.addEventListener("pointerdown", function (event) {
-      if (event.target.closest(".app-folder-page-dot")) return;
+    overlay.addEventListener("pointerdown", function (event) {
+      if (!event.target.closest("#appFolderPanel") || event.target.closest(".app-folder-page-dot")) return;
       swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-      didDrag = false;
     });
-    panel.addEventListener("pointerup", function (event) {
+    overlay.addEventListener("pointerup", function (event) {
       if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
       var start = swipeStart;
       swipeStart = null;
-      if (didDrag) {
-        didDrag = false;
-        return;
-      }
       var dx = event.clientX - start.x;
       var dy = event.clientY - start.y;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -1257,9 +1061,8 @@ function syncHomeData() {
         suppressItemClickUntil = Date.now() + 350;
       }
     });
-    panel.addEventListener("pointercancel", function () {
+    overlay.addEventListener("pointercancel", function () {
       swipeStart = null;
-      didDrag = false;
     });
     title.addEventListener("pointerdown", startTitlePress);
     title.addEventListener("pointermove", moveTitlePress);

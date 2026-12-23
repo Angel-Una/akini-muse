@@ -438,6 +438,7 @@ body.akini-folder-open #bottomBar {
   inset: 0 !important;
   z-index: 1200;
   box-sizing: border-box;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 24px;
@@ -453,11 +454,15 @@ body.akini-folder-open #bottomBar {
 .app-folder-panel {
   position: relative;
   width: min(100%, 340px);
+  height: min(340px, calc(100vw - 48px));
+  min-height: 0;
   aspect-ratio: 1 / 1;
   box-sizing: border-box;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: 28px 24px 42px;
+  overflow: hidden;
+  padding: 24px 24px 42px;
   border: 1px solid rgba(255,255,255,.58);
   border-radius: 38px;
   background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(255,255,255,.2));
@@ -471,14 +476,13 @@ body.akini-folder-open #bottomBar {
   transform: scale(1);
 }
 .app-folder-title {
-  position: absolute;
-  top: calc(64px + env(safe-area-inset-top, 0px));
-  left: 26px;
+  position: relative;
   z-index: 1;
+  flex: 0 0 auto;
+  width: min(100%, 340px);
   min-width: 0;
-  max-width: calc(100% - 48px);
-  margin: 0;
-  padding: 4px 0;
+  margin: 0 0 12px;
+  padding: 0 4px;
   overflow: hidden;
   border: none;
   background: transparent;
@@ -504,18 +508,19 @@ body.akini-folder-open #bottomBar {
 .app-folder-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 22px 20px;
+  grid-template-rows: auto;
+  gap: 24px 20px;
   width: 100%;
-  height: 100%;
+  height: auto;
   align-items: center;
   justify-items: center;
-  touch-action: none;
+  touch-action: manipulation;
 }
 html body .app-folder-grid .app-folder-item {
   position: relative;
   width: 100% !important;
-  height: 100%;
+  height: auto;
+  min-height: 72px;
   min-width: 0 !important;
   max-width: none !important;
   margin: 0 !important;
@@ -523,7 +528,7 @@ html body .app-folder-grid .app-folder-item {
   background: transparent !important;
   border: none !important;
   transition: transform .12s ease;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -606,25 +611,20 @@ html body .app-folder-grid .app-folder-item .label {
   background: #666;
   transform: scale(1.2);
 }
-html body .app-folder-grid .app-folder-item.is-dragging {
-  z-index: 30;
-  opacity: .88;
-  transition: none !important;
-}
 @media (max-width: 360px), (max-height: 650px) {
   .app-folder-overlay { padding: 16px; }
   .app-folder-title {
-    top: calc(54px + env(safe-area-inset-top, 0px));
-    left: 20px;
-    max-width: calc(100% - 40px);
+    width: min(100%, 280px);
+    margin-bottom: 10px;
     font-size: 20px;
   }
   .app-folder-panel {
     width: min(100%, 280px);
+    height: min(280px, calc(100vw - 32px));
     padding: 22px 20px 36px;
     border-radius: 32px;
   }
-  .app-folder-grid { gap: 14px 16px; }
+  .app-folder-grid { gap: 18px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-folder-overlay,
