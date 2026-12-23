@@ -453,18 +453,18 @@ body.akini-folder-open #bottomBar {
 }
 .app-folder-panel {
   position: relative;
-  width: min(100%, 340px);
-  height: min(340px, calc(100vw - 48px));
+  width: min(100%, 240px);
+  height: min(240px, calc(100vw - 48px));
   min-height: 0;
   aspect-ratio: 1 / 1;
   box-sizing: border-box;
   flex: 0 0 auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   overflow: hidden;
-  padding: 24px 24px 42px;
+  padding: 16px 16px 28px;
   border: 1px solid rgba(255,255,255,.58);
-  border-radius: 38px;
+  border-radius: 28px;
   background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(255,255,255,.2));
   box-shadow: 0 22px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.48);
   -webkit-backdrop-filter: blur(24px) saturate(135%);
@@ -479,16 +479,16 @@ body.akini-folder-open #bottomBar {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  width: min(100%, 340px);
+  width: min(100%, 240px);
   min-width: 0;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   padding: 0 4px;
   overflow: hidden;
   border: none;
   background: transparent;
   color: #fff;
   font: inherit;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.25;
   text-align: left;
@@ -509,9 +509,10 @@ body.akini-folder-open #bottomBar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: auto;
-  gap: 24px 20px;
+  gap: 14px 16px;
   width: 100%;
   height: auto;
+  align-content: start;
   align-items: center;
   justify-items: center;
   touch-action: manipulation;
@@ -614,17 +615,18 @@ html body .app-folder-grid .app-folder-item .label {
 @media (max-width: 360px), (max-height: 650px) {
   .app-folder-overlay { padding: 16px; }
   .app-folder-title {
-    width: min(100%, 280px);
-    margin-bottom: 10px;
-    font-size: 20px;
+    width: min(100%, 210px);
+    margin-bottom: 8px;
+    font-size: 17px;
   }
   .app-folder-panel {
-    width: min(100%, 280px);
-    height: min(280px, calc(100vw - 32px));
-    padding: 22px 20px 36px;
-    border-radius: 32px;
+    width: min(100%, 210px);
+    height: min(210px, calc(100vw - 32px));
+    padding: 14px 14px 24px;
+    border-radius: 24px;
   }
-  .app-folder-grid { gap: 18px 16px; }
+  .app-folder-grid { gap: 10px 12px; }
+  .app-folder-pagination { bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-folder-overlay,
