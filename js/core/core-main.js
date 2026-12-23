@@ -9,17 +9,30 @@
       if (src.indexOf("akini-ref:") !== 0) return;
       id = src.slice(10);
     }
-    if (!id || img.getAttribute("data-mref-loaded") === id) return;
-    img.setAttribute("data-mref-loaded", id);
+    if (!id || img.getAttribute("data-mref-loaded") === id || img.__mrefPending === id) return;
     var set = function (v) {
-      if (v && typeof v === "string" && v.length > 10) img.src = v;
+      var current = img.getAttribute("data-mref") || (img.getAttribute("src") || "").replace(/^akini-ref:/, "");
+      if (current !== id) return;
+      img.__mrefPending = "";
+      if (v && typeof v === "string" && v.length > 10) {
+        __akiniGuardSrc(img, v);
+        img.setAttribute("data-mref-loaded", id);
+      }
     };
+    try {
+      if (window.akiniStore && window.akiniStore.mediaGetSync) {
+        var cached = window.akiniStore.mediaGetSync(id);
+        if (cached) return void set(cached);
+      }
+    } catch (e) {}
+    img.__mrefPending = id;
     try {
       if (window.akiniStore && window.akiniStore.mediaGet) return void window.akiniStore.mediaGet(id, set);
     } catch (e) {}
     try {
       if (window._idbStore && window._idbStore.get) return void window._idbStore.get("akini_mref_" + id, set);
     } catch (e) {}
+    img.__mrefPending = "";
   }
   window.__akiniResolvePostImgs = function (root) {
     try {
@@ -28,9 +41,7 @@
       Array.prototype.forEach.call(imgs, resolveOne);
     } catch (e) {}
   };
-  /* 单聊头像统一：历史消息把当时的头像 HTML 直接存进了聊天记录，
-     换过头像后老消息显示旧头像、新消息显示新头像，同一个人出现两个头像。
-     这里在渲染后把默认联系人单聊里的对方头像统一成当前头像。 */
+  /* 单聊对方头像在渲染后读取联系人的当前资料，不使用消息创建时的旧值。 */
   function normalizeOtherAvatars(root) {
     try {
       if (!root || !root.querySelector) return;
@@ -53,11 +64,13 @@
       var avatar = current.avatar && String(current.avatar).trim();
       if (!window.__akiniAvatarHtml) return;
       var html = window.__akiniAvatarHtml(avatar || current.name || "", 38);
-      var avs = rootIsAvatar
-        ? [root]
-        : root.querySelectorAll(".msg-row.other .msg-avatar");
+      var next = html.match(/src="([^"]*)"/);
+      var nextSrc = next && next[1] ? next[1] : "";
+      var avs = rootIsAvatar ? [root] : root.querySelectorAll(".msg-row.other .msg-avatar");
       Array.prototype.forEach.call(avs, function (av) {
-        if (av.innerHTML !== html) av.innerHTML = html;
+        var img = av.querySelector("img");
+        if (img && nextSrc) __akiniGuardSrc(img, nextSrc);
+        else if (av.innerHTML !== html) av.innerHTML = html;
         if (current.name) av.setAttribute("data-sender-name", current.name);
       });
     } catch (e) {}
@@ -260,8 +273,11 @@
     };
     function e(e) {
       try {
-        var n = parseFloat(localStorage.getItem("akini_prob_" + e) || "");
-        if (!isNaN(n) && n >= 0) return Math.min(1, n / 100);
+        /* 回复带表情包、纯 emoji 使用固定默认概率，不再读取已删除的自定义项。 */
+        if ("replySticker" !== e && "emoji" !== e) {
+          var n = parseFloat(localStorage.getItem("akini_prob_" + e) || "");
+          if (!isNaN(n) && n >= 0) return Math.min(1, n / 100);
+        }
       } catch (t) {}
       var i = t[e];
       return "number" == typeof i ? i : 0;
@@ -477,13 +493,12 @@ function c(t, e) {
       }
 function s(t) {
         try {
-          /* 离开聊天页（去设置/朋友圈等）时立刻把未落盘的聊天写入并刷 IDB。
-             之前要等 300ms 防抖 + 500ms IDB 批次；这中间如果页面被系统回收，
-             刚聊的几句就没了。切页前主动落盘，把这个窗口清零。 */
-          if (t !== "chat" && window._akiniLastChatId) {
-            window.__akiniFlushChatSaves && window.__akiniFlushChatSaves();
-            window.akiniStore && window.akiniStore.flushIdb && window.akiniStore.flushIdb();
-          }
+          /* 页面先完成切换，聊天落盘放到当前导航调用栈之后，避免阻塞退出首帧。 */
+          if (t !== "chat" && window._akiniLastChatId)
+            setTimeout(function () {
+              window.__akiniFlushChatSaves && window.__akiniFlushChatSaves();
+              window.akiniStore && window.akiniStore.flushIdb && window.akiniStore.flushIdb();
+            }, 0);
         } catch (eFl) {}
         try {
           window.__akiniResetHomeScroll && window.__akiniResetHomeScroll();
@@ -541,23 +556,7 @@ function s(t) {
           "mail" === t && window.__renderMail && window.__renderMail(),
           "chat" === t &&
             jn &&
-            (window.akiniContacts &&
-              window.openChat &&
-              (function () {
-                var t = window.akiniContacts.getActiveChatId();
-                try {
-                  var e = window.__akiniChatTrace || (window.__akiniChatTrace = []);
-                  (e.push({
-                    op: "showPageChat",
-                    active: String(t || ""),
-                    ts: Date.now(),
-                  }),
-                    e.length > 60 && e.shift(),
-                    localStorage.setItem("akini_chat_trace", JSON.stringify(e)));
-                } catch (t) {}
-                var n = jn.getAttribute("data-rendered-chat-id");
-                ((t && n === t && jn.children.length > 0) || window.openChat(t, !0), te());
-              })(),
+            (te(),
             requestAnimationFrame(function () {
               jn.scrollTo({
                 top: jn.scrollHeight,
@@ -570,7 +569,7 @@ function s(t) {
           (i &&
             i.classList.contains("call-mini-shrunk") &&
             "none" !== i.style.display &&
-            ((i.style.zIndex = "9500"), document.body.appendChild(i)),
+            ((i.style.zIndex = "9500"), i.parentNode !== document.body && document.body.appendChild(i)),
           "friends" === t && ("function" == typeof window._renderPosts && window._renderPosts(), En()),
           "icity" === t && ("function" == typeof window._renderIcity && window._renderIcity(), En()),
           "music" === t &&
@@ -581,13 +580,8 @@ function s(t) {
               } catch (t) {}
             }, 300)),
           !t)
-        ) {
-          ("function" == typeof window.reapplyAvatarSwap && window.reapplyAvatarSwap(),
-            "function" == typeof window.updateChatPreview && window.updateChatPreview(),
-            "function" == typeof window.updateChatPreviewBubbles && window.updateChatPreviewBubbles(),
-            En(),
-            window.__akiniResetHomeScroll());
-        }
+        )
+          "function" == typeof window.updateChatPreview && window.updateChatPreview();
       }
 function l(t) {
         if (
@@ -628,7 +622,7 @@ function l(t) {
         n &&
           n.classList.contains("call-mini-shrunk") &&
           "none" !== n.style.display &&
-          ((n.style.zIndex = "9900"), document.body.appendChild(n));
+          ((n.style.zIndex = "9900"), n.parentNode !== document.body && document.body.appendChild(n));
       }
 function u(t) {
         const e = new Date(t || Date.now());
@@ -679,9 +673,8 @@ function g(t) {
         ) {
           var e = t.classList.contains("me"),
             n = t.classList.contains("other");
-          if (!t.classList.contains("system") && (e || n))
-            if ((w(t), t.querySelector(".survey-bubble"))) t.setAttribute("data-meta-v", "10");
-            else {
+          if (!t.classList.contains("system") && (e || n)) {
+            w(t);
               if ("10" === t.getAttribute("data-meta-v")) {
                 var i = m("timestampToggle") && !t.querySelector(":scope .msg-ts"),
                   a =
@@ -879,6 +872,26 @@ function f(t) {
           }
         }
       }
+function markChatRead(t) {
+        try {
+          if (t && window.akiniContacts && window.akiniContacts.getActiveChatId() !== t) return;
+          var body = document.getElementById("chatBody");
+          if (!body) return;
+          body.querySelectorAll(".msg-row.me").forEach(function (row) {
+            if ("1" === row.getAttribute("data-had-read-receipt")) return;
+            row.setAttribute("data-read-pending", "1");
+            try {
+              f(row);
+            } catch (t) {}
+          });
+        } catch (t) {}
+      }
+function showTypingAfterRead(t, e) {
+        markChatRead(t);
+        try {
+          if (t === window.akiniContacts.getActiveChatId() && !document.hidden) O(t, e);
+        } catch (t) {}
+      }
 function y(t) {
         try {
           for (
@@ -966,26 +979,6 @@ function I() {
           if (
             (Array.from(t.children).forEach(g),
             S(),
-            setTimeout(function () {
-              try {
-                if (!m("readReceiptToggle")) return;
-                for (
-                  var e = t.querySelectorAll(".msg-row.me[data-read-pending]"), n = Math.min(e.length, 15), i = 0;
-                  i < n;
-                  i++
-                )
-                  (function (t, e) {
-                    setTimeout(
-                      function () {
-                        try {
-                          f(t);
-                        } catch (t) {}
-                      },
-                      1200 + 200 * e,
-                    );
-                  })(e[i], i);
-              } catch (t) {}
-            }, 400),
             w(t),
             _(),
             h(t),
@@ -1028,26 +1021,6 @@ function I() {
                       S();
                     } catch (e) {}
                   }, 400))));
-                try {
-                  if (m("readReceiptToggle"))
-                    for (
-                      var i = t.querySelectorAll(".msg-row.me[data-read-pending]"), a = Math.min(i.length, 10), o = 0;
-                      o < a;
-                      o++
-                    )
-                      (function (t, e) {
-                        t.__rrFlushT ||
-                          (t.__rrFlushT = setTimeout(
-                            function () {
-                              t.__rrFlushT = null;
-                              try {
-                                f(t);
-                              } catch (t) {}
-                            },
-                            1200 + 250 * e,
-                          ));
-                      })(i[o], o);
-                } catch (t) {}
               });
             (n.observe(t, {
               childList: !0,
@@ -1326,6 +1299,7 @@ function O(t, e) {
           c = Math.min(Math.max(1e3 * r + 15e3, 2e4), 3e5);
         ((window.__akiniTypingMap[t] = {
           avatar: n,
+          ts: Date.now(),
           timer: setTimeout(function () {
             try {
               z(t);
@@ -1334,12 +1308,6 @@ function O(t, e) {
           }, c),
         }),
           N());
-        try {
-          "function" == typeof requestAnimationFrame &&
-            requestAnimationFrame(function () {
-              N();
-            });
-        } catch (t) {}
       }
 function R(t) {
         if (t) {
@@ -1453,7 +1421,6 @@ function z(t) {
         (e &&
           (e.timer && (clearTimeout(e.timer), (e.timer = null)),
           e.readTimer && (clearTimeout(e.readTimer), (e.readTimer = null)),
-          e.typingTimer && (clearTimeout(e.typingTimer), (e.typingTimer = null)),
           delete window.__akiniPendingReplyMap[t],
           H()),
           R(t));
@@ -1476,7 +1443,8 @@ function j(t, e, n, i) {
             window.__akiniPendingReplyMap = window.__akiniPendingReplyMap || {};
             var o = window.__akiniPendingReplyMap[t];
             (o
-              ? (o.count++, e && (o.memberId = e))
+              ? /* 与 ZY 一致：连发只重置同一轮，不按消息数叠加回复。 */
+                ((o.count = 1), e && (o.memberId = e))
               : ((o = {
                   count: 1,
                   memberId: e || null,
@@ -1499,8 +1467,7 @@ function j(t, e, n, i) {
             ((o.behavior = r),
               H(),
               o.timer && (clearTimeout(o.timer), (o.timer = null)),
-              o.readTimer && (clearTimeout(o.readTimer), (o.readTimer = null)),
-              o.typingTimer && (clearTimeout(o.typingTimer), (o.typingTimer = null)));
+              o.readTimer && (clearTimeout(o.readTimer), (o.readTimer = null)));
             var c = parseFloat(localStorage.getItem("akini_num_replyDelayMin") || "3"),
               s = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
             (c > 0 || (c = 3),
@@ -1519,48 +1486,19 @@ function j(t, e, n, i) {
             "number" == typeof n && n > 0 && (u = n);
             var g = o.memberId || null,
               _deliverAt = Math.max(u, m + 800);
-            /* 时序：消息发出后先等一会儿把消息标记「已读」，已读之后再出现
-               「对方正在输入」，最后按回复延迟把消息投递过来。 */
+            /* 发送 → 短暂等待后已读 → 已读当帧显示输入动态 → 按回复延迟投递。 */
             o.readTimer = setTimeout(function () {
               o.readTimer = null;
-              try {
-                !(function () {
-                  var t = document.getElementById("chatBody");
-                  if (t) {
-                    t.querySelectorAll(".msg-row.me[data-read-pending]").forEach(function (t) {
-                      try {
-                        f(t);
-                      } catch (t) {}
-                    });
-                    try {
-                      t.querySelectorAll(".msg-row.me").forEach(function (t) {
-                        if ("1" !== t.getAttribute("data-had-read-receipt"))
-                          try {
-                            (t.setAttribute("data-read-pending", "1"), f(t));
-                          } catch (t) {}
-                      });
-                    } catch (t) {}
-                  }
-                })();
-              } catch (t) {}
-              if ("none" !== r.type) {
-                try {
-                  t === window.akiniContacts.getActiveChatId() && !document.hidden && O(t, g);
-                } catch (t) {}
-              } else {
-                try {
-                  z(t);
-                } catch (t) {}
-                try {
-                  window.akiniContacts.getSession(t) &&
-                    window.akiniContacts.updateSession(t, {
-                      unread: 0,
-                    });
-                } catch (t) {}
-                try {
-                  var e = document.getElementById("readReceiptToggle");
-                  (e && !e.classList.contains("on")) || !window.__akiniMarkLastRead || window.__akiniMarkLastRead(t);
-                } catch (t) {}
+              if ("none" !== r.type) showTypingAfterRead(t, g);
+              else {
+                markChatRead(t);
+                z(t);
+                window.akiniContacts.getSession(t) &&
+                  window.akiniContacts.updateSession(t, {
+                    unread: 0,
+                  });
+                var e = document.getElementById("readReceiptToggle");
+                (e && !e.classList.contains("on")) || !window.__akiniMarkLastRead || window.__akiniMarkLastRead(t);
               }
             }, m);
             if ("none" !== r.type) {
@@ -1618,6 +1556,9 @@ function J(t) {
             var r = document.getElementById("readReceiptToggle");
             (r && !r.classList.contains("on")) || !window.__akiniMarkLastRead || window.__akiniMarkLastRead(t);
           } catch (a) {}
+          setTimeout(function () {
+            markChatRead(t);
+          }, 400);
           return;
         }
         if (
@@ -1630,7 +1571,11 @@ function J(t) {
           } catch (t) {}
           return void z(t);
         }
-        t === window.akiniContacts.getActiveChatId() && O(t, null);
+        i.readTimer && clearTimeout(i.readTimer);
+        i.readTimer = setTimeout(function () {
+          i.readTimer = null;
+          showTypingAfterRead(t, i.memberId || null);
+        }, 400);
         var c = parseFloat(localStorage.getItem("akini_num_replyDelayMin") || "3"),
           s = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
         (c > 0 || (c = 3),
@@ -1984,6 +1929,7 @@ function G(t, e, n, i, a) {
         if (b && b.length) {
           A = b.slice();
         } else {
+          /* 一轮回复只抽一次数量：75% 为 1 条，其余为 2/3 条，与 ZY 一致。 */
           var T = window.AKR.getReplyCount();
           for (var M = 0; M < T; M++) {
             var B = window.pickWordCards ? window.pickWordCards(1, e && e.id) : "";
@@ -2497,7 +2443,7 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
           }
         }
       }
-function X(t, e) {
+function X(t, e, initial) {
         if (jn) {
           var n = __akiniStripTypingRows(t),
             i = jn.getAttribute("data-rendered-chat-id") === String(e || ""),
@@ -2542,21 +2488,8 @@ function X(t, e) {
                     }
                   } catch (_re) {}
                   try {
-                    var _mhImgs2 = jn.querySelectorAll("img[data-mh]");
-                    for (var _mhI2 = 0; _mhI2 < _mhImgs2.length; _mhI2++) {
-                      var _mhK2 = _mhImgs2[_mhI2].getAttribute("data-mh"),
-                        _mhV2 =
-                          _mhK2 && window.__akiniMedia && window.__akiniMedia.getSync
-                            ? window.__akiniMedia.getSync(_mhK2)
-                            : null;
-                      if (_mhV2) {
-                        __akiniGuardSrc(_mhImgs2[_mhI2], _mhV2);
-                        _mhImgs2[_mhI2].removeAttribute("data-mh");
-                        _mhImgs2[_mhI2].__mhDone = !0;
-                      }
-                    }
                     window.__akiniMedia && window.__akiniMedia.resolve(jn);
-window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
+                    window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
                   } catch (_me) {}
                   jn.scrollTop = jn.scrollHeight;
                   try {
@@ -2572,9 +2505,17 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
                 } catch (_ae) {}
               }
             }
+            if (i && _domMaxTs > 0 && o === __akiniCountMsgRowsFast(c)) {
+              I();
+              p(e);
+              N();
+              return;
+            }
             ((c = Gt(c, e)),
               (c = c.replace(/\s*akini-jump-flash/g, "")),
-              (jn.innerHTML = c),
+              /* 对齐 ZY：先离线解析成 Fragment，再一次挂载，避免逐条触发布局。 */
+              (jn.innerHTML = ""),
+              jn.appendChild(document.createRange().createContextualFragment(c)),
               /* 在真实 DOM 上 patch 头像（替代 Gt 的 DOMParser 重路径） */
               __akiniPatchChatAvatars(jn, e),
               V(e));
@@ -2590,32 +2531,10 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
               );
             } catch (t) {}
             try {
-              var _mhImgs = jn.querySelectorAll("img[data-mh]");
-              for (var _mhI = 0; _mhI < _mhImgs.length; _mhI++) {
-                var _mhK = _mhImgs[_mhI].getAttribute("data-mh"),
-                  _mhV =
-                    _mhK && window.__akiniMedia && window.__akiniMedia.getSync
-                      ? window.__akiniMedia.getSync(_mhK)
-                      : null;
-                if (_mhV) {
-                  __akiniGuardSrc(_mhImgs[_mhI], _mhV);
-                  _mhImgs[_mhI].removeAttribute("data-mh");
-                  _mhImgs[_mhI].__mhDone = !0;
-                }
-              }
-            } catch (t) {}
-            try {
               window.__akiniMedia && window.__akiniMedia.resolve(jn);
-window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
+              window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
             } catch (t) {}
-            ((jn.scrollTop = jn.scrollHeight),
-              [500].forEach(function (t) {
-                setTimeout(function () {
-                  try {
-                    jn.scrollTop = jn.scrollHeight;
-                  } catch (t) {}
-                }, t);
-              }));
+            jn.scrollTop = jn.scrollHeight;
             try {
               for (var s = Date.now() + 1500, l = jn.querySelectorAll("img"), d = 0; d < l.length; d++)
                 (function (t) {
@@ -2653,7 +2572,7 @@ window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(jn);
                 window.__akiniShownRows[e] = _totalNow - _startsNow[e];
               }
             } catch (_windowInit) {}
-            I();
+            initial ? requestAnimationFrame(I) : I();
             try {
               p(e);
             } catch (t) {}
@@ -2779,6 +2698,7 @@ function tt(t, e, n) {
                   window.__akiniTaPhoneCollectRows && window.__akiniTaPhoneCollectRows(t, y);
                 } catch (e) {}
                 try {
+                  __akiniPatchChatAvatars(y, t);
                   window.__akiniMedia && window.__akiniMedia.resolve(y);
                 } catch (t) {}
                 for (; y.firstChild;) jn.appendChild(y.firstChild);
@@ -4077,7 +3997,8 @@ function jt(t, e) {
             : e || (window.__akiniLineAvatarImg ? window.__akiniLineAvatarImg() : "");
       }
 function qt(t) {
-        return !(!t || "string" != typeof t || 0 !== t.indexOf("data:image/svg"));
+        /* 只排除内置占位头像；用户自己的 SVG 头像也必须在历史消息中更新。 */
+        return !!(t && window.__akiniIsDefaultAvatarToken && window.__akiniIsDefaultAvatarToken(t));
       }
 function Jt(t) {
         if (!t || "string" != typeof t) return "";
@@ -4609,9 +4530,6 @@ function Zt(t, e) {
               (a === t && o) || ((i.value = ""), (window.__akiniMsgDraft = ""), (window.__akiniMsgDraftChatId = t));
             }
           } catch (t) {}
-          try {
-            window.__akiniFlushPendingSaves && window.__akiniFlushPendingSaves();
-          } catch (t) {}
           $();
           if (jn) {
             if (jn.getAttribute("data-rendered-chat-id") !== t) {
@@ -4620,20 +4538,20 @@ function Zt(t, e) {
               } catch (t) {
                 jn.__akiniLastRenderKey = null;
               }
+              jn.innerHTML = "";
             }
             jn.setAttribute("data-rendered-chat-id", t);
           }
-          if (
-            ((window.__akiniChatGen = (window.__akiniChatGen || 0) + 1),
-            window.akiniContacts.setActiveChatId(t),
-            window.akiniContacts.updateSession(t, {
-              unread: 0,
-            }),
-            "function" == typeof window.loadSurveys)
-          )
-            try {
-              window.loadSurveys(t);
-            } catch (e) {}
+          window.__akiniChatGen = (window.__akiniChatGen || 0) + 1;
+          window.akiniContacts.setActiveChatId(t);
+          window.akiniContacts.updateSession(t, { unread: 0 });
+          e || s("chat");
+          if ("function" == typeof window.loadSurveys)
+            setTimeout(function () {
+              try {
+                window.loadSurveys(t);
+              } catch (e) {}
+            }, 0);
           we();
           var _q0 = performance.now();
           var d = "";
@@ -4653,14 +4571,7 @@ function Zt(t, e) {
             }
           } catch (_we) {}
           __akiniPerfMark && __akiniPerfMark("openChat·合并+修复", performance.now() - _q0);
-          if (jn) jn.getAttribute("data-rendered-chat-id") !== t && (jn.innerHTML = "");
           var w = window.__akiniChatGen;
-          var __mhKeys = [];
-          try {
-            var __mhre = /data-mh="([^"]+)"/g,
-              __mhm;
-            while ((__mhm = __mhre.exec(d || "")) !== null) __mhKeys.push(__mhm[1]);
-          } catch (e) {}
           var __renderChatNow = function () {
             if (!d) return f("");
             /* 不再把整段历史塞回 updateSession：那会触发一次全量清洗 + 300ms 后
@@ -4677,16 +4588,19 @@ function Zt(t, e) {
             window.__akiniChatTotal[t] = _totalRows || __akiniCountMsgRowsFast(d);
             f(d);
           };
-          /* 对齐 ZY：立刻同步渲染（占位图先上屏），图片异步 resolve 后再 patch。
-             之前是等所有 data-mh hash resolve 完才渲染 → 点进聊天卡顿 + 内容闪烁空白。 */
-          __renderChatNow();
-          try {
-            if (__mhKeys.length && window.__akiniMedia && window.__akiniMedia.resolve && jn)
-              window.__akiniMedia.resolve(jn);
-          } catch (_rz) {}
-          /* 不再在 openChat 里根据 pendingReplyMap 主动调 O()。
-             真正的回复安排由 j() 内部的 readTimer → O() → typingTimer 链路负责；
-             打开聊天只是查看，不应该触发 typing 指示器或重新安排 timer。 */
+          /* 先让聊天页完成首帧切换，再渲染消息；hydrate 回调复用同一帧，避免重复渲染。 */
+          var _openRenderQueued = !1,
+            _scheduleOpenRender = function () {
+              if (_openRenderQueued) return;
+              _openRenderQueued = !0;
+              requestAnimationFrame(function () {
+                _openRenderQueued = !1;
+                if (window.__akiniChatGen !== w || window.akiniContacts.getActiveChatId() !== t) return;
+                __renderChatNow();
+              });
+            };
+          _scheduleOpenRender();
+          /* 打开聊天只恢复已有输入状态，不创建新的回复或计时器。 */
           (function () {
             /* 仅清理过期 typing 视觉，不安排新回复 */
             try {
@@ -4717,41 +4631,20 @@ function Zt(t, e) {
                 if (!_h) return;
                 W[t] = __akiniCapHistory(_h, t, 150);
                 if (d && _newTotal === _totalRows && _h === d) return;
-                window.__akiniShownRows[t] = AKINI_CHAT_BATCH_SIZE;
-                window.__akiniBottomHidden[t] = 0;
-                f(_h);
+                d = _h;
+                _totalRows = _newTotal;
+                _scheduleOpenRender();
               }),
-            te(),
+            e && te(),
             N();
-          var g = document.getElementById("typingIndicator");
-          (g && (g.style.display = "none"),
-            (function (_show) {
-              try {
-                ee(t, _show);
-              } catch (_eBg) {
-                _show();
-              }
-            })(function () {
-              e || s("chat");
-            }),
-            (!jn || !jn.__akiniEmojiPanelBuilt) && je(null, !1),
-            jn && (jn.__akiniEmojiPanelBuilt = !0),
-            Oe(),
-            "function" == typeof window.__akiniUpdateChatBackBadge && window.__akiniUpdateChatBackBadge(),
-            [50, 150, 350].forEach(function (t) {
-              setTimeout(function () {
-                try {
-                  jn && (jn.scrollTop = jn.scrollHeight);
-                  var t = document.getElementById("chatBody");
-                  t && (t.scrollTop = t.scrollHeight);
-                } catch (t) {}
-              }, t);
-            }));
+          ee(t);
+          Oe();
+          "function" == typeof window.__akiniUpdateChatBackBadge && window.__akiniUpdateChatBackBadge();
         }
         function f(t) {
           jn &&
             ((window._restoringChatHistory = !0),
-            X(t || "", window.akiniContacts ? window.akiniContacts.getActiveChatId() : ""),
+            X(t || "", window.akiniContacts ? window.akiniContacts.getActiveChatId() : "", !0),
             requestAnimationFrame(function () {
               jn.scrollTop = jn.scrollHeight;
             }),
@@ -4833,139 +4726,63 @@ function te() {
               }
             } catch (e) {}
             var d = document.getElementById("inputTaName");
-            (d && (d.value = t.name),
-              "function" == typeof window.__akiniApplyHideSendBtn && window.__akiniApplyHideSendBtn());
-            var u = document.getElementById("typingIndicator");
-            u &&
-              ((u.style.display = "none"),
-              (u.innerHTML =
-                '对方正在输入<span class="typing-dot">.</span><span class="typing-dot">.</span><span class="typing-dot">.</span>'));
+            d && (d.value = t.name);
+            "function" == typeof window.__akiniApplyHideSendBtn && window.__akiniApplyHideSendBtn();
           }
         }
       }
-function ee(t, cb) {
-        /* 兼容无参调用（restore.js 对账完成 / 切到 music tab 会调 applyChatBackground()）：
-           没传会话 id 就取当前活动会话；仍为空则下面直接返回，绝不清空正在显示的背景。
-           之前 t=undefined 会去查 akini_chat_bg_undefined → 查不到 → 把当前打开会话的壁纸抹掉，
-           表现就是冷启动对账完成那一刻背景闪一下。 */
-        if (!t && window.akiniContacts && typeof window.akiniContacts.getActiveChatId === "function") {
-          try {
-            t = window.akiniContacts.getActiveChatId();
-          } catch (_eId) {}
-        }
-        const e = document.getElementById("chatBody"),
-          n = document.getElementById("app-chat");
-        var _chatId = t;
-        var _done = false,
-          _fin = function () {
-            if (_done) return;
-            _done = true;
-            if ("function" == typeof cb)
-              try {
-                cb();
-              } catch (_c) {}
-          };
-        /* 兜底：背景读不到或解码异常时也不能把「打开聊天」无限拖住 */
-        setTimeout(_fin, 160);
-        if (!window.loadBgFromStorage) {
-          _fin();
-          return;
-        }
-        if (!t) {
-          /* 没有活动会话：不动 DOM，避免误清正在显示的背景。 */
-          _fin();
-          return;
-        }
-        /* 同步读（内存 → localStorage）。window.store 从未定义、store.get 是异步接口拿不到
-           返回值，那一段是死代码；getSync 才是真正的同步读取器。关键图启动恢复后已常驻内存，
-           这里命中即立刻上屏，不走异步 IDB → 不闪烁。 */
-        var i = "";
-        try {
-          if (window.akiniStore && window.akiniStore.getSync)
-            i = window.akiniStore.getSync("akini_chat_bg_" + t) || "";
-        } catch (_eSync) {}
-        if (i) {
-          /* 已经在用的背景不重复设置 */
-          if (e && e.getAttribute("data-current-bg") === i) {
-            e.setAttribute("data-current-bg-chat", _chatId);
-            _fin();
-            return;
-          }
-          /* 对齐 ZY：同步查到立刻上屏，不等 new Image 解码。
-             之前等 onload 才设置 → 解码期间用户看到空白/旧背景 → 闪烁。
-             浏览器对 background-image 本身就会异步解码，不需要我们再包一层 new Image。 */
-          try {
-            a(i, !0);
-          } catch (_e1) {}
-          _fin();
-          return;
-        }
-        /* 注意：这里绝对不能因为「同步没查到」就把已上屏的背景清掉。
-           大图存在 IndexedDB 里，同步查不到是常态；之前在这里 a("",!0) 会立刻抹掉
-           刚显示出来的壁纸，只有等异步回调也拿不到时才是真的没壁纸。 */
-        window.loadBgFromStorage("akini_chat_bg_" + t, function (n) {
-          if (n)
-            try {
-              window.akiniStore &&
-                window.akiniStore.memorySet &&
-                window.akiniStore.memorySet("akini_chat_bg_" + t, n);
-            } catch (t) {}
-          if (n) {
-            if (!e || e.getAttribute("data-current-bg") !== n) {
-              /* 对齐 ZY：异步拿到也立刻上屏，浏览器后台解码。不再走 new Image onload 等待。 */
-              (window.akiniContacts && window.akiniContacts.getActiveChatId() !== t) || a(n, !0);
-              _fin();
-            } else _fin();
-          } else {
-            /* 异步也没查到：当前会话确实没背景。若此刻上屏的是「另一个会话」的背景，
-               必须清掉——否则切到 B 会话会一直显示 A 的壁纸。只有「当前就是本会话的背景」
-               时才保留，防止一次偶发读失败把壁纸抹掉。 */
-            if (!e) _fin();
-            else {
-              var _curChat = e.getAttribute("data-current-bg-chat") || "";
-              if ((_curChat && _curChat !== t) || !e.getAttribute("data-current-bg")) a("", !0);
-              _fin();
-            }
-          }
-        });
-        function a(t, _inst) {
-          var _s = function (el) {
+function ee(t) {
+        if (!t && window.akiniContacts && window.akiniContacts.getActiveChatId)
+          t = window.akiniContacts.getActiveChatId();
+        if (!t || "function" != typeof window.loadBgFromStorage) return;
+        var body = document.getElementById("chatBody");
+        var app = document.getElementById("app-chat");
+        var key = "akini_chat_bg_" + t;
+        function paint(src) {
+          [app, body].forEach(function (el) {
             if (!el || !el.style) return;
-            var want = t ? 'url("' + t + '")' : "";
-            if (el.style.getPropertyValue("background-image") === want) return;
-            if (t) {
-              /* 预热的背景（同步命中）直接上屏，不再走淡入：
-                 淡入每次打开聊天都会先透明一帧，就是用户看到的“背景闪烁”。 */
-              if (_inst) {
-                el.style.removeProperty("transition");
-                el.style.removeProperty("opacity");
-              } else {
-                /* 冷启动才用淡入兜底，避免图片解码瞬间露底色 */
-                el.style.transition = "opacity .18s ease-out";
-                el.style.opacity = "0";
-              }
-              el.style.setProperty("background-image", want, "important");
+            el.style.removeProperty("transition");
+            el.style.removeProperty("opacity");
+            if (src) {
+              var value = 'url("' + src + '")';
+              if (el.style.getPropertyValue("background-image") !== value)
+                el.style.setProperty("background-image", value, "important");
               el.style.setProperty("background-size", "cover", "important");
               el.style.setProperty("background-position", "center", "important");
               el.style.setProperty("background-repeat", "no-repeat", "important");
-              if (!_inst)
-                requestAnimationFrame(function () {
-                  el.style.opacity = "1";
-                });
             } else {
-              (el.style.removeProperty("background-image"),
-                el.style.removeProperty("background-size"),
-                el.style.removeProperty("background-position"),
-                el.style.removeProperty("background-repeat"),
-                el.style.removeProperty("opacity"),
-                el.style.removeProperty("transition"));
+              el.style.removeProperty("background-image");
+              el.style.removeProperty("background-size");
+              el.style.removeProperty("background-position");
+              el.style.removeProperty("background-repeat");
             }
-          };
-          _s(n);
-          _s(e);
-          e &&
-            (e.setAttribute("data-current-bg", t || ""), e.setAttribute("data-current-bg-chat", _chatId || ""));
+          });
+          if (body) {
+            body.setAttribute("data-current-bg", src || "");
+            body.setAttribute("data-current-bg-chat", t);
+          }
         }
+        var cached = "";
+        try {
+          cached = window.akiniStore && window.akiniStore.getSync ? window.akiniStore.getSync(key) || "" : "";
+        } catch (e) {}
+        if (cached) {
+          paint(cached);
+          return;
+        }
+        /* 未命中同步缓存时保留当前画面，异步读取结束后再一次性替换。 */
+        window.loadBgFromStorage(key, function (src) {
+          if (window.akiniContacts && window.akiniContacts.getActiveChatId() !== t) return;
+          if (src) {
+            try {
+              window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet(key, src);
+            } catch (e) {}
+            paint(src);
+            return;
+          }
+          var currentChat = body && body.getAttribute("data-current-bg-chat");
+          if (!body || (currentChat && currentChat !== t) || !body.getAttribute("data-current-bg")) paint("");
+        });
       }
 function me(t) {
         0;
@@ -5368,36 +5185,41 @@ function je(t, e) {
 function __akiniClampMini(t) {
         try {
           if (!Si) return null;
-          var W = window.innerWidth || document.documentElement.clientWidth || 360;
-          var H = window.innerHeight || document.documentElement.clientHeight || 640;
+          Si.classList.add("call-mini-shrunk");
+          if (Si.parentNode !== document.body) document.body.appendChild(Si);
+          var needsDefault = !Si.style.display || "none" === Si.style.display;
+          if (needsDefault)
+            Si.style.cssText =
+              "display:flex;position:fixed;top:60px;left:0;right:auto;transform:none;z-index:9900;margin:0;";
+          var W = document.documentElement.clientWidth || window.innerWidth || 360;
+          var H = document.documentElement.clientHeight || window.innerHeight || 640;
           var r = Si.getBoundingClientRect();
-          var w = (r && r.width) || Si.offsetWidth || 150,
-            h = (r && r.height) || Si.offsetHeight || 56;
-          var top = t && "number" == typeof t.top ? t.top : "number" == typeof r.top ? r.top : 60;
+          var w = Math.min((r && r.width) || Si.offsetWidth || 150, Math.max(0, W - 16)),
+            h = (r && r.height) || Si.offsetHeight || 48;
+          var top = t && "number" == typeof t.top ? t.top : !needsDefault && r ? r.top : 60;
           var left =
-            t && "number" == typeof t.left ? t.left : "number" == typeof r.left ? r.left : Math.round((W - w) / 2);
-          var maxT = Math.max(4, H - h - 4),
-            maxL = Math.max(4, W - w - 4);
-          top = Math.min(maxT, Math.max(4, Math.round(top)));
-          left = Math.min(maxL, Math.max(4, Math.round(left)));
+            t && "number" == typeof t.left
+              ? t.left
+              : !needsDefault && r
+                ? r.left
+                : Math.round((W - w) / 2);
+          var maxT = Math.max(8, H - h - 8),
+            maxL = Math.max(8, W - w - 8);
+          top = Math.min(maxT, Math.max(8, Math.round(top)));
+          left = Math.min(maxL, Math.max(8, Math.round(left)));
           Si.style.cssText =
-            "display:flex; position:fixed; top:" +
+            "display:flex;position:fixed;top:" +
             top +
-            "px; left:" +
+            "px;left:" +
             left +
-            "px; right:auto; transform:none; z-index:9900;";
-          try {
-            if (Si.parentNode !== document.body) document.body.appendChild(Si);
-          } catch (e1) {}
+            "px;right:auto;transform:none;z-index:9900;margin:0;box-sizing:border-box;max-width:calc(100vw - 16px);";
           try {
             var _prev = localStorage.getItem(Oi),
               _nv = JSON.stringify({
                 top: top,
                 left: left,
               });
-            if (_prev !== _nv) {
-              localStorage.setItem(Oi, _nv);
-            }
+            if (_prev !== _nv) localStorage.setItem(Oi, _nv);
           } catch (e2) {}
           return {
             top: top,
@@ -6057,19 +5879,9 @@ function tn() {
         if (!Ai.active) return;
         ((Ai.isMinimized = !0), qe(), (Ai._minimizedAt = Date.now()));
         const t = document.getElementById("app-call");
-        (t && (t.style.display = "none"), Si.classList.add("call-mini-shrunk"));
+        t && (t.style.display = "none");
         try {
-          document.body.appendChild(Si);
-        } catch (e) {}
-        ((Si.style.cssText =
-          "display:flex; position:fixed; top:60px; left:50%; right:auto; transform:translateX(-50%); z-index:9900;"),
-          t && (t.style.display = "none"));
-        try {
-          Ze(function (t) {
-            try {
-              __akiniClampMini(t);
-            } catch (t) {}
-          });
+          Ze(__akiniClampMini);
         } catch (e) {}
         var e = document.getElementById("callAvatar"),
           n = document.getElementById("callName");
@@ -6852,6 +6664,7 @@ function En(t) {
         xn && clearTimeout(xn);
         ((function (t) {
           window.__akiniSyncingAvatars = !0;
+          try {
           const e =
               (document.getElementById("inputMyName") || {}).value || localStorage.getItem("akini_my_name") || "我",
             n = localStorage.getItem("akini_my_avatar") || localStorage.getItem("akini_icity_my_avatar") || "";
@@ -7063,12 +6876,20 @@ function En(t) {
           q && __akiniPatchAvatarCell(q, a);
           const J = document.getElementById("settingsTaAvatar");
           (J && __akiniPatchAvatarCell(J, c),
-            "function" == typeof window.syncAvatars && window.syncAvatars(t),
-            (window.__akiniSyncingAvatars = !1),
-            window.__akiniAvatarNeedsRefresh && ((window.__akiniAvatarNeedsRefresh = !1), En()));
+            "function" == typeof window.syncAvatars && window.syncAvatars(t));
+          } catch (err) {
+            console.warn("[avatar] 刷新失败", err);
+          } finally {
+            window.__akiniSyncingAvatars = !1;
+          }
+          if (window.__akiniAvatarNeedsRefresh) {
+            window.__akiniAvatarNeedsRefresh = !1;
+            En();
+          }
         })(Cn),
           (Cn = void 0));
       }
+window.__akiniRefreshAvatarViews = En;
 function An(t) {
         ((t = parseInt(t, 10)), (isNaN(t) || t < 1) && (t = Math.floor(4 * Math.random()) + 2));
         const e = window.pickWordCards(t);
@@ -8123,7 +7944,7 @@ try {
           return (a && a.stack && "\\n" + a.stack, console.error("[Akini Error]", t, "line:" + n, "col:" + i, a), !0);
         }));
 window.__akiniResetHomeScroll = function () {
-        var ids = ["screen1", "screen2", "homeSlider", "homeScreens", "phoneFrame"];
+        var ids = ["screen1", "homeSlider", "homeScreens", "phoneFrame"];
         for (var i = 0; i < ids.length; i++) {
           var e = document.getElementById(ids[i]);
           if (e) e.scrollTop = 0;
@@ -8935,14 +8756,9 @@ window.__akiniResetHomeScroll = function () {
                       localStorage.setItem("akini_ta_name", e.name);
                     } catch (t) {}
                 }
-                return (
-                  En(),
-                  "function" == typeof renderIcityContactSelector && renderIcityContactSelector(),
-                  "function" == typeof renderIcityContactProfiles && renderIcityContactProfiles(),
-                  "function" == typeof window._renderIcity && window._renderIcity(),
-                  "function" == typeof window._renderPosts && window._renderPosts(),
-                  n[i]
-                );
+                /* En 统一刷新聊天、联系人、首页、动态等头像视图；这里不再重复全量渲染。 */
+                En();
+                return n[i];
               },
               deleteContact: function (t) {
                 var e = m();
@@ -9356,7 +9172,7 @@ try {
                 window.akiniContacts &&
                   window.akiniContacts.setActiveChatId &&
                   window.akiniContacts.setActiveChatId(_wdc.id);
-                s("chat");
+                window.openChat(_wdc.id);
                 return;
               }
             }
@@ -9401,6 +9217,7 @@ try {
         window.__akiniFmtTs = u;
       } catch (_eft) {}
 window.__akiniProcessMsgMeta = g;
+window.__akiniMarkChatRead = markChatRead;
 k = null;
 window.__akiniCleanGhostBubbles = function (root) {
         try {
@@ -9608,35 +9425,12 @@ window.__akiniCleanGhostBubbles = function (root) {
                 i = parseFloat(localStorage.getItem("akini_num_replyDelayMin") || "3"),
                 a = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
               (i > 0 || (i = 3), a >= i || (a = Math.max(i, 7)));
-              var o = parseFloat(localStorage.getItem("akini_num_typingDelayMin") || "3"),
-                r = parseFloat(localStorage.getItem("akini_num_typingDelayMax") || "5");
-              (o > 0 || (o = 3), r >= o || (r = Math.max(o, 5)));
               var c = 1e3 * (i + Math.random() * (a - i)),
-                s = null,
                 _frCid = t,
                 _deliverAt = Math.max(c, n + 800);
-              /* 时序：先过一会儿模拟「已读」，已读之后再出现「对方正在输入」，
-                 最后按回复延迟把消息投递过来（与主动消息/正常回复同一套节奏）。 */
               return (
                 setTimeout(function () {
-                  try {
-                    var t = document.getElementById("chatBody");
-                    t &&
-                      t.querySelectorAll(".msg-row.me").forEach(function (t) {
-                        if ("1" !== t.getAttribute("data-had-read-receipt"))
-                          try {
-                            (t.setAttribute("data-read-pending", "1"), f(t));
-                          } catch (t) {}
-                      });
-                  } catch (t) {}
-                  try {
-                    window.akiniContacts &&
-                      window.akiniContacts.getActiveChatId &&
-                      window.akiniContacts.getActiveChatId() === _frCid &&
-                      !document.hidden &&
-                      !replyRoundBusy(_frCid) &&
-                      O(_frCid, s);
-                  } catch (t) {}
+                  if (!replyRoundBusy(_frCid)) showTypingAfterRead(_frCid, null);
                 }, n),
                 void setTimeout(function () {
                   window.__akiniForceReplyInFlight = !1;
@@ -9660,21 +9454,9 @@ window.__akiniCleanGhostBubbles = function (root) {
               if (replyRoundBusy(t)) return;
               var n = P();
               if (n && "none" === n.type) {
-                var i = 400;
                 setTimeout(function () {
-                  try {
-                    var t = document.getElementById("chatBody");
-                    if (!t) return;
-                    t.querySelectorAll(".msg-row.me").forEach(function (t) {
-                      if ("1" !== t.getAttribute("data-had-read-receipt")) {
-                        t.setAttribute("data-read-pending", "1");
-                        try {
-                          f(t);
-                        } catch (t) {}
-                      }
-                    });
-                  } catch (t) {}
-                }, i);
+                  markChatRead(t);
+                }, 400);
               } else if (n) {
                 if (
                   !(n.extra && (n.extra.toJSON ? n.extra.toJSON().poke : n.extra.poke)) &&
@@ -9686,30 +9468,13 @@ window.__akiniCleanGhostBubbles = function (root) {
                   } catch (t) {}
                   return void R(t);
                 }
-                var a = t === window.akiniContacts.getActiveChatId(),
-                  o = 400,
+                var o = 400,
                   r = parseFloat(localStorage.getItem("akini_num_replyDelayMin") || "3"),
                   c = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
                 (r > 0 || (r = 3), c >= r || (c = Math.max(r, 7)));
                 var d = 1e3 * (r + Math.random() * (c - r));
                 (setTimeout(function () {
-                  var _cb = document.getElementById("chatBody");
-                  _cb &&
-                    _cb.querySelectorAll(".msg-row.me").forEach(function (row) {
-                      if ("1" !== row.getAttribute("data-had-read-receipt"))
-                        try {
-                          (row.setAttribute("data-read-pending", "1"), f(row));
-                        } catch (_e) {}
-                    });
-                  /* 对齐 j() 主路径：已读之后立即出现「对方正在输入」。
-                     原实现 typing 在 IIFE 里同步先出、已读却要等 o → 顺序错乱、观感割裂。 */
-                  if (a && (!window.__akiniTypingMap || !window.__akiniTypingMap[t])) {
-                    var _ti = document.getElementById("typingIndicator");
-                    _ti && (_ti.style.display = "block");
-                    try {
-                      O(t, null);
-                    } catch (_eO) {}
-                  }
+                  showTypingAfterRead(t, null);
                 }, o),
                   setTimeout(function () {
                     if (replyRoundBusy(t)) return;
@@ -10485,7 +10250,7 @@ window.__akiniBindSettingsControls = function () {
                 t[e] && window.__akiniMedia && window.__akiniMedia.resolve && window.__akiniMedia.resolve(t[e]);
             } catch (t) {}
           };
-          (setTimeout(t, 600), setTimeout(t, 3500));
+          t();
         } catch (t) {}
         try {
           window.__akiniVaultRecover && window.__akiniVaultRecover(function () {});
@@ -10584,101 +10349,15 @@ window.__akiniBindSettingsControls = function () {
               window.__akiniBindSettingsControls && window.__akiniBindSettingsControls();
             })
           : window.__akiniBindSettingsControls && window.__akiniBindSettingsControls(),
+        /* 历史记录保留消息内容，头像只在当前 DOM 中按最新资料刷新。
+           不再逐会话解析、序列化并回写整段聊天 HTML。 */
         (window.__akiniFixHistoryAvatars = function () {
-          try {
-            if (!window.akiniContacts || !window.akiniContacts.getSessions) return;
-            var t = "";
-            try {
-              t = Jt(window.getMyAvatar ? window.getMyAvatar() : "");
-            } catch (t) {}
-            var e = t && !qt(t) ? t : "",
-              n = {};
-            try {
-              (window.akiniContacts.getContacts ? window.akiniContacts.getContacts() : []).forEach(function (t) {
-                if (t && t.name) {
-                  var e = "";
-                  (t.avatar && /^(data:|https?:|blob:)/.test(String(t.avatar)) && (e = String(t.avatar)),
-                    e && !qt(e) && (n[String(t.name)] = e));
-                }
-              });
-            } catch (t) {}
-            if (!e && !Object.keys(n).length) return;
-            var i = window.akiniContacts.getSessions() || {},
-              a = Object.keys(i),
-              o = 0;
-            !(function t() {
-              for (var r = Math.min(o + 5, a.length), c = o; c < r; c++) {
-                var s = a[c],
-                  l = i[s],
-                  d = "";
-                /* 先用原始值过滤，只有真的含内联 SVG 头像的会话才 join 历史 */
-                try {
-                  var _rawSvg = window.__akiniChatLog ? window.__akiniChatLog.raw(s) : "";
-                  if (_rawSvg && _rawSvg.indexOf("data:image/svg") >= 0)
-                    d = window.__akiniChatLog.html(s);
-                  else if (!window.__akiniChatLog) d = l && l.messagesHTML;
-                } catch (_svgE) {}
-                if (!(!d || d.length > 1048576 || d.indexOf("data:image/svg") < 0)) {
-                  var u = !1,
-                    m = "";
-                  try {
-                    var w = window.akiniContacts.getChatTarget(s);
-                    ((u = !(!w || "group" !== w.type)),
-                      w && !u && w.avatar && /^(data:|https?:|blob:)/.test(String(w.avatar)) && (m = String(w.avatar)));
-                  } catch (t) {}
-                  var g = m;
-                  try {
-                    var f = new DOMParser().parseFromString(d, "text/html"),
-                      y = !1;
-                    (e &&
-                      f.querySelectorAll(".msg-row.me .msg-avatar img").forEach(function (t) {
-                        (t.setAttribute("src", e), (y = !0));
-                      }),
-                      f.querySelectorAll(".msg-row.other .msg-avatar img").forEach(function (t) {
-                        var e = t.closest ? t.closest(".msg-avatar") : null,
-                          i = (e && e.getAttribute("data-sender-name")) || "",
-                          a = (i && n[i]) || (u ? "" : g) || "";
-                        a && (t.setAttribute("src", a), (y = !0));
-                      }),
-                      y &&
-                        window.akiniContacts.updateSession(s, {
-                          messagesHTML: f.body.innerHTML,
-                        }));
-                  } catch (t) {}
-                }
-              }
-              if ((o = r) < a.length) setTimeout(t, 25);
-              else {
-                var p = document.getElementById("chatBody");
-                if (p) {
-                  e &&
-                    p.querySelectorAll(".msg-row.me .msg-avatar img").forEach(function (t) {
-                      t.setAttribute("src", e);
-                    });
-                  var _ = window.akiniContacts ? window.akiniContacts.getActiveChatId() : "",
-                    h = _ ? window.akiniContacts.getChatTarget(_) : null,
-                    v = "";
-                  (h &&
-                    "group" !== h.type &&
-                    h.avatar &&
-                    /^(data:|https?:|blob:)/.test(String(h.avatar)) &&
-                    (v = String(h.avatar)),
-                    p.querySelectorAll(".msg-row.other .msg-avatar img").forEach(function (t) {
-                      var e = t.closest ? t.closest(".msg-avatar") : null,
-                        i = (e && e.getAttribute("data-sender-name")) || "",
-                        a = (i && n[i]) || (!i && v) || "";
-                      a && t.setAttribute("src", a);
-                    }));
-                }
-              }
-            })();
-          } catch (t) {}
+          var body = document.getElementById("chatBody");
+          var id = window.akiniContacts && window.akiniContacts.getActiveChatId
+            ? window.akiniContacts.getActiveChatId()
+            : null;
+          if (body && id) __akiniPatchChatAvatars(body, id);
         }),
-        setTimeout(function () {
-          try {
-            window.__akiniFixHistoryAvatars();
-          } catch (t) {}
-        }, 12e3),
         (window._restoringData = !0),
         setTimeout(function () {
           window._restoringData && (console.warn("[Akini] restore timeout, force opening data gate"), Lt());
@@ -10860,16 +10539,12 @@ pe &&
           t &&
             ye &&
             (St(t, function (t) {
-              window.akiniContacts.updateContact(ye, {
-                avatar: t,
-              });
+              window.akiniContacts.updateContact(ye, { avatar: t });
               var e = document.getElementById("contactDetailAvatar");
-              (e && (setHtmlKeepInput(e, zt(t, 80)), e.setAttribute("data-avatar", t)),
-                fe(),
-                Xt(),
-                En(),
-                "function" == typeof renderHomeAvatarContacts && renderHomeAvatarContacts(),
-                "function" == typeof window._renderIcity && window._renderIcity());
+              if (e) {
+                setHtmlKeepInput(e, zt(t, 80));
+                e.setAttribute("data-avatar", t);
+              }
             }),
             (this.value = ""));
         });
@@ -11265,11 +10940,7 @@ ii &&
               }
               var n = document.getElementById("mpTaAvatarImg");
               (n && __akiniGuardSrc(n, t),
-                En(),
-                window.renderBeautifyContacts && window.renderBeautifyContacts(),
-                window.renderHomeAvatarContacts && window.renderHomeAvatarContacts(),
-                At && ((At.style.display = "none"), (At.style.pointerEvents = "none")),
-                "function" == typeof window._renderIcity && window._renderIcity());
+                At && ((At.style.display = "none"), (At.style.pointerEvents = "none")));
             }),
             (this.value = ""));
         });
@@ -11290,12 +10961,8 @@ oi = document.getElementById("changeMyAvatarBtn"),
             const t = this.files[0];
             t &&
               (St(t, function (t) {
-                (x("my", t),
-                  rt("akini_my_avatar", t),
-                  "function" == typeof window.__akiniForceApplyAvatars && window.__akiniForceApplyAvatars(t),
-                  En(t),
-                  At && ((At.style.display = "none"), (At.style.pointerEvents = "none")),
-                  "function" == typeof window._renderIcity && window._renderIcity());
+                (rt("akini_my_avatar", t),
+                  At && ((At.style.display = "none"), (At.style.pointerEvents = "none")));
               }),
               (this.value = ""));
           }),
@@ -11311,12 +10978,8 @@ oi = document.getElementById("changeMyAvatarBtn"),
             const t = this.files[0];
             t &&
               (St(t, function (t) {
-                (x("my", t),
-                  rt("akini_my_avatar", t),
-                  "function" == typeof window.__akiniForceApplyAvatars && window.__akiniForceApplyAvatars(t),
-                  En(t),
-                  At && ((At.style.display = "none"), (At.style.pointerEvents = "none")),
-                  "function" == typeof window._renderIcity && window._renderIcity());
+                (rt("akini_my_avatar", t),
+                  At && ((At.style.display = "none"), (At.style.pointerEvents = "none")));
                 try {
                   var e = document.createElement("div");
                   ((e.textContent = "头像已更新"),
@@ -11398,11 +11061,7 @@ ui = document.getElementById("fileInputChangeMyAvatarBeautify");
             if (window.triggerPickImage) {
               window.triggerPickImage("akini_my_avatar", function (t) {
                 if (t) {
-                  (x("my", t),
-                    rt("akini_my_avatar", t),
-                    "function" == typeof window.__akiniForceApplyAvatars && window.__akiniForceApplyAvatars(t),
-                    En(t),
-                    "function" == typeof window._renderIcity && window._renderIcity());
+                  rt("akini_my_avatar", t);
                 }
               });
             } else {
@@ -11418,11 +11077,7 @@ ui = document.getElementById("fileInputChangeMyAvatarBeautify");
                 try {
                   St(t, function (t) {
                     t
-                      ? (x("my", t),
-                        rt("akini_my_avatar", t),
-                        "function" == typeof window.__akiniForceApplyAvatars && window.__akiniForceApplyAvatars(t),
-                        En(t),
-                        "function" == typeof window._renderIcity && window._renderIcity())
+                      ? rt("akini_my_avatar", t)
                       : alert("头像压缩失败，请换一张图片试试");
                   });
                 } catch (t) {
@@ -13777,48 +13432,36 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                 "-" +
                 n(i.getDate()) +
                 ".json";
-            /* 不用 pretty-print：缩进空格会让大库体积翻倍，iOS 上
-               JSON.stringify + share 叠加会把页面卡死 */
-            var _json = JSON.stringify(t);
-            var o = new Blob([_json], {
-                type: "application/json",
-              });
-            function _download() {
-              var c = URL.createObjectURL(o),
-                s = document.createElement("a");
-              ((s.href = c),
-                (s.download = a),
-                document.body.appendChild(s),
-                s.click(),
-                setTimeout(function () {
-                  (document.body.removeChild(s), URL.revokeObjectURL(c));
-                }, 500));
+            var blob = new Blob([JSON.stringify(t)], { type: "application/json;charset=utf-8" });
+            var notified = false;
+            function done(how) {
+              if (notified) return;
+              notified = true;
+              var message =
+                how === "share"
+                  ? "字卡已导出，可在系统面板中选择保存位置"
+                  : "字卡下载已发起，请在「下载 / Download」目录查看";
+              if (window.__akiniCenterModal) window.__akiniCenterModal("导出字卡", message);
+              else if (window.__akiniToast) window.__akiniToast(message);
             }
-            /* iOS 的 navigator.share(files) 对几百 KB 以上的 JSON 会直接卡死
-               WebView（已知 WebKit 问题），只在文件很小时走分享面板，
-               大了走普通下载；分享面板不可用时也自动回退。 */
-            try {
-              if (o.size <= 768 * 1024 && "share" in navigator) {
-                var r = new File([o], a, {
-                  type: "application/json",
-                });
-                if (
-                  navigator.canShare &&
-                  navigator.canShare({
-                    files: [r],
-                  })
-                ) {
-                  navigator
-                    .share({
-                      files: [r],
-                      title: a,
-                    })
-                    .catch(function () {});
-                  return;
-                }
-              }
-            } catch (t) {}
-            _download();
+            /* 与备份、聊天记录共用保存入口。安卓/鸿蒙优先系统文件分享，
+               不支持时再由统一下载逻辑延迟释放 Blob，避免文件还没落盘就失效。 */
+            if (window.__akiniSaveBlob) {
+              window.__akiniSaveBlob(blob, a, done);
+              return;
+            }
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = a;
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 60000);
+            done("download");
           }
           ((window.__wbExportCards = function () {
               try {
@@ -13891,8 +13534,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                           ) {
                             var i = it(n, null);
                             i.modules.length
-                              ? (at(i, null),
-                                window.__akiniToast && window.__akiniToast("✓ 字卡导出成功（core 兼容格式）"))
+                              ? at(i, null)
                               : window.__akiniCenterModal &&
                                 window.__akiniCenterModal("导出字卡", "所选模块没有可导出的内容");
                           } else window.__akiniToast && window.__akiniToast("请至少选择一个模块");
@@ -14810,7 +14452,6 @@ setInterval(function () {
             r.right > window.innerWidth + 2 ||
             Si.parentNode !== document.body;
           if (!bad) return;
-          Si.classList.add("call-mini-shrunk");
           __akiniClampMini(null);
         } catch (e5) {}
       }, 2000);
@@ -14999,7 +14640,7 @@ if (
         Si.addEventListener("click", en);
       }
 Oi = "akini_call_mini_pos";
-(!(function (t, e) {
+(!(function (t) {
         if (!t) return;
         let n = 0,
           i = 0,
@@ -15033,27 +14674,23 @@ Oi = "akini_call_mini_pos";
               e.cancelable && e.preventDefault();
             } catch (t) {}
             ((t.style.transform = "none"), (t.style.right = "auto"));
-            const n = window.innerWidth,
-              i = window.innerHeight,
+            const n = document.documentElement.clientWidth || window.innerWidth,
+              i = document.documentElement.clientHeight || window.innerHeight,
               r = t.getBoundingClientRect(),
               c = r.width,
               s = r.height,
-              u = Math.min(Math.max(a + l, 0), n - c),
-              m = Math.min(Math.max(o + d, 0), i - s);
+              u = Math.min(Math.max(a + l, 8), Math.max(8, n - c - 8)),
+              m = Math.min(Math.max(o + d, 8), Math.max(8, i - s - 8));
             ((t.style.left = u + "px"), (t.style.top = m + "px"));
           }
         }
-        function u(n) {
-          if (c && ((c = !1), t._didDrag && e))
-            try {
-              var i = t.getBoundingClientRect(),
-                a = JSON.stringify({
-                  top: i.top,
-                  left: i.left,
-                  savedAt: Date.now(),
-                });
-              localStorage.setItem(e, a);
-            } catch (t) {}
+        function u() {
+          if (!c) return;
+          c = !1;
+          if (t._didDrag) {
+            var i = t.getBoundingClientRect();
+            __akiniClampMini({ top: i.top, left: i.left });
+          }
         }
         window.PointerEvent
           ? (t.addEventListener("pointerdown", l),
@@ -15073,7 +14710,7 @@ Oi = "akini_call_mini_pos";
             t.addEventListener("mousemove", d),
             t.addEventListener("mouseup", u),
             t.addEventListener("mouseleave", u));
-      })(Si, Oi),
+      })(Si),
         c(document.getElementById("callBtn"), function () {
           if (Ai && Ai.active)
             return void (window.__akiniToast && window.__akiniToast("正在通话中，请先挂断当前通话再拨打", 2600));
@@ -15117,15 +14754,8 @@ $i = document.getElementById("chatTaAvatar"),
         (function () {
           if (__akiniRestoreCallState())
             if (Ai.isMinimized) {
-              (Si.classList.add("call-mini-shrunk"),
-                (Si.style.cssText =
-                  "display:flex; position:fixed; top:60px; left:50%; right:auto; transform:translateX(-50%); z-index:9900;"));
               try {
-                Ze(function (t) {
-                  try {
-                    __akiniClampMini(t);
-                  } catch (t) {}
-                });
+                Ze(__akiniClampMini);
               } catch (t) {}
               const t = document.getElementById("callName"),
                 e = document.getElementById("callAvatar");
@@ -15209,18 +14839,7 @@ $i = document.getElementById("chatTaAvatar"),
         })(),
         window.__akiniOnHidden(function () { qe() }),
         window.__akiniOnVisible(function () { if (Ai.active) if ((qe(), Ai.isMinimized))
-              (Si.classList.add("call-mini-shrunk"),
-                (Si.style.cssText =
-                  "display:flex; position:fixed; top:60px; left:50%; right:auto; transform:translateX(-50%); z-index:9900;"),
-                (function () {
-                  try {
-                    Ze(function (t) {
-                      try {
-                        __akiniClampMini(t);
-                      } catch (t) {}
-                    });
-                  } catch (t) {}
-                })());
+              Ze(__akiniClampMini);
             else
               try {
                 We();
@@ -15407,9 +15026,9 @@ Vi = document.getElementById("transferBtn"),
           function a(e, a) {
             if (!e || !a) return;
             ((n = a), (i = e), (window.__akiniMbCtxRow = a), (t.style.display = "block"));
-            /* 陪伴 / 观影聊天只保留 复制 / 引用 / 删除，收藏和小气泡不可用 */
+            /* 陪伴聊天只保留 复制 / 引用 / 删除，收藏和小气泡不可用 */
             try {
-              var _cw = !!(a.closest && a.closest("#companionMsgs,#watchChatBody")),
+              var _cw = !!(a.closest && a.closest("#companionMsgs")),
                 _fav = document.getElementById("ctxFav"),
                 _mb = document.getElementById("ctxMiniBubble");
               _fav && (_fav.style.display = _cw ? "none" : "");
@@ -15605,8 +15224,8 @@ Vi = document.getElementById("transferBtn"),
                   break;
                 }
               const y = f.length > 15 ? f.slice(0, 15) + "…" : f;
-              /* 陪伴/观影页的长按引用：写到各自输入框 + 引用条（主聊天是 #msgInput/#chatQuoteBar） */
-              var cw = (n.closest && n.closest("#companionMsgs,#watchChatBody")) || null,
+              /* 陪伴页的长按引用：写到各自输入框 + 引用条（主聊天是 #msgInput/#chatQuoteBar） */
+              var cw = (n.closest && n.closest("#companionMsgs")) || null,
                 _isComp = !!cw && cw.id === "companionMsgs";
               if (_isComp && !d)
                 try {
@@ -15661,11 +15280,10 @@ Vi = document.getElementById("transferBtn"),
               }
               o();
             }),
-            /* 陪伴/观影引用条的 ✕：清除各自输入框的引用状态 */
+            /* 陪伴引用条的 ✕：清除各自输入框的引用状态 */
             (function () {
               [
                 ["companionQuoteClose", "companionMsgInput", "companionQuoteBar", "说点什么…"],
-                ["watchQuoteClose", "watchMsgInput", "watchQuoteBar", "发弹幕…"],
               ].forEach(function (cfg) {
                 var btn = document.getElementById(cfg[0]);
                 if (!btn || btn.__bound) return;
@@ -18928,10 +18546,8 @@ window.__akiniPatchAvatarCell = function (t, e) {
                             ? _vis("icityArea")
                             : "网易云" === _appName
                               ? _vis("app-music")
-                              : "观影" === _appName
-                                ? _vis("watchArea")
-                                : "陪伴" === _appName
-                                  ? _vis("app-companion")
+                              : "陪伴" === _appName
+                                ? _vis("app-companion")
                                   : "商店" === _appName
                                     ? _vis("app-shop")
                                     : "电话" === _appName
@@ -20326,34 +19942,16 @@ window.__akiniPatchAvatarCell = function (t, e) {
             window.__akiniNotifyEmptyReply && window.__akiniNotifyEmptyReply();
             return;
           }
-          const i = t === window.akiniContacts.getActiveChatId();
           var o = parseFloat(localStorage.getItem("akini_num_replyDelayMin") || "3"),
             r = parseFloat(localStorage.getItem("akini_num_replyDelayMax") || "7");
           (o > 0 || (o = 3), r >= o || (r = Math.max(o, 7)));
           var c = Math.max(600 + 900 * Math.random(), 1e3 * (o + Math.random() * (r - o)));
           "number" == typeof e && e > 0 && (c = Math.max(c, e));
-          /* 时序：先过一会儿模拟「已读」，已读之后再出现「对方正在输入」，
-             最后按回复延迟把消息投递过来。 */
           var m = 400,
-            _readAt = Math.max(350, Math.min(m, c * 0.6)),
-            _deliverAt = Math.max(c, _readAt + 800);
+            _deliverAt = Math.max(c, m + 800);
           setTimeout(function () {
-            try {
-              if (i) {
-                var cb = document.getElementById("chatBody");
-                cb &&
-                  cb.querySelectorAll(".msg-row.me").forEach(function (row) {
-                    if ("1" !== row.getAttribute("data-had-read-receipt"))
-                      try {
-                        (row.setAttribute("data-read-pending", "1"), f(row));
-                      } catch (t) {}
-                  });
-              }
-            } catch (t) {}
-            try {
-              i && !document.hidden && O(t, null);
-            } catch (t) {}
-          }, _readAt);
+            showTypingAfterRead(t, null);
+          }, m);
           window._akiniTimer.schedule("activeMsgReply", function () {
             if (replyRoundBusy(t)) return;
             if (
@@ -20711,246 +20309,8 @@ window.__akiniPatchAvatarCell = function (t, e) {
               }
             }
           }
-          function u(t, e, n) {
-            if (!t.__nePainting) {
-              ((t.__nePainting = 1),
-                setTimeout(function () {
-                  t.__nePainting = 0;
-                }, 0));
-              var i = l() || [],
-                a = {},
-                o = {};
-              i.forEach(function (t) {
-                (t && t.neId && (a[String(t.neId)] = t), t && (o[String(t.name)] = t));
-              });
-              var r =
-                '<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#f8f8f8;border:1px solid #f0f0f0"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:600;color:#1a1a1a">我的歌单（' +
-                e.length +
-                '）</div><button id="nePlRefresh" type="button" style="border:1px solid #e0e0e0;border-radius:8px;background:#fff;font-size:12px;color:#555;padding:4px 10px;cursor:pointer">刷新</button></div>';
-              (e.length ||
-                (r += '<div style="font-size:12px;color:#999;text-align:center;padding:8px">账号里还没有歌单</div>'),
-                e.forEach(function (t, e) {
-                  var n = a[String(t.id)] || o[String(t.name)],
-                    i = !!n,
-                    c = i ? (n.tracks || []).length : t.trackCount || 0;
-                  r +=
-                    '<div style="display:flex;align-items:center;gap:10px;padding:8px;background:#fff;border-radius:10px;border:1px solid #eee"><img src="' +
-                    (t.coverImgUrl || "") +
-                    '" style="width:38px;height:38px;border-radius:8px;object-fit:cover;background:#eee;flex-shrink:0" onerror="this.style.visibility=\'hidden\'"/><div style="flex:1;min-width:0"><div style="font-size:13px;color:#1a1a1a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
-                    String(t.name || "") +
-                    '</div><div style="font-size:11px;color:#999;margin-top:2px">' +
-                    (i ? "已导入 · 本地 " + c + " 首" : "未导入 · 共 " + c + " 首") +
-                    '</div></div><button type="button" data-nepl-import="' +
-                    e +
-                    '" style="flex-shrink:0;height:32px;padding:0 14px;border:none;border-radius:8px;background:#1a1a1a;color:#fff;font-size:12px;cursor:pointer">' +
-                    (i ? "更新" : "导入") +
-                    "</button></div>";
-                }),
-                (r +=
-                  '<div style="font-size:11px;color:#999;line-height:1.5">点「导入」抓取该歌单；改动后点「更新」同步；app 删除歌单后点「刷新」自动清理本地。</div></div>'),
-                (t.innerHTML = r));
-              var c = document.getElementById("nePlRefresh");
-              (c &&
-                c.addEventListener("click", function () {
-                  m(!0);
-                }),
-                t.querySelectorAll("[data-nepl-import]").forEach(function (t) {
-                  t.addEventListener("click", function () {
-                    var n = e[parseInt(t.getAttribute("data-nepl-import"), 10)];
-                    n &&
-                      ((t.textContent = "导入中…"),
-                      (t.disabled = !0),
-                      g(String(n.id), n.name, !1)
-                        .then(function () {
-                          ((t.textContent = "已更新"),
-                            setTimeout(function () {
-                              m();
-                            }, 600));
-                        })
-                        .catch(function () {
-                          ((t.textContent = "重试"), (t.disabled = !1));
-                        }));
-                  });
-                }));
-            }
-          }
-          function m(t) {
-            var e = document.getElementById("neMyPlaylists");
-            if (!e)
-              try {
-                (e = document.createElement("div")).id = "neMyPlaylists";
-                var n = document.getElementById("musicNeAccountRow");
-                if (!n || !n.parentNode) return Promise.resolve();
-                n.parentNode.insertBefore(e, n.nextSibling);
-              } catch (t) {
-                return Promise.resolve();
-              }
-            if (!window.__akiniNeLoggedIn)
-              return (
-                e.innerHTML ||
-                  (e.innerHTML =
-                    '<div style="padding:12px;border-radius:12px;background:#f8f8f8;border:1px dashed #e0e0e0;font-size:12px;color:#999;text-align:center;line-height:1.6">「我的歌单」面板<br>扫码登录后自动展示账号全部歌单</div>'),
-                Promise.resolve()
-              );
-            var i = "";
-            try {
-              i =
-                window.__akiniNeCk ||
-                localStorage.getItem("akini_ne_ck") ||
-                sessionStorage.getItem("akini_ne_ck") ||
-                localStorage.getItem("akini_netease_cookie") ||
-                "";
-            } catch (t) {}
-            i.indexOf("MUSIC_U=") < 0 && (i = "");
-            var a = !1;
-            try {
-              var o = JSON.parse(localStorage.getItem("akini_ne_pl_cache") || "null");
-              o &&
-                Array.isArray(o.list) &&
-                o.list.length &&
-                (!o.ck || o.ck === i) &&
-                ((a = !0),
-                (window.__akiniDbgPlN = o.list.length),
-                (window.__akiniDbgExtra = "缓存直显·静默刷新"),
-                window.__akiniNeDbg && window.__akiniNeDbg(),
-                u(e, o.list, o.ts));
-            } catch (t) {}
-            if (a && !t) {
-              try {
-                (window.__akiniDbgExtra = "缓存直显"),
-                  window.__akiniNeDbg && window.__akiniNeDbg();
-              } catch (t) {}
-              return Promise.resolve();
-            }
-            return (
-              (e.innerHTML =
-                '<div style="padding:10px 4px;font-size:12px;color:#999;text-align:center">正在拉取歌单…</div>'),
-              fetch(
-                "https://backend.miaoda.online/projects/supabase364656900228300800/functions/v1/akini-netease?action=playlists",
-                {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "text/plain;charset=utf-8",
-                  },
-                  body: JSON.stringify({
-                    sid: window.__akiniGetNeSid ? window.__akiniGetNeSid() : "",
-                    cookie: i,
-                  }),
-                },
-              )
-                .then(function (t) {
-                  return t.json();
-                })
-                .then(function (t) {
-                  if (t && 401 === t.code && !e.__neAdoptTried) {
-                    e.__neAdoptTried = 1;
-                    var n = "";
-                    try {
-                      n =
-                        localStorage.getItem("akini_ne_ck") ||
-                        sessionStorage.getItem("akini_ne_ck") ||
-                        window.__akiniNeCk ||
-                        "";
-                    } catch (t) {}
-                    if (n.indexOf("MUSIC_U=") >= 0)
-                      return (
-                        (e.innerHTML =
-                          '<div style="padding:10px;font-size:12px;color:#999;text-align:center">正在同步登录状态…</div>'),
-                        fetch(
-                          "https://backend.miaoda.online/projects/supabase364656900228300800/functions/v1/akini-netease?action=session/adopt",
-                          {
-                            method: "POST",
-                            headers: {
-                              "Content-Type": "text/plain;charset=utf-8",
-                            },
-                            body: JSON.stringify({
-                              sid: window.__akiniGetNeSid ? window.__akiniGetNeSid() : "",
-                              cookie: n,
-                            }),
-                          },
-                        )
-                          .then(function () {
-                            return (e.__neAdoptTried = 0), m(!0);
-                          })
-                          .catch(function () {
-                            e.innerHTML =
-                              '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败：登录状态同步失败</div>';
-                          })
-                      );
-                  }
-                  if (t && 200 === t.code) {
-                    var a = t.playlists || [];
-                    try {
-                      localStorage.setItem(
-                        "akini_ne_pl_cache",
-                        JSON.stringify({
-                          ts: Date.now(),
-                          ck: i,
-                          list: a,
-                        }),
-                      );
-                    } catch (t) {}
-                    try {
-                      (window.__akiniDbgPlN = a.length),
-                        (window.__akiniDbgExtra = "playlists code " + t.code),
-                        window.__akiniNeDbg && window.__akiniNeDbg();
-                    } catch (t) {}
-                    var o = l() || [],
-                      r = {};
-                    a.forEach(function (t) {
-                      r[String(t.id)] = 1;
-                    });
-                    var c = !1;
-                    if (a.length > 0) {
-                      o = o.filter(function (t) {
-                        return !(t && t.neId && !r[String(t.neId)]) || ((c = !0), !1);
-                      });
-                    }
-                    if (c) {
-                      try {
-                        localStorage.setItem(
-                          "akini_music_playlists_v2",
-                          JSON.stringify(o),
-                        );
-                      } catch (t) {}
-                      var s = "";
-                      try {
-                        s = localStorage.getItem("akini_music_playlist_cur") || "";
-                      } catch (t) {}
-                      var w = !1;
-                      o.forEach(function (t) {
-                        t.key === s && (w = !0);
-                      }),
-                        !w && o.length && d(o[0].key, !1);
-                      try {
-                        window._renderPlaylist && window._renderPlaylist();
-                      } catch (t) {}
-                    }
-                    u(e, a);
-                  } else {
-                    e.innerHTML =
-                      '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败：' +
-                      ((t && t.msg) || "未登录") +
-                      "</div>";
-                    try {
-                      (window.__akiniDbgPlN = -1),
-                        (window.__akiniDbgExtra =
-                          "playlists code " + (t && t.code) + " msg " + (t && t.msg)),
-                        window.__akiniNeDbg && window.__akiniNeDbg();
-                    } catch (t) {}
-                  }
-                })
-                .catch(function () {
-                  if (a)
-                    try {
-                      (window.__akiniDbgExtra = "刷新失败·保留缓存"),
-                        window.__akiniNeDbg && window.__akiniNeDbg();
-                    } catch (t) {}
-                  else
-                    e.innerHTML =
-                      '<div style="padding:10px;font-size:12px;color:#c00;text-align:center">歌单拉取失败，请检查网络</div>';
-                })
-            );
+                    function m() {
+            return Promise.resolve();
           }
           try {
             window._renderNeMyPlaylists = m;
@@ -21062,11 +20422,56 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   '<div style="text-align:center;color:#888;padding:20px;font-size:14px;">暂无歌曲，请导入歌单</div>';
             }
           }
+          function _neteasePlaylistId(value) {
+            var s = String(value == null ? "" : value).trim();
+            if (!s) return "";
+            var link = s.match(/(?:https?:\/\/)?(?:music\.163\.com|163cn\.tv)\/[^\s"'<>]+/i);
+            if (link) s = link[0];
+            s = s.replace(/[，。；、！？）】》」』”’\]\)}>]+$/g, "");
+            var m = s.match(/[?&#]id=(\d+)/i);
+            if (!m) m = s.match(/\/playlist\/(\d+)/i);
+            if (!m && /^\d{5,}$/.test(s)) return s;
+            if (!m && !/163cn\.tv\//i.test(s)) m = s.match(/(\d{5,})/);
+            return m && m[1] ? m[1] : "";
+          }
           function g(t, e, n) {
+            var i, a;
             if (((e = e || ""), "netease" !== tt.platform))
-              return Promise.reject(new Error("暂不支持该平台"));
-            if (!t) return Promise.reject(new Error("缺少歌单 ID"));
+              return (
+                alert("当前仅支持网易云音乐歌单解析，请复制网易云歌单链接或歌单ID后粘贴到此处导入"),
+                Promise.reject(new Error("暂不支持该平台"))
+              );
+            if (!t) {
+              i = String(D.playlistInput ? D.playlistInput.value : "").trim();
+              t = _neteasePlaylistId(i);
+              if (!t) {
+                var short = i.match(/(?:https?:\/\/)?163cn\.tv\/[^\s"'<>]+/i);
+                if (short) {
+                  var shortUrl = short[0].replace(/[，。；、！？）】》」』”’\]\)}>]+$/g, "");
+                  if (!/^https?:\/\//i.test(shortUrl)) shortUrl = "https://" + shortUrl;
+                  n || (D.importBtn && (D.importBtn.textContent = "解析中…"));
+                  return fetch(shortUrl, { redirect: "follow", credentials: "omit" }).then(
+                    function (res) {
+                      var id = _neteasePlaylistId((res && res.url) || "");
+                      if (!id) {
+                        n || alert("网易云短链解析失败，请打开链接后复制完整歌单链接");
+                        return Promise.reject(new Error("短链未解析出歌单 ID"));
+                      }
+                      return g(id, e, n);
+                    },
+                    function (err) {
+                      n || alert("网易云短链解析失败，请打开链接后复制完整歌单链接");
+                      return Promise.reject(err);
+                    },
+                  ).finally(function () {
+                    n || (D.importBtn && (D.importBtn.textContent = "导入"));
+                  });
+                }
+              }
+            }
+            if (!t) return (alert("请输入网易云歌单链接或ID"), Promise.reject(new Error("缺少歌单 ID")));
             var _pid = String(t);
+            n || (D.importBtn && (D.importBtn.textContent = "导入中…"));
             var o = encodeURIComponent(e || "");
             return fetch(L + "/playlist/track/all?id=" + encodeURIComponent(String(t)) + "&cookie=" + o)
               .then(function (t) {
@@ -21192,6 +20597,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                         (d(s, !1), console.log("[歌单] 新增歌单:", i, "歌曲数:", o.length));
                       }
                     })(),
+                    D.playlistInput && (D.playlistInput.value = ""),
                     h(),
                     se(N[O], !1),
                     ae("已导入 " + N.length + " 首（注：VIP歌曲受版权限制仅能试听片段）"),
@@ -21205,41 +20611,17 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 var e = t.message || "";
                 return (
                   (-1 === e.indexOf("歌单不存在") && -1 === e.indexOf("404")) ||
-                    (e = "歌单不存在或无法访问。请检查是否已登录、歌单是否被删除或设为私密。"),
+                    (e =
+                      "歌单不存在或无法访问。请检查：\n1. 是否粘贴了 music.163.com 开头的完整链接；\n2. 歌单是否被删除或设为私密；\n3. 第三方短链接需要先在外部浏览器打开，再复制真实链接。"),
                   n || alert("导入失败：" + e),
                   Promise.reject(t)
                 );
+              })
+              .finally(function () {
+                n || (D.importBtn && (D.importBtn.textContent = "导入"));
               });
           }
-          function f(t, e) {
-            e = e || "";
-            var n = [],
-              i = 0;
-            if (!t || !t.length) return n;
-            !(function a() {
-              if (i >= t.length)
-                return n.length
-                  ? (rt(n), w(), void alert("已合并导入全部歌单，共 " + n.length + " 首"))
-                  : void alert("没有导入任何歌曲");
-              var o = t[i];
-              i++;
-              var r = o.id || o;
-              r
-                ? g(r, e, !0)
-                    .then(function (t) {
-                      (t &&
-                        t.forEach(function (t) {
-                          n.push(t);
-                        }),
-                        setTimeout(a, 200));
-                    })
-                    .catch(function (t) {
-                      setTimeout(a, 200);
-                    })
-                : a();
-            })();
-          }
-          function y() {
+                              function y() {
             if (!D.lyricsBody) return;
             if (!K.length) {
               return (
@@ -21452,7 +20834,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   }),
                   St.length > 200 && St.shift());
                 /* 一起听互发消息统计：只数从这个界面发消息按钮/回信产生的气泡，
-                   微信/陪伴/观影等其他聊天不计（r6 总结卡片读这个计数） */
+                   微信/陪伴等其他聊天不计（r6 总结卡片读这个计数） */
                 try {
                   window.__akiniMusicCountMsg && window.__akiniMusicCountMsg(!!e);
                 } catch (t) {}
@@ -21605,6 +20987,8 @@ window.__akiniPatchAvatarCell = function (t, e) {
             backBtn: document.getElementById("musicBackBtn"),
             menuBtn: document.getElementById("musicMenuBtn"),
             menuOverlay: document.getElementById("musicMenuOverlay"),
+            playlistInput: document.getElementById("musicPlaylistInput"),
+            importBtn: document.getElementById("musicImportBtn"),
             songName: document.getElementById("musicSongName"),
             artist: document.getElementById("musicArtist"),
             leftAvatar: document.getElementById("musicLeftAvatar"),
@@ -21963,6 +21347,14 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   try {
                     window._openMusicMenu && window._openMusicMenu();
                   } catch (t) {}
+                }),
+              D.importBtn &&
+                D.importBtn.addEventListener("click", function () {
+                  g("", tt.cookie).catch(function () {});
+                }),
+              D.playlistInput &&
+                D.playlistInput.addEventListener("keydown", function (t) {
+                  "Enter" === t.key && g("", tt.cookie).catch(function () {});
                 }));
             var wt = document.getElementById("musicSongUrlInput"),
               gt = document.getElementById("musicSongNameInput"),
@@ -21984,10 +21376,10 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 })(yt);
               });
             var ht = function () {
-              var t = (mp3LinkInput ? mp3LinkInput.value : "").trim(),
-                e = (wt ? wt.value : "").trim(),
-                n = (mp3NameInput ? mp3NameInput.value : "").trim() || (gt ? gt.value : "").trim(),
-                i = (mp3ArtistInput ? mp3ArtistInput.value : "").trim() || (ft ? ft.value : "").trim() || "自定义",
+              var t = (wt ? wt.value : "").trim(),
+                e = "",
+                n = (gt ? gt.value : "").trim(),
+                i = (ft ? ft.value : "").trim() || "自定义",
                 a = _t || "",
                 o = JSON.parse(localStorage.getItem("akini_music_playlist") || "[]"),
                 r = 0,
@@ -21995,9 +21387,12 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 s = Date.now();
               function l(t, e) {
                 if ((t = (t || "").trim())) {
+                  var link = t.match(/https?:\/\/[^\s"'<>]+/i);
+                  if (link) t = link[0];
+                  t = t.replace(/[，。；、！？）】》」』”’\]\)}>]+$/g, "");
                   var l,
-                    d = t.match(/(?:https?:\/\/)?music\.163\.com\/song\/media\/outer\/url\?id=(\d+)/i),
-                    u = t.match(/(?:https?:\/\/)?music\.163\.com\/(?:#\/)?song\?id=(\d+)/i),
+                    d = t.match(/(?:https?:\/\/)?music\.163\.com\/song\/media\/outer\/url\?[^#]*?\bid=(\d+)/i),
+                    u = t.match(/(?:https?:\/\/)?music\.163\.com\/(?:#\/)?(?:m\/)?song(?:\/|\?[^#]*?\bid=)(\d+)/i),
                     m = n,
                     w = i;
                   if (u && u[1]) {
@@ -22047,9 +21442,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 ((N = o),
                   (O = o.length - 1),
                   localStorage.setItem("akini_music_index", O),
-                  mp3LinkInput && (mp3LinkInput.value = ""),
-                  mp3NameInput && (mp3NameInput.value = ""),
-                  mp3ArtistInput && (mp3ArtistInput.value = ""),
                   wt && (wt.value = ""),
                   gt && (gt.value = ""),
                   ft && (ft.value = ""),
@@ -22327,7 +21719,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   } catch (t) {}
                   (e(),
                     D.songName && (D.songName.textContent = "一起听"),
-                    D.artist && (D.artist.textContent = "网易云音乐"),
+                    D.artist && (D.artist.textContent = "点击右上角导入歌单"),
                     D.cover && __akiniGuardSrc(D.cover, __akDefaultCover),
                     w(),
                     v(),
@@ -22379,7 +21771,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                             } catch (t) {}
                             (e(),
                               D.songName && (D.songName.textContent = "一起听"),
-                              D.artist && (D.artist.textContent = "网易云音乐"),
+                              D.artist && (D.artist.textContent = "点击右上角导入歌单"),
                               D.cover && __akiniGuardSrc(D.cover, __akDefaultCover),
                               ae("歌单已清空"));
                           } else if (t === O) {
@@ -22541,7 +21933,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
               (se(It, !1), ae("已预加载: " + (It.title || "未知")));
             } else
               ((D.songName.textContent = "一起听"),
-                (D.artist.textContent = "网易云音乐"),
+                (D.artist.textContent = "点击右上角导入歌单"),
                 ae("歌单为空，请先导入歌单"));
           }
           function Ct() {
@@ -22606,11 +21998,15 @@ window.__akiniPatchAvatarCell = function (t, e) {
           function Dt() {
             try {
               var t = parseInt(localStorage.getItem("akini_music_listen_seconds") || "0", 10) || 0;
-              t !== $ && ($ = t);
+              if (t > $) $ = t;
             } catch (t) {}
             try {
               var e = JSON.parse(localStorage.getItem("akini_music_listen_together") || "{}");
-              if (e && "object" == typeof e) for (var n in e) e[n] !== et[n] && (et[n] = e[n]);
+              if (e && "object" == typeof e)
+                for (var n in e) {
+                  var v = parseInt(e[n], 10) || 0;
+                  if (v > (et[n] || 0)) et[n] = v;
+                }
             } catch (t) {}
           }
           function Pt() {
@@ -22853,7 +22249,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 rt.forEach(function (n) {
                   n && n.id && (t += (et[n.id] || 0) + e);
                 });
-            var i = t > 0 ? t : $ + e,
+            var i = Math.max(t, $ + e),
               a = Math.floor(i / 60),
               o = Math.floor(a / 60),
               r = "";
@@ -23392,32 +22788,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 oe(t.url, n ? "fetch-retry" : "fetch"),
                 Promise.resolve()
               );
-            return e || n || !le(t) ? neFirst() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
-            /* 登录态优先走自建后端取歌：_akiniNeSongUrl 带会话 cookie，VIP 歌曲可拿完整版。
-               原实现只打公共代理 /song/url，公共转发拿不到 VIP 播放地址，
-               导致"账号已是 VIP、自己播放正常，联系人切歌却提示 VIP 不可播放"。
-               取不到再回退原公共代理逻辑，未登录/无版权时行为与之前一致。 */
-            function neFirst() {
-              var ck = "";
-              try {
-                ck = localStorage.getItem("akini_netease_cookie") || "";
-              } catch (e) {}
-              if (ck && "function" == typeof window._akiniNeSongUrl)
-                return window._akiniNeSongUrl(t.id).then(
-                  function (res) {
-                    if (i !== window.__akiniWtGen) return;
-                    if (res && res.url) {
-                      var u = String(res.url).replace(/^http:\/\//i, "https://");
-                      return (V = u), (X = Date.now()), (Q = t.id), void oe(u, n ? "fetch-retry" : "fetch");
-                    }
-                    return r();
-                  },
-                  function () {
-                    return r();
-                  },
-                );
-              return r();
-            }
+            return e || n || !le(t) ? r() : (V && oe(V, n ? "fetch-retry" : "fetch"), Promise.resolve());
             function r() {
               var a = "";
               try {
@@ -23562,7 +22933,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
             if (!t)
               return (
                 D.songName && (D.songName.textContent = "一起听"),
-                D.artist && (D.artist.textContent = "网易云音乐"),
+                D.artist && (D.artist.textContent = "点击右上角导入歌单"),
                 D.cover && __akiniGuardSrc(D.cover, me),
                 void (D.vipHint && (D.vipHint.style.display = "none"))
               );
@@ -23594,7 +22965,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
             if (!t)
               return (
                 (D.songName.textContent = "一起听"),
-                (D.artist.textContent = "网易云音乐"),
+                (D.artist.textContent = "点击右上角导入歌单"),
                 void ae("歌单为空，请先导入")
               );
             (de(), Ft(), Ot(), ae("准备播放: " + (t.title || "未知")), (G = 0));
@@ -24097,11 +23468,10 @@ window.__akiniPatchAvatarCell = function (t, e) {
       var box = document.createElement("div");
       box.innerHTML = slice;
       try {
+        __akiniPatchChatAvatars(box, id);
         window.__akiniMedia && window.__akiniMedia.resolve(box);
-      } catch (e1) {}
-      try {
         window.__akiniNormalizeOtherAvatars && window.__akiniNormalizeOtherAvatars(box);
-      } catch (e2) {}
+      } catch (e1) {}
       while (box.firstChild) body.appendChild(box.firstChild);
       var rows = body.querySelectorAll(".msg-row");
       if (rows.length > MAX_ROWS) {

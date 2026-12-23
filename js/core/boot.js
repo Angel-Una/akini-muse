@@ -672,9 +672,6 @@ document.addEventListener(
 /* ---- boot block 11 ---- */
 /* 网易云 API 代理（歌单导入/一起听使用） */
 window.AKINI_NETEASE_PROXY = "https://api.mc666.org.cn";
-/* Akini 自建网易云后端：扫码登录/会话/取歌优先走它，公共代理仅作兜底 */
-window.AKINI_NETEASE_SERVER =
-  "https://backend.miaoda.online/projects/supabase364656900228300800/functions/v1/akini-netease";
 
 /* ---- boot block 13 ---- */
 /* 时序桩：main.js 启动渲染可能先于内联头像助手定义，先占位避免 ReferenceError 中断启动链；真正的实现紧随其后会覆盖它 */

@@ -161,7 +161,7 @@
   }
   function _stkWrite(cid, arr) {
     _stkRev++;
-    /* 同步刷新 getContactStickersSync 的 __csCache，保证添加/删除后聊天/观影/陪伴立即读到最新 */
+    /* 同步刷新 getContactStickersSync 的 __csCache，保证添加/删除后聊天/陪伴立即读到最新 */
     try {
       window.__csCache = window.__csCache || {};
       window.__csCache["akini_stickers_" + cid] = arr;
@@ -2341,7 +2341,7 @@
     }
   }
 
-  /* ---- 通用表情包选择面板（评论/观影/陪伴输入栏用） ----
+  /* ---- 通用表情包选择面板（评论/陪伴输入栏用） ----
      与主聊天表情面板同款：顶部头像横滑条（我 + 各联系人，可切换表情包库）+ 右上角 ✕，
      下方 52px 小图 flex 流式排列；面板贴在触发输入栏正上方，无遮罩、无标题栏。 */
   var _pickCb = null;
@@ -2449,16 +2449,6 @@
     _pickCb = onPick || null;
     var p = document.getElementById("stickerPickPanel");
     if (!p) return;
-    /* 观影全屏时面板移到全屏元素内（Fullscreen API 下 body 级 fixed 元素不可见/布局异常） */
-    try {
-      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fsEl && p.parentElement !== fsEl) {
-        p.__origParent = p.parentElement;
-        fsEl.appendChild(p);
-      } else if (!fsEl && p.__origParent && p.parentElement !== p.__origParent) {
-        p.__origParent.appendChild(p);
-      }
-    } catch (e) {}
     _pickSel = "me";
     _pickRender(p);
     /* 定位：贴在触发输入栏正上方（同主聊天 emojiPanel 的 bottom:100% 效果）；
@@ -2573,22 +2563,6 @@
         window.__openStickerPickPanel(function (src) {
           _markPending(document.getElementById("icityDetailCommentInput"), "__icityPendingSticker", src);
         }, ib.parentElement);
-      });
-    }
-    var wb = document.getElementById("watchStickerBtn");
-    if (wb && !wb.__bound) {
-      wb.__bound = 1;
-      wb.addEventListener("click", function (e) {
-        window.__openStickerPickPanel(function (src) {
-          /* 观影聊天选择表情包直接发送 */
-          if (typeof window.__watchSendStickerDirect === "function") {
-            window.__watchSendStickerDirect(src);
-          } else {
-            _markPending(document.getElementById("watchMsgInput"), "__watchPendingSticker", src);
-            var sb = document.getElementById("watchSendBtn");
-            if (sb) sb.click();
-          }
-        }, document.getElementById("watchInputBar"));
       });
     }
     /* 朋友圈评论弹窗：点遮罩关闭 + 发送后恢复占位 */

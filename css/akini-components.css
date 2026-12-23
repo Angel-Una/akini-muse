@@ -380,3 +380,189 @@ html body #app-chat#app-chat .chat-body .msg-row.system .bubble {
   border:none!important;
   box-shadow:none!important;
 }
+
+/* 首页应用分组 */
+#appFolderLabel {
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .s1-apps-pure .app-folder-trigger .home-folder-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.58);
+  border-radius: 12px;
+  background: rgba(255,255,255,.38);
+  box-shadow: 0 3px 12px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.4);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+}
+.folder-mini-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.folder-mini-icon svg,
+.folder-mini-icon img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 1px;
+  object-fit: cover !important;
+  border-radius: 3px !important;
+}
+.folder-mini-icon > span {
+  font-size: 8px !important;
+  line-height: 1;
+}
+.app-folder-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1200;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(35,35,35,.22);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.app-folder-overlay.is-open {
+  opacity: 1;
+}
+.app-folder-panel {
+  width: min(100%, 340px);
+  box-sizing: border-box;
+  padding: 24px 18px;
+  border: 1px solid rgba(255,255,255,.58);
+  border-radius: 34px;
+  background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(255,255,255,.2));
+  box-shadow: 0 22px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.48);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+  transform: scale(.88);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.app-folder-overlay.is-open .app-folder-panel {
+  transform: scale(1);
+}
+.app-folder-title {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  left: 24px;
+  z-index: 1;
+  min-width: 0;
+  max-width: calc(100% - 48px);
+  margin: 0;
+  padding: 4px 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 5px rgba(0,0,0,.28);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.app-folder-title.is-pressing {
+  opacity: .65;
+}
+.app-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 10px;
+}
+html body .app-folder-grid .app-folder-item {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  transition: transform .12s ease;
+}
+html body .app-folder-grid .app-folder-item:active {
+  transform: scale(.92);
+}
+html body .app-folder-grid .app-folder-item .icon-wrap {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: none !important;
+  border-radius: 10px;
+  background: 0 0 !important;
+  box-shadow: none !important;
+}
+html body .app-folder-grid .app-folder-item .icon-wrap.custom-icon {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px;
+  min-height: 56px;
+  border: none !important;
+  background: 0 0 !important;
+  box-shadow: none !important;
+}
+html body .app-folder-grid .app-folder-item .icon-wrap svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+html body .app-folder-grid .app-folder-item .icon-wrap img {
+  border-radius: 8px !important;
+}
+html body .app-folder-grid .app-folder-item .label {
+  width: 100%;
+  margin-top: 0;
+  overflow: hidden;
+  color: #666;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: none;
+}
+@media (max-width: 360px), (max-height: 650px) {
+  .app-folder-overlay { padding: 16px; }
+  .app-folder-title {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: 16px;
+    max-width: calc(100% - 32px);
+  }
+  .app-folder-panel { padding: 20px 14px; border-radius: 28px; }
+  .app-folder-grid { gap: 16px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-folder-overlay,
+  .app-folder-panel,
+  html body .app-folder-grid .app-folder-item { transition: none; }
+}

@@ -291,6 +291,26 @@
     });
   };
 
+  /* 商店卡片统一从会话容器打开详情；旧卡片没有 onclick 时也能用，
+     捕获阶段处理可避免旧内联处理器和全局消息菜单重复响应。 */
+  var shopChatBody = document.getElementById("chatBody");
+  if (shopChatBody && !shopChatBody.__shopCardClickBound) {
+    shopChatBody.__shopCardClickBound = true;
+    shopChatBody.addEventListener(
+      "click",
+      function (e) {
+        var card = e.target.closest ? e.target.closest(".shop-card-bubble") : null;
+        if (!card) return;
+        var orderId = card.getAttribute("data-order-id") || (card.id || "").replace(/^shop-(?:recv-)?card-/, "");
+        if (!orderId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        window.__shopOpenReceiveDetail(orderId);
+      },
+      true,
+    );
+  }
+
   function _renderShopDetailContent(p) {
     var di = document.getElementById("shopDetailIcon"),
       dn = document.getElementById("shopDetailName"),
@@ -473,8 +493,10 @@
         ts: Date.now(),
       });
       _shopLsSet(OK, O);
+      deliverCard();
     });
-    // 跳转聊天并发送卡片
+    // 订单保存完成后再跳转聊天并发送卡片，避免卡片已可点击但详情尚未落盘
+    function deliverCard() {
     try {
       if (window.akiniContacts && window.akiniContacts.setActiveChatId) window.akiniContacts.setActiveChatId(ct.id);
     } catch (e) {}
@@ -503,9 +525,9 @@
           row.innerHTML =
             '<div class="msg-content-line"><div class="bubble shop-card-bubble" id="' +
             cardId +
-            '" onclick="window.__shopOpenReceiveDetail(\'' +
-            orderId +
-            "')\">" +
+            '" data-order-id="' +
+            rt(orderId) +
+            '">' +
             '<div class="shop-card-bubble-inner">' +
             iconHtml +
             '<div class="shop-card-bubble-text">' +
@@ -558,6 +580,7 @@
         }
       }, 400);
     }, 200);
+    }
   };
 
   window.__shopUpdateCardStatus = function (cardId) {
@@ -655,7 +678,6 @@
       _shopLsAsync(OK, function (O) {
         O.push(order);
         _shopLsSet(OK, O);
-      });
       var icon = p.emoji || "🛒";
       var isImgIcon = /^https?:\/\//.test(icon) || /^data:image\//.test(icon);
       var iconHtml = isImgIcon
@@ -674,9 +696,9 @@
         avatarHtml(ct.avatar, "") +
         '</div><div class="bubble shop-card-bubble" id="' +
         cardId +
-        '" onclick="window.__shopOpenReceiveDetail(\'' +
-        orderId +
-        "')\">" +
+        '" data-order-id="' +
+        rt(orderId) +
+        '">' +
         '<div class="shop-card-bubble-inner">' +
         iconHtml +
         '<div class="shop-card-bubble-text">' +
@@ -718,6 +740,7 @@
           },
         });
       }
+      });
     });
   };
 
@@ -1005,7 +1028,6 @@
 
 (function () {
   var PROB_KEYS = {
-    emoji: "akini_prob_emoji",
     quote: "akini_prob_quote",
     miniBubble: "akini_prob_miniBubble",
     poke: "akini_prob_poke",
@@ -1022,7 +1044,6 @@
     groupAtOther: "akini_prob_groupAtOther",
     groupTransferOther: "akini_prob_groupTransferOther",
     groupTransferMe: "akini_prob_groupTransferMe",
-    replySticker: "akini_prob_replySticker",
     pinyinCard: "akini_prob_pinyinCard",
     emojiMixMsg: "akini_prob_emojiMixMsg",
     postWithSticker: "akini_prob_postWithSticker",
@@ -1037,7 +1058,6 @@
     taPhoneMail: "akini_prob_taPhoneMail",
   };
   var DEFAULT_PROBS = {
-    emoji: 20,
     quote: 30,
     miniBubble: 10,
     poke: 3,
@@ -1054,7 +1074,6 @@
     groupAtOther: 5,
     groupTransferOther: 15,
     groupTransferMe: 15,
-    replySticker: 20,
     pinyinCard: 30,
     emojiMixMsg: 20,
     postWithSticker: 10,
@@ -1198,7 +1217,7 @@
        老存档里写死的 20 一直没被迁掉，设置页读的又是存档值 → 用户看到的还是 20%。
        补进 RESET_KEYS 并升版本，让存量安装一次性回到 10%。 */
     /* poke 默认值从未变过，不能收进强制重置列表：否则换版本时会覆盖用户自己改过的拍一拍概率 */
-    var RESET_KEYS = ["noReply", "taTransfer", "emoji", "quote", "miniBubble", "surveyInvite", "shopCard", "pinyinCard"];
+    var RESET_KEYS = ["noReply", "taTransfer", "quote", "miniBubble", "surveyInvite", "shopCard", "pinyinCard"];
     var applyValues = function (forceReset) {
       try {
         for (var k in DEFAULT_PROBS) {
@@ -1253,7 +1272,6 @@
   function __akiniShopInit() {
     resetProbDefaultsIfNeeded();
     installOnceExtras();
-    bindProbInput("probEmoji", "emoji");
     bindProbInput("probQuote", "quote");
     bindProbInput("probMiniBubble", "miniBubble");
     bindProbInput("probPoke", "poke");
@@ -1264,7 +1282,6 @@
     bindProbInput("probIncomingCall", "incomingCall");
     bindProbInput("probCollectTransfer", "collectTransfer");
     bindProbInput("probMeaningfulNumber", "meaningfulNumber");
-    bindProbInput("probReplySticker", "replySticker");
     bindProbInput("probPinyinCard", "pinyinCard");
     bindProbInput("probEmojiMixMsg", "emojiMixMsg");
     bindProbInput("probPostWithSticker", "postWithSticker");

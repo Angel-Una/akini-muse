@@ -9,7 +9,7 @@ window.applyAkiniHomeBg = function (url) {
     document.documentElement.style.setProperty("--akini-home-bg", 'url("' + url + '")');
   } catch (e) {}
 
-  // 背景图亮度感知——采样像素计算平均感知亮度，自动给 #homeIndicator 添加/移除 akini-dark-bg 类
+  // 背景图亮度感知——采样像素计算平均感知亮度，自动给 body 添加/移除 akini-dark-bg 类
   try {
     var img = new Image();
     img.crossOrigin = "anonymous";
@@ -32,9 +32,9 @@ window.applyAkiniHomeBg = function (url) {
   }
 };
 
-// 根据背景明暗切换指示点样式类；默认（含未设壁纸、异步检测前）判定为深色背景显示白色
+// 根据背景明暗切换首页文字样式类；默认（含未设壁纸、异步检测前）判定为深色背景显示白色
 window.__akiniApplyBgMode = function (isDark) {
-  var el = document.getElementById("homeIndicator") || document.body;
+  var el = document.body;
   if (isDark) {
     el.classList.add("akini-dark-bg");
     el.classList.remove("akini-light-bg");
@@ -46,7 +46,7 @@ window.__akiniApplyBgMode = function (isDark) {
 
 (function () {
   function __akiniHomeWallpaperInit() {
-  // 默认判定为深色背景，指示点显示白色（避免异步检测完成前/黑夜星空下黑点隐形）
+  // 默认判定为深色背景，首页文字显示白色（避免异步检测完成前文字隐形）
   window.__akiniApplyBgMode(true);
   try {
     var savedBg = localStorage.getItem("akini_home_bg");

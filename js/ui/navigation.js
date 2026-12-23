@@ -33,8 +33,6 @@ var AKINI_APP_PAGES = [
   "app-music",
   "app-call",
   "app-shop",
-  "app-novel",
-  "app-novel-reader",
   "app-companion",
 ];
 var AKINI_AREAS = [
@@ -50,7 +48,6 @@ var AKINI_AREAS = [
   "surveyDetailModal",
   "surveyCreatedListModal",
   "akini-ta-phone-container",
-  "watchArea",
 ];
 var AKINI_OVERLAYS = [
   "musicMenuOverlay",
@@ -171,10 +168,11 @@ if (window.__navBack) {
 (function () {
   window.hideAll = function hideAll() {
     try {
-      if (window._akiniLastChatId) {
-        window.__akiniFlushChatSaves && window.__akiniFlushChatSaves();
-        window.akiniStore && window.akiniStore.flushIdb && window.akiniStore.flushIdb();
-      }
+      if (window._akiniLastChatId)
+        setTimeout(function () {
+          window.__akiniFlushChatSaves && window.__akiniFlushChatSaves();
+          window.akiniStore && window.akiniStore.flushIdb && window.akiniStore.flushIdb();
+        }, 0);
     } catch (e) {}
     _akiniCleanPopups();
     akiniHideLayers({});
@@ -190,8 +188,7 @@ if (window.__navBack) {
         addMenu.remove();
       }, 200);
     }
-    /* 回到首页：没有 .msg-row，回退到观察 body 作为兜底（首页几乎无 DOM 变动，开销可忽略）。
-       若直接断开(null)，经 app.js 直接改 display 的容器(如 watchArea)会丢失气泡标注。 */
+    /* 回到首页：没有 .msg-row，回退到观察 body 作为兜底。 */
     if (window.__akiniBubbleTagObserve) window.__akiniBubbleTagObserve(document.body);
   };
 
@@ -397,11 +394,6 @@ if (window.__navBack) {
         window.__renderShop && window.__renderShop();
         return;
       }
-      if (app === "novel") {
-        showEl("app-novel");
-        window.__renderNovelShelf && window.__renderNovelShelf();
-        return;
-      }
       if (app === "companion") {
         showEl("app-companion");
         try {
@@ -453,15 +445,6 @@ if (window.__navBack) {
       }
       if (app === "ta-phone") {
         window.AkiniTaPhone && window.AkiniTaPhone.showTaPhone();
-        return;
-      }
-      if (app === "watch") {
-        window.__akiniOpenWatch && window.__akiniOpenWatch();
-        /* watchArea 由 app.js 直接改 display 打开，不走 showArea，这里补一次收窄 */
-        if (window.__akiniBubbleTagObserve) {
-          var wa = document.getElementById("watchArea");
-          if (wa) window.__akiniBubbleTagObserve(wa);
-        }
         return;
       }
 
@@ -531,9 +514,7 @@ if (window.__navBack) {
     appBtnShop: "shop",
     appBtnMail: "mail",
     appBtnTaPhone: "ta-phone",
-    appBtnNovel: "novel",
     appBtnCompanion: "companion",
-    appBtnWatch: "watch",
     settingsBtn: "settings",
     beautifyBtn: "beautify",
     wordBtn: "wordbank",
@@ -718,8 +699,7 @@ if (window.__navBack) {
       "surveyDetailModal",
       "surveyCreatedListModal",
       "akini-ta-phone-container",
-      "watchArea",
-    ];
+        ];
     function anyOpen() {
       for (var i = 0; i < SYNC_IDS.length; i++) {
         var el = document.getElementById(SYNC_IDS[i]);

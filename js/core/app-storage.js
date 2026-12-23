@@ -20,15 +20,15 @@
      聊天记录 = 微信界面的聊天记录（chat_history / contacts / sessions / pending_reply 等）
      图片媒体 = 所有界面的图片数据（bg / avatar / cover / sticker / media / wallpaper / emoji 图）
      设置数据 = 所有界面的其他数据（settings / toggle / prob / wordbank / moments / icity / mail / survey / shop / font / theme / music 等）
-     陪伴和观影 = 一次性的，结束后就没有了 → 不计入（akini_watch_* / akini_companion_* 直接跳过） */
+     陪伴 = 一次性的，结束后就没有了 → 不计入（akini_companion_* 直接跳过） */
   function categorizeKey(k) {
     if (!k) return null;
-    /* 陪伴 / 观影：一次性，不计入 */
-    if (/^akini_(watch_|companion_)/.test(k)) return null;
+    /* 陪伴：一次性，不计入 */
+    if (/^akini_companion_/.test(k)) return null;
     /* 图片媒体：所有界面的壁纸、头像、封面、表情包、媒体缓存 */
     if (/^akini_.*(_bg|_avatar|_cover|_wallpaper)$/.test(k)) return "图片媒体";
     if (
-      /^akini_(home_bg|my_avatar|ta_avatar|icity_my_avatar|icity_ta_avatar|friends_bg|call_bg|callmini_bg|call_mini_bg|cover_img|chat_bg|music_bg|day_bg|anniv_bg|watch_wallpaper)/.test(
+      /^akini_(home_bg|my_avatar|ta_avatar|icity_my_avatar|icity_ta_avatar|friends_bg|call_bg|callmini_bg|call_mini_bg|cover_img|chat_bg|music_bg|day_bg|anniv_bg)/.test(
         k,
       )
     )
@@ -1101,7 +1101,6 @@ window._akiniAllowRemove = true;
             if (r.ok) {
               _lastBackupSig = sig;
               _cloudKeyCount = Math.max(_cloudKeyCount, keys.length);
-              backupBlobs(); // zzzx：顺带备份小说正文等大体积 IDB 内容
             } else {
               if (r.status === 401 || r.status === 403 || r.status === 404) {
                 _cloudBlockedUntil = Date.now() + CLOUD_BLOCK_MS;
@@ -1120,105 +1119,6 @@ window._akiniAllowRemove = true;
     // 备份在同一时刻叠加触发，造成低端机 OOM 闪退
     if (immediate) setTimeout(run, 0);
     else _backupTimer = setTimeout(run, 3000);
-  }
-
-  /* ==================== zzzx 大体积内容云端保险 ====================
-   * 小说正文等存在 IndexedDB 的大文本不在主 payload（4.5MB 上限）内，
-   * iOS/Safari 清理 IndexedDB 后会永久丢失 → 逐键独立行备份到 akini_cloud_blobs 表。
-   * 只补本地缺失、绝不覆盖；单条 >3MB 跳过。
-   */
-  var BLOB_TABLE = "akini_cloud_blobs";
-  var BLOB_RE = /^akini_novel_content_/;
-  var BLOB_MAX = 3 * 1024 * 1024;
-  var _blobCache = {}; // key -> 本地内容长度（变化才上传，避免重复流量）
-
-  function backupBlobs() {
-    try {
-      if (window.__akiniWiping) return;
-      if (!window._idbStore || !window._idbStore.keys || !window._idbStore.get) return;
-      window._idbStore.keys(function (ks) {
-        if (!ks || !ks.length) return;
-        var targets = [];
-        for (var i = 0; i < ks.length; i++) {
-          if (BLOB_RE.test(ks[i])) targets.push(ks[i]);
-        }
-        if (!targets.length) return;
-        var idx = 0;
-        (function next() {
-          if (idx >= targets.length) return;
-          var k = targets[idx++];
-          window._idbStore.get(k, function (v) {
-            try {
-              if (typeof v === "string" && v.length > 0 && v.length <= BLOB_MAX && _blobCache[k] !== v.length) {
-                _blobCache[k] = v.length;
-                fetch(SUPA_URL + "/rest/v1/" + BLOB_TABLE, {
-                  method: "POST",
-                  headers: {
-                    apikey: SUPA_KEY,
-                    Authorization: "Bearer " + SUPA_KEY,
-                    "Content-Type": "application/json",
-                    Prefer: "resolution=merge-duplicates,return=minimal",
-                  },
-                  body: JSON.stringify({
-                    device_id: DEVICE_ID,
-                    key: k,
-                    value: v,
-                    updated_at: new Date().toISOString(),
-                  }),
-                }).catch(function () {
-                  delete _blobCache[k];
-                }); // 失败下次重传
-              }
-            } catch (e) {}
-            setTimeout(next, 300); // 逐本间隔上传，避免突发
-          });
-        })();
-      });
-    } catch (e) {}
-  }
-
-  function restoreBlobs() {
-    try {
-      if (!window._idbStore || !window._idbStore.get || !window._idbStore.set) return;
-      fetch(
-        SUPA_URL + "/rest/v1/" + BLOB_TABLE + "?device_id=eq." + encodeURIComponent(DEVICE_ID) + "&select=key,value",
-        {
-          headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY },
-        },
-      )
-        .then(function (r) {
-          return r.ok ? r.json() : [];
-        })
-        .then(function (rows) {
-          if (!rows || !rows.length) return;
-          var idx = 0,
-            restored = 0;
-          (function next() {
-            if (idx >= rows.length) {
-              if (restored > 0) console.warn("[云备份] 已从云端恢复 " + restored + " 项小说内容");
-              return;
-            }
-            var row = rows[idx++];
-            if (!row || !row.key || typeof row.value !== "string" || !row.value) {
-              next();
-              return;
-            }
-            // 只补本地缺失的内容，绝不覆盖本地已有
-            window._idbStore.get(row.key, function (local) {
-              if (local === null || local === undefined || local === "") {
-                window._idbStore.set(row.key, row.value, function () {
-                  restored++;
-                  setTimeout(next, 100);
-                });
-              } else {
-                _blobCache[row.key] = typeof local === "string" ? local.length : 0;
-                setTimeout(next, 30);
-              }
-            });
-          })();
-        })
-        .catch(function () {});
-    } catch (e) {}
   }
 
   // ---- 启动恢复：只补本地缺失的 key，绝不覆盖本地已有数据 ----
@@ -1257,7 +1157,6 @@ window._akiniAllowRemove = true;
         .then(function (rows) {
           if (!rows) return;
           _restoreDone = true;
-          restoreBlobs(); // zzzx：云端状态确认后，补回本地缺失的小说正文等大内容
           if (!rows.length || !rows[0].payload) {
             backup();
             return;

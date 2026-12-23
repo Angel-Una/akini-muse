@@ -833,27 +833,7 @@
         } else s("请先进入一个聊天");
     };
   })());
-let currentScreen = 0,
-  touchStartX = 0,
-  touchEndX = 0;
-function switchHomeScreen(t) {
-  const e = document.querySelectorAll(".home-screen"),
-    n = document.querySelectorAll(".home-indicator .dot");
-  t < 0 ||
-    t >= e.length ||
-    (e.forEach((e, n) => {
-      n === t
-        ? (e.classList.add("active"), e.classList.remove("exit-left"))
-        : n < t
-          ? (e.classList.remove("active"), e.classList.add("exit-left"))
-          : (e.classList.remove("active"), e.classList.remove("exit-left"));
-    }),
-    n.forEach((e, n) => {
-      n === t ? e.classList.add("active") : e.classList.remove("active");
-    }),
-    (currentScreen = t));
-}
-function syncDualScreensData() {
+function syncHomeData() {
   if (!document.hidden) {
     try {
       const t = document.getElementById("s1AvatarCircle"),
@@ -864,39 +844,168 @@ function syncDualScreensData() {
         ((t.__akiniLastCustom = e),
         (t.innerHTML = `<img src="${e}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`));
     } catch (t) {}
-    try {
-      (document.getElementById("previewBubbleLeft"),
-        document.getElementById("previewBubbleRight"),
-        localStorage.getItem("akini_last_chat"));
-    } catch (t) {}
   }
 }
-((window.switchHomeScreen = switchHomeScreen),
-  document.addEventListener("DOMContentLoaded", function () {
-    const t = document.getElementById("homeSlider");
-    t &&
-      (t.addEventListener(
-        "touchstart",
-        function (t) {
-          touchStartX = t.changedTouches[0].screenX;
-        },
-        { passive: !0 },
-      ),
-      t.addEventListener(
-        "touchend",
-        function (t) {
-          ((touchEndX = t.changedTouches[0].screenX),
-            (function () {
-              const t = touchStartX - touchEndX,
-                e = 50;
-              if (Math.abs(t) < e) return;
-              t > 0 && 0 === currentScreen ? switchHomeScreen(1) : t < 0 && 1 === currentScreen && switchHomeScreen(0);
-            })());
-        },
-        { passive: !0 },
-      ));
-  }),
-  document.addEventListener("DOMContentLoaded", function () {
+
+/* 首页应用分组：缩略图同步、展开收起、长按标题改名 */
+(function () {
+  "use strict";
+  var NAME_KEY = "akini_home_folder_name";
+  var APP_IDS = ["appBtnFriends", "appBtnShop", "appBtnTaPhone", "appBtnIcity", "appBtnCompanion"];
+  var pressTimer = null;
+  var pressPoint = null;
+  var suppressTitleClick = false;
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+  function folderName() {
+    try {
+      return (localStorage.getItem(NAME_KEY) || "分组").trim().slice(0, 12) || "分组";
+    } catch (e) {
+      return "分组";
+    }
+  }
+  function renderName() {
+    var name = folderName();
+    var title = el("appFolderTitle");
+    var label = el("appFolderLabel");
+    var trigger = el("appFolderBtn");
+    if (title) title.textContent = name;
+    if (label) label.textContent = name;
+    if (trigger) trigger.setAttribute("aria-label", "打开" + name);
+  }
+  function syncPreview() {
+    var preview = el("appFolderPreview");
+    if (!preview) return;
+    preview.innerHTML = "";
+    APP_IDS.forEach(function (id) {
+      var source = el(id);
+      var wrap = source && source.querySelector(".icon-wrap");
+      if (!wrap) return;
+      var mini = document.createElement("span");
+      mini.className = "folder-mini-icon";
+      mini.innerHTML = wrap.innerHTML;
+      Array.prototype.forEach.call(mini.querySelectorAll("[id],.home-badge"), function (node) {
+        if (node.classList.contains("home-badge")) node.remove();
+        else node.removeAttribute("id");
+      });
+      preview.appendChild(mini);
+    });
+  }
+  function openFolder() {
+    var overlay = el("appFolderOverlay");
+    var trigger = el("appFolderBtn");
+    if (!overlay) return;
+    syncPreview();
+    overlay.style.display = "flex";
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(function () {
+      overlay.classList.add("is-open");
+    });
+  }
+  function closeFolder() {
+    var overlay = el("appFolderOverlay");
+    var trigger = el("appFolderBtn");
+    if (!overlay) return;
+    overlay.classList.remove("is-open");
+    overlay.style.display = "none";
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  }
+  function renameFolder() {
+    var current = folderName();
+    window.__akiniPromptModal("修改分组名称", "请输入新的分组名称", function (value) {
+      if (value === null) return;
+      var name = String(value).trim().slice(0, 12);
+      if (!name) return;
+      try {
+        localStorage.setItem(NAME_KEY, name);
+      } catch (e) {}
+      renderName();
+    }, { value: current, maxLength: 12 });
+  }
+  function cancelPress() {
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = null;
+    pressPoint = null;
+    var title = el("appFolderTitle");
+    if (title) title.classList.remove("is-pressing");
+  }
+  function startPress(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    cancelPress();
+    pressPoint = { x: event.clientX, y: event.clientY };
+    var title = el("appFolderTitle");
+    if (title) title.classList.add("is-pressing");
+    pressTimer = setTimeout(function () {
+      pressTimer = null;
+      pressPoint = null;
+      suppressTitleClick = true;
+      if (title) title.classList.remove("is-pressing");
+      renameFolder();
+    }, 550);
+  }
+  function movePress(event) {
+    if (!pressPoint) return;
+    if (Math.abs(event.clientX - pressPoint.x) > 10 || Math.abs(event.clientY - pressPoint.y) > 10) {
+      cancelPress();
+    }
+  }
+  function init() {
+    var trigger = el("appFolderBtn");
+    var overlay = el("appFolderOverlay");
+    var title = el("appFolderTitle");
+    var grid = document.querySelector(".app-folder-grid");
+    if (!trigger || !overlay || !title || !grid) return;
+
+    var frame = el("phoneFrame");
+    if (frame && overlay.parentNode !== frame) frame.appendChild(overlay);
+    renderName();
+    syncPreview();
+    setTimeout(syncPreview, 500);
+    trigger.addEventListener("click", openFolder);
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closeFolder();
+    });
+    grid.addEventListener("click", function (event) {
+      if (event.target.closest(".app-folder-item")) closeFolder();
+    });
+    title.addEventListener("pointerdown", startPress);
+    title.addEventListener("pointermove", movePress);
+    title.addEventListener("pointerup", cancelPress);
+    title.addEventListener("pointercancel", cancelPress);
+    title.addEventListener("pointerleave", cancelPress);
+    title.addEventListener("click", function (event) {
+      if (suppressTitleClick) {
+        event.preventDefault();
+        suppressTitleClick = false;
+      }
+    });
+    title.addEventListener("contextmenu", function (event) {
+      event.preventDefault();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && overlay.style.display !== "none") closeFolder();
+    });
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("#bottomBar")) closeFolder();
+    });
+
+    if (typeof MutationObserver !== "undefined") {
+      var observer = new MutationObserver(syncPreview);
+      APP_IDS.forEach(function (id) {
+        var source = el(id);
+        var wrap = source && source.querySelector(".icon-wrap");
+        if (wrap) observer.observe(wrap, { childList: true, subtree: true });
+      });
+    }
+  }
+  window.__akiniSyncAppFolder = syncPreview;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+(document.addEventListener("DOMContentLoaded", function () {
     try {
       const t = JSON.parse(localStorage.getItem("akini_s1_texts") || "{}");
       for (let e = 1; e <= 3; e++) {
@@ -946,7 +1055,7 @@ function syncDualScreensData() {
     })();
   }),
   document.addEventListener("DOMContentLoaded", function () {
-    syncDualScreensData();
+    syncHomeData();
   }),
   document.addEventListener("DOMContentLoaded", function () {
     try {
@@ -1309,12 +1418,7 @@ function syncDualScreensData() {
       setTimeout(e, 1e4),
       window.addEventListener("pageshow", function () {
         (setTimeout(e, 300), setTimeout(e, 1500));
-      }),
-      window.__akiniOnHidden(function () { setTimeout(function () {
-              try {
-                document.hidden && window.__akiniMedia && window.__akiniMedia.flushHalf();
-              } catch (e) {}
-            }, 6e4) }));
+      }));
     try {
       ["musicMenuOverlay", "musicPlaylistOverlay"].forEach(function (t) {
         var i = document.getElementById(t);
