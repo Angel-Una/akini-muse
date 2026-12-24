@@ -19269,28 +19269,35 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 }, 1e3)),
                 g()));
           }
+          /* 保活静音轨被系统暂停后必须继续拉起来。
+             关键：切到其他应用时页面是 hidden 的，那才是保活最需要生效的时候，
+             不能因为 document.hidden 就放弃重试（旧实现就是这样把保活断掉的）。 */
           function y() {
             d() &&
               !o &&
               a &&
-              ((s = s ? Math.min(2 * s, 6e4) : 5e3),
+              ((s = s ? Math.min(2 * s, 3e4) : 1500),
               clearTimeout(r),
               (r = setTimeout(function () {
-                if (d() && !o && a)
-                  if (document.hidden) s = 0;
-                  else if (window.__akiniMusicIsPlaying && window.__akiniMusicIsPlaying()) s = 0;
-                  else {
-                    var t = a.play();
-                    t &&
-                      t.catch &&
-                      t.catch(function () {
-                        y();
-                      });
-                  }
+                if (!d() || o || !a) return;
+                var t = a.play();
+                t &&
+                  t.then &&
+                  t.then(function () {
+                    ((l = Date.now()), (s = 0));
+                  }).catch(function () {
+                    y();
+                  });
+                if (t && t.catch && !t.then)
+                  t.catch(function () {
+                    y();
+                  });
               }, s)));
           }
           function p() {
             try {
+              /* 手动关掉后就不要再自己爬起来 */
+              if (!d()) return;
               if (((o = !1), !a)) {
                 a = new Audio(window.__akiniSilentUrl ? window.__akiniSilentUrl() : "");
                 try {
@@ -19298,11 +19305,16 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 } catch (t) {}
                 ((a.loop = !0),
                   (a.volume = 0.01),
+                  /* 必须 muted：不 muted 的 <audio> 会向系统申请音频焦点。
+                     用户切去刷抖音/看视频时，系统把焦点给对面 → 保活被暂停；
+                     保活一重播又把对面顶停，于是两边互相打断。
+                     muted 后不参与音频焦点，保活和其他应用可以同时进行。 */
+                  (a.muted = !0),
                   (a.preload = "auto"),
                   a.addEventListener("pause", function () {
                     try {
                       if (!d() || o) return;
-                      if ((l && Date.now() - l > 3e4 && (s = 0), document.hidden)) return;
+                      if (l && Date.now() - l > 3e4) s = 0;
                       y();
                     } catch (t) {}
                   }),
@@ -19315,7 +19327,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 t.then &&
                 t.then(function () {
                   ((l = Date.now()), (s = 0));
-                }),
+                }).catch(function () {}),
                 t &&
                   t.catch &&
                   t.catch(function () {
@@ -19343,7 +19355,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 ((s = 0),
                   !a ||
                     !a.paused ||
-                    (window.__akiniMusicIsPlaying && window.__akiniMusicIsPlaying()) ||
                     a.play().catch(function () {}));
                 try {
                   g();
@@ -22186,6 +22197,10 @@ window.__akiniPatchAvatarCell = function (t, e) {
           }
           function Ht() {
             try {
+              /* 后台保活只保留一路本地静音音频（上面的 _akiniKeepAliveAudioStart）。
+                 这里原本会再播一条远程 m4a，等于同时占两个系统音频通道，
+                 用户一放音乐/视频就会被来回抢播放而打断，因此停用。 */
+              return;
               if (window.__akiniLowMem) return;
               if (_kaAudio && !_kaAudio.paused) return;
               if (J && !J.paused) return;
