@@ -33,17 +33,11 @@ window.loadS1SavedData = function () {
     var t5 = localStorage.getItem("akini_s1_custom_text_5");
     var note = localStorage.getItem("akini_s1_polaroid_note");
     var cover = localStorage.getItem("akini_s1_cover") || localStorage.getItem("akini_s1_cover_bg");
-    var avatar =
-      localStorage.getItem("akini_my_avatar") ||
-      localStorage.getItem("akini_icity_my_avatar") ||
-      localStorage.getItem("akini_s1_avatar");
+    var avatar = localStorage.getItem("akini_my_avatar") || localStorage.getItem("akini_s1_avatar");
     if (avatar) {
       try {
         localStorage.setItem("akini_my_avatar", avatar);
       } catch (eSav1) {}
-      try {
-        localStorage.setItem("akini_icity_my_avatar", avatar);
-      } catch (eSav2) {}
       try {
         localStorage.setItem("akini_s1_avatar", avatar);
       } catch (eSav3) {}
@@ -256,7 +250,7 @@ function __akiniS1RestoreSlot(slot) {
 var __akiniS1ImgSlots = [
   { lsKey: "akini_s1_cover", elId: "s1CoverBg", mode: "bg", altKeys: ["akini_s1_cover_bg"] },
   { lsKey: "akini_s1_photo", elId: "s1PolaroidImg", mode: "bg", altKeys: ["akini_s1_polaroid_img"] },
-  { lsKey: "akini_my_avatar", elId: "s1AvatarImg", mode: "src", altKeys: ["akini_s1_avatar", "akini_icity_my_avatar"] },
+  { lsKey: "akini_my_avatar", elId: "s1AvatarImg", mode: "src", altKeys: ["akini_s1_avatar"] },
 ];
 
 window.__akiniS1HardRestore = function () {

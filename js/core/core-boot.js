@@ -42,11 +42,7 @@
         akini_day_bg: 1,
         akini_friends_bg: 1,
         akini_home_bg: 1,
-        akini_icity_my_bg: 1,
-        akini_icity_ta_bg: 1,
         akini_music_bg: 1,
-        akini_icity_diaries: 1,
-        akini_icity_diaries_backup: 1,
         akini_mail_received: 1,
         akini_mail_sent: 1,
         akini_mail_sent_backup: 1,
@@ -59,8 +55,6 @@
       },
       e = [
         "akini_chat_bg_",
-        "akini_icity_my_bg_",
-        "akini_icity_ta_bg_",
         "akini_chat_history_",
         "akini_full_backup_",
         "akini_backup_",
@@ -202,7 +196,7 @@
           ? localforage
               .keys()
               .then(function (keys) {
-                /* 只预取图片类键；聊天历史/日记等大文本不进图片缓存，
+                /* 只预取图片类键；聊天历史等大文本不进图片缓存，
                    否则启动时把所有历史读进内存，越用越卡。 */
                 var _b = 0,
                   _L = 6291456,
@@ -212,8 +206,7 @@
                       k.indexOf("akini_chat_history_") < 0 &&
                       k.indexOf("akini_chat_sessions") < 0 &&
                       k.indexOf("akini_chat_pins") < 0 &&
-                      k.indexOf("akini_mail_") < 0 &&
-                      k.indexOf("akini_icity_diaries") < 0
+                      k.indexOf("akini_mail_") < 0
                     );
                   }),
                   i = 0;

@@ -5,8 +5,6 @@
       "akini_preview_bubble_right",
       "akini_my_avatar",
       "akini_ta_avatar",
-      "akini_icity_my_avatar",
-      "akini_icity_ta_avatar",
     ].forEach(function (k) {
       var _v = localStorage.getItem(k);
       if (_v === "null" || _v === "undefined") localStorage.removeItem(k);
@@ -132,13 +130,6 @@
             (function () {
               try {
                 return localStorage.getItem("akini_ta_avatar");
-              } catch (e) {
-                return "";
-              }
-            })(),
-            (function () {
-              try {
-                return localStorage.getItem("akini_icity_ta_avatar");
               } catch (e) {
                 return "";
               }
@@ -846,7 +837,7 @@
 
 /* ===== 一次性清理旧版误标墓碑（只执行一次）=====
    旧版启动钩子把「本次写入比上次短」中缺失的 id 全部当成删除，
-   导致朋友圈动态 / iCity 日记被永久隐藏（表现为帖子凭空消失）。
+   导致朋友圈动态被永久隐藏（表现为帖子凭空消失）。
    真实删除时数据本身已从 localStorage、IndexedDB 与备份中移除，
    清空墓碑列表不会让已删内容复活，只会让被误伤的帖子重新显示。 */
 (function () {
@@ -866,12 +857,8 @@
       localStorage.setItem("akini_deleted_posts", "[]");
     } catch (e) {}
     try {
-      localStorage.setItem("akini_deleted_icity", "[]");
-    } catch (e) {}
-    try {
       if (window._idbStore && window._idbStore.set) {
         window._idbStore.set("akini_deleted_posts", "[]");
-        window._idbStore.set("akini_deleted_icity", "[]");
       }
     } catch (e) {}
     try {
@@ -879,9 +866,6 @@
     } catch (e) {}
     try {
       window._renderPosts();
-    } catch (e) {}
-    try {
-      window._renderIcity();
     } catch (e) {}
   }
   var done = false;

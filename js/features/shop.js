@@ -291,26 +291,6 @@
     });
   };
 
-  /* 商店卡片统一从会话容器打开详情；旧卡片没有 onclick 时也能用，
-     捕获阶段处理可避免旧内联处理器和全局消息菜单重复响应。 */
-  var shopChatBody = document.getElementById("chatBody");
-  if (shopChatBody && !shopChatBody.__shopCardClickBound) {
-    shopChatBody.__shopCardClickBound = true;
-    shopChatBody.addEventListener(
-      "click",
-      function (e) {
-        var card = e.target.closest ? e.target.closest(".shop-card-bubble") : null;
-        if (!card) return;
-        var orderId = card.getAttribute("data-order-id") || (card.id || "").replace(/^shop-(?:recv-)?card-/, "");
-        if (!orderId) return;
-        e.preventDefault();
-        e.stopPropagation();
-        window.__shopOpenReceiveDetail(orderId);
-      },
-      true,
-    );
-  }
-
   function _renderShopDetailContent(p) {
     var di = document.getElementById("shopDetailIcon"),
       dn = document.getElementById("shopDetailName"),
@@ -1054,7 +1034,6 @@
     musicRecommend: "akini_prob_musicRecommend",
     taPhoneChat: "akini_prob_taPhoneChat",
     taPhoneMoments: "akini_prob_taPhoneMoments",
-    taPhoneIcity: "akini_prob_taPhoneIcity",
     taPhoneMail: "akini_prob_taPhoneMail",
   };
   var DEFAULT_PROBS = {
@@ -1084,7 +1063,6 @@
     musicRecommend: 5,
     taPhoneChat: 2,
     taPhoneMoments: 10,
-    taPhoneIcity: 10,
     taPhoneMail: 10,
   };
   /* 概率值一旦被用户改过就必须尊重：旧代码会把 20/2 强行改回 10，
@@ -1099,7 +1077,6 @@
     mail: ["akini_time_mail_start", "akini_time_mail_end"],
     activeMsg: ["akini_time_activemsg_start", "akini_time_activemsg_end"],
     friends: ["akini_time_friends_start", "akini_time_friends_end"],
-    icity: ["akini_time_icity_start", "akini_time_icity_end"],
   };
   function lsGet(k, def) {
     try {
@@ -1295,7 +1272,6 @@
     bindProbInput("probGroupTransferMe", "groupTransferMe");
     bindProbInput("probTaChat", "taPhoneChat");
     bindProbInput("probTaMoments", "taPhoneMoments");
-    bindProbInput("probTaIcity", "taPhoneIcity");
     bindProbInput("probTaMail", "taPhoneMail");
     bindTimeInput("timeReplyStart", "reply", 0);
     bindTimeInput("timeReplyEnd", "reply", 1);
@@ -1305,8 +1281,6 @@
     bindTimeInput("timeActiveMsgEnd", "activeMsg", 1);
     bindTimeInput("timeFriendsStart", "friends", 0);
     bindTimeInput("timeFriendsEnd", "friends", 1);
-    bindTimeInput("timeIcityStart", "icity", 0);
-    bindTimeInput("timeIcityEnd", "icity", 1);
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", __akiniShopInit);

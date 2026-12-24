@@ -4,7 +4,7 @@
   /* safe=1 安全模式——正常启动反复崩溃时，地址栏加 ?safe=1 进自救页 */
   if (/[?&]safe=1/.test(location.search)) window.__AKINI_SAFE_MODE = true;
   /* 统一自然时间：刚刚→N分钟前→N小时前→N天前→N个月前→YYYY年M月
-     朋友圈/iCity/双方主页/通知中心全站共用，只有这一份实现 */
+     朋友圈/双方主页/通知中心全站共用，只有这一份实现 */
   window.__akiniNaturalTime = function (ts) {
     try {
       if (ts == null || ts === "") return "";

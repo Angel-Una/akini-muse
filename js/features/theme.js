@@ -616,7 +616,6 @@
   var AKINI_APP_ICONS = [
     { id: "appBtnChat", label: "\u804a\u5929" },
     { id: "appBtnFriends", label: "\u670b\u53cb\u5708" },
-    { id: "appBtnIcity", label: "iCity" },
     { id: "appBtnShop", label: "\u5546\u5e97" },
     { id: "appBtnMusic", label: "\u97f3\u4e50" },
     { id: "appBtnTaPhone", label: "TA\u7684\u624b\u673a" },
@@ -637,8 +636,6 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:100%;height:100%;object-fit:contain;color:#666" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     appBtnTaPhone:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:100%;height:100%;object-fit:contain;color:#666" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
-    appBtnIcity:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:100%;height:100%;object-fit:contain;color:#666" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     appBtnShop:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width:100%;height:100%;object-fit:contain;color:#666" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
     appBtnCompanion:
@@ -1053,7 +1050,6 @@
                 if (
                   /^akini_stickers/.test(rk) ||
                   /^akini_chat_bg_/.test(rk) ||
-                  /^akini_icity_ta_bg_/.test(rk) ||
                   rk === "akini_localstorage_snapshot"
                 ) {
                   localStorage.removeItem(rk);

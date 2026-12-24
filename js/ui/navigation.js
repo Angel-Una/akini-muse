@@ -39,7 +39,6 @@ var AKINI_AREAS = [
   "settingsArea",
   "akiniProbArea",
   "beautifyArea",
-  "icityArea",
   "storageArea",
   "wordbankOverlay",
   "wbExclOverlay",
@@ -355,22 +354,6 @@ if (window.__navBack) {
         return;
       }
 
-      if (app === "icity") {
-        try {
-          window.__akiniClearFeatureUnread && window.__akiniClearFeatureUnread("icity");
-        } catch (e) {}
-        showArea("icityArea");
-        /* 同朋友圈：按存储最新数据重渲染，通知点进来才看得到那条动态 */
-        try {
-          window._renderIcity && window._renderIcity();
-        } catch (e) {}
-        setTimeout(function () {
-          try {
-            window._renderIcity && window._renderIcity();
-          } catch (e) {}
-        }, 0);
-        return;
-      }
       if (app === "settings") {
         showArea("settingsArea");
         return;
@@ -510,7 +493,6 @@ if (window.__navBack) {
     appBtnChat: "chat-list",
     appBtnFriends: "friends",
     appBtnMusic: "music",
-    appBtnIcity: "icity",
     appBtnShop: "shop",
     appBtnMail: "mail",
     appBtnTaPhone: "ta-phone",
@@ -691,7 +673,6 @@ if (window.__navBack) {
       "beautifyArea",
       "akiniProbArea",
       "storageArea",
-      "icityArea",
       "wordbankOverlay",
       "wbExclOverlay",
       "surveyListModal",

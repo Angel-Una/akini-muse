@@ -851,7 +851,7 @@ function syncHomeData() {
 (function () {
   "use strict";
   var NAME_KEY = "akini_home_folder_name";
-  var APP_IDS = ["appBtnFriends", "appBtnShop", "appBtnCompanion", "appBtnIcity", "appBtnTaPhone"];
+  var APP_IDS = ["appBtnFriends", "appBtnShop", "appBtnCompanion", "appBtnTaPhone"];
   var PAGE_SIZE = 4;
   var currentPage = 0;
   var titlePressTimer = null;
@@ -1398,27 +1398,6 @@ function syncHomeData() {
       var t = [];
       try {
         t = JSON.parse(localStorage.getItem("akini_deleted_posts") || "[]");
-      } catch (e) {}
-      if (!Array.isArray(t) || !t.length) return e;
-      var i = {};
-      return (
-        t.forEach(function (e) {
-          i[String(e)] = 1;
-        }),
-        e.filter(function (e) {
-          return !(e && e.id && i[String(e.id)]);
-        })
-      );
-    } catch (t) {
-      return e;
-    }
-  }),
-  (window.__akiniFilterDelIcity = function (e) {
-    try {
-      if (!Array.isArray(e) || !e.length) return e;
-      var t = [];
-      try {
-        t = JSON.parse(localStorage.getItem("akini_deleted_icity") || "[]");
       } catch (e) {}
       if (!Array.isArray(t) || !t.length) return e;
       var i = {};

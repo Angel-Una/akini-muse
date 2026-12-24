@@ -761,14 +761,6 @@ window.__akiniIncCache = {};
         }
       } catch (e) {}
     }
-    if (toggleOn("contactIcityToggle") && !hasSchedule("akini_next_icityPost")) {
-      try {
-        {
-          window._akiniRescheduleIcityPost();
-          console.log("[Akini] iCity调度死停，已重新排期");
-        }
-      } catch (e) {}
-    }
     if (toggleOn("contactMailToggle")) {
       try {
         if (window.akiniMailEngine && typeof window.akiniMailEngine.checkStatus === "function") {
@@ -799,18 +791,14 @@ window.__akiniIncCache = {};
       if (localStorage.getItem("akini__first_kick") === "1") return;
       if (!hasContacts()) return;
       var friends = toggleOn("contactFriendsToggle");
-      var icity = toggleOn("contactIcityToggle");
       var mail = toggleOn("contactMailToggle");
-      if (!friends && !icity && !mail) return;
+      if (!friends && !mail) return;
       localStorage.setItem("akini__first_kick", "1");
       var delay = 10000 + Math.floor(Math.random() * 80000);
       setTimeout(function () {
         try {
           if (friends && typeof window._akiniRescheduleFriendsPost === "function") {
             window._akiniRescheduleFriendsPost();
-          }
-          if (icity && typeof window._akiniRescheduleIcityPost === "function") {
-            window._akiniRescheduleIcityPost();
           }
           if (mail) {
             try {

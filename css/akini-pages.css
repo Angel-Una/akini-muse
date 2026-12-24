@@ -1,5 +1,5 @@
 /* ============================================================
-   akini-pages.css  —  设置 / 字卡库 / iCity / 朋友圈 / 美化 / 概率 黑白统一
+   akini-pages.css  —  设置 / 字卡库 / 朋友圈 / 美化 / 概率 黑白统一
    ============================================================ */
 
 :root {
@@ -33,9 +33,8 @@ html body.dark-mode .app-item .icon-wrap .home-badge {
   border-color: rgba(0, 0, 0, 0.25) !important;
 }
 
-/* ---------- 朋友圈 / iCity 右上角消息角标：白底黑字 ---------- */
-#friendsNotifBadge,
-#icityNotifBadge {
+/* ---------- 朋友圈右上角消息角标：白底黑字 ---------- */
+#friendsNotifBadge {
   background: #ffffff !important;
   color: #111111 !important;
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
@@ -52,24 +51,13 @@ body {
 /* ---------- 全局页面底色：把过于刺眼的纯白换成纸灰 ---------- */
 #settingsArea,
 #wordbankOverlay,
-#icityArea,
 #app-friends,
 #beautifyArea,
 #bgArea,
 #settingsArea .settings-body,
-#icityArea .icity-body,
 #app-friends #friendsBody,
 #beautifyArea .beautify-body {
   background: var(--pg-bg) !important;
-}
-
-/* iCity 全部页面统一中性灰底（--pg-bg 偏暖黄，iCity 原本是中性的 #f5f5f5） */
-#icityArea,
-#icityArea .icity-body,
-#icityDetailModal,
-#icityTaProfileModal,
-#icityArea [style*="background:#f5f5f5"] {
-  background: #f5f5f5 !important;
 }
 
 /* 字卡库返回键：只要小于号线条，不要白底圆钮 */
@@ -262,117 +250,6 @@ body.dark-mode #wordbankOverlay .wb-toolbar .tool-btn svg {
 #wordbankOverlay [class*="group-chip"][class*="active"] {
   background: var(--pg-ink) !important;
   color: var(--pg-paper) !important;
-}
-
-/* ===================== iCity ===================== */
-#icityArea {
-  color: var(--pg-ink);
-}
-#icityArea .icity-header,
-#icityArea > div[style*="background:#fff"]:first-child {
-  background: var(--pg-paper) !important;
-  border-bottom: 1px solid var(--pg-line) !important;
-}
-#icityArea .icity-tab,
-#icityArea [class*="icity-tab"] {
-  background: var(--pg-paper) !important;
-  border-bottom: 1px solid var(--pg-line) !important;
-}
-/* 日记feed：一个帖子一张直角卡片，灰底白卡、卡片间留缝；卡片内 头部/内容/时间 用细线隔开，头部浅灰底 */
-#icityArea #icityDiaryList {
-  background: #f0f0f0 !important;
-  padding: 5px 0 10px !important;
-}
-#icityArea #icityDiaryList .icity-diary-card {
-  background: #fff !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin: 0 5px 10px !important;
-  padding: 0 !important;
-  position: relative;
-  overflow: hidden;
-}
-#icityArea #icityDiaryList .icity-diary-header {
-  background: #fafafa;
-  border-bottom: 1px solid #f0f0f0;
-  margin-bottom: 0;
-  padding: 14px 16px 12px;
-}
-#icityArea #icityDiaryList .icity-diary-entry {
-  padding: 14px 16px 12px;
-  position: relative;
-}
-#icityArea #icityDiaryList .icity-diary-entry + .icity-diary-entry {
-  border-top: 0 !important;
-}
-/* 同一天多条日记之间的分割线：两头各留 16px，不贴卡片边缘 */
-#icityArea #icityDiaryList .icity-diary-entry + .icity-diary-entry::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 16px;
-  right: 16px;
-  height: 1px;
-  background: #f2f2f2;
-  pointer-events: none;
-}
-#icityArea #icityDiaryList .icity-diary-text {
-  margin-bottom: 0;
-  padding: 0;
-}
-#icityArea #icityDiaryList .icity-diary-footer {
-  padding: 10px 0 0;
-}
-/* 发布页卡片：直角扁平 */
-#icityArea #icityTab2 [style*="border-radius:14px"] {
-  border: 1px solid #f0f0f0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-/* 双方主页帖子：白卡左右留 14px 不贴边，卡片间用两端不挨边的细线隔开；
-   容器用浅灰底，避免列表很短时下方出现一整块惨白空白 */
-#icityArea #icityMyProfileDiaries,
-#icityArea #icityTaProfileDiaries {
-  background: #f8f8f8 !important;
-  padding: 8px 14px 16px !important;
-}
-#icityArea .icity-profile-diary-card {
-  background: var(--pg-paper) !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin-bottom: 0 !important;
-  padding: 14px 16px !important;
-  position: relative;
-}
-#icityArea .icity-profile-diary-card:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 0;
-  height: 1px;
-  background: #ececec;
-  pointer-events: none;
-}
-/* 个人主页：头部区域与帖子列表之间的隔断带 */
-#icityArea #icityMyProfileDiaries,
-#icityArea #icityTaProfileDiaries {
-  border-top: 8px solid #f5f5f5 !important;
-}
-/* 日记详情卡片：直角扁平，与列表卡片一致 */
-#icityDetailModal #icityDetailScroll > div:first-child {
-  border-radius: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-#icityArea [style*="color:#1a1a1a"] {
-  color: var(--pg-ink) !important;
-}
-#icityArea [style*="color:#999"],
-#icityArea [style*="color:#bbb"] {
-  color: var(--pg-muted) !important;
 }
 
 /* ===================== 朋友圈（恢复原本微信风格：白底、灰线、彩字色不被强制黑白覆盖） ===================== */

@@ -19,7 +19,7 @@
   /* 按 key 分类统计占用 —— 严格按用户定义：
      聊天记录 = 微信界面的聊天记录（chat_history / contacts / sessions / pending_reply 等）
      图片媒体 = 所有界面的图片数据（bg / avatar / cover / sticker / media / wallpaper / emoji 图）
-     设置数据 = 所有界面的其他数据（settings / toggle / prob / wordbank / moments / icity / mail / survey / shop / font / theme / music 等）
+     设置数据 = 所有界面的其他数据（settings / toggle / prob / wordbank / moments / mail / survey / shop / font / theme / music 等）
      陪伴 = 一次性的，结束后就没有了 → 不计入（akini_companion_* 直接跳过） */
   function categorizeKey(k) {
     if (!k) return null;
@@ -28,7 +28,7 @@
     /* 图片媒体：所有界面的壁纸、头像、封面、表情包、媒体缓存 */
     if (/^akini_.*(_bg|_avatar|_cover|_wallpaper)$/.test(k)) return "图片媒体";
     if (
-      /^akini_(home_bg|my_avatar|ta_avatar|icity_my_avatar|icity_ta_avatar|friends_bg|call_bg|callmini_bg|call_mini_bg|cover_img|chat_bg|music_bg|day_bg|anniv_bg)/.test(
+      /^akini_(home_bg|my_avatar|ta_avatar|friends_bg|call_bg|callmini_bg|call_mini_bg|cover_img|chat_bg|music_bg|day_bg|anniv_bg)/.test(
         k,
       )
     )
@@ -41,7 +41,7 @@
       )
     )
       return "聊天记录";
-    /* 设置数据：其余全部（开关、概率、字卡库、朋友圈、iCity、信件、问卷、商店、字体、主题、音乐等） */
+    /* 设置数据：其余全部（开关、概率、字卡库、朋友圈、信件、问卷、商店、字体、主题、音乐等） */
     return "设置数据";
   }
 
@@ -486,7 +486,7 @@
         "</div>" +
         "</div>" +
         '<div class="settings-card"><div class="card-title">清除数据</div>' +
-        '<div class="ak-hint" style="margin-top:0">清空后聊天记录、联系人、朋友圈、iCity、贴纸、设置全部删除（含浏览器本地库），不可恢复</div>' +
+        '<div class="ak-hint" style="margin-top:0">清空后聊天记录、联系人、朋友圈、贴纸、设置全部删除（含浏览器本地库），不可恢复</div>' +
         '<div class="ak-btn-col">' +
         '<button class="ak-stor-btn danger" id="akStorWipe" type="button">清除全部数据</button>' +
         "</div>" +
@@ -641,7 +641,7 @@
     var wipeBtn = $("akStorWipe");
     if (wipeBtn)
       wipeBtn.onclick = function () {
-        if (!confirm("确定要清空全部数据吗？\n聊天记录、联系人、朋友圈、iCity、贴纸、设置都会被删除，且无法恢复！"))
+        if (!confirm("确定要清空全部数据吗？\n聊天记录、联系人、朋友圈、贴纸、设置都会被删除，且无法恢复！"))
           return;
         if (!confirm("最后确认：真的要全部删除吗？建议先点「导出备份」留底。")) return;
         wipeBtn.disabled = true;
@@ -862,8 +862,6 @@ window._akiniAllowRemove = true;
     akini_device_id: 1,
     akini_my_avatar: 1,
     akini_ta_avatar: 1,
-    akini_icity_my_avatar: 1,
-    akini_icity_ta_avatar: 1,
     akini_my_name: 1,
     akini_ta_name: 1,
     akini_home_bg: 1,

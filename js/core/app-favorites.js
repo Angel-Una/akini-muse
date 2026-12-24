@@ -2,8 +2,8 @@
  * TA的手机 - Akini 版
  * - 小手机样式的居中弹窗
  * - 打开后首先显示「所有创建过的联系人」网格：头像在上，名字在下
- * - 点击联系人后进入该联系人的桌面，查看聊天、朋友圈、iCity、通话和信箱
- * - 收藏逻辑：系统按概率自动收藏用户发过的聊天消息与朋友圈/iCity
+ * - 点击联系人后进入该联系人的桌面，查看聊天、朋友圈、通话和信箱
+ * - 收藏逻辑：系统按概率自动收藏用户发过的聊天消息与朋友圈
  * - 数据按联系人维度存储：akini_ta_phone_<contactId>
  */
 (function () {
@@ -11,11 +11,9 @@
 
   var CHAT_CHANCE = 0.02; // 聊天实时收藏概率 2%
   var MOMENTS_CHANCE = 0.1; // 朋友圈实时收藏概率 10%
-  var ICITY_CHANCE = 0.1; // iCity 实时收藏概率 10%
   var MAIL_CHANCE = 0.1; // 信件收藏概率 10%（与朋友圈一致）
   var CHAT_HISTORY_CHANCE = 0.02; // 历史聊天收藏概率（跟随自定义概率）
   var MOMENTS_HISTORY_CHANCE = 0.1; // 历史朋友圈收藏概率（跟随自定义概率）
-  var ICITY_HISTORY_CHANCE = 0.1; // 历史 iCity 收藏概率（跟随自定义概率）
 
   /* 自定义概率：设置页 akini_prob_taPhone<Key>（0-100），实时与历史扫描共用 */
   function taProb(key, def) {
@@ -29,7 +27,7 @@
 
   // 当前查看的联系人 id
   var currentContactId = null;
-  // 当前 tab：'chat' | 'moments' | 'icity'
+  // 当前 tab：'chat' | 'moments' | 'calls' | 'mail'
   var currentTab = "chat";
 
   /* ============ 工具 ============ */
@@ -99,7 +97,6 @@
         _colCache[contactId] = {
           chat: Array.isArray(parsed.chat) ? parsed.chat.filter(_keepFav) : [],
           moments: Array.isArray(parsed.moments) ? parsed.moments.filter(_keepFav) : [],
-          icity: Array.isArray(parsed.icity) ? parsed.icity.filter(_keepFav) : [],
           calls: Array.isArray(parsed.calls) ? parsed.calls : [],
           /* 旧版本把"TA 的回信"也收进了 TA 的手机：读入时清掉 */
           mail: Array.isArray(parsed.mail)
@@ -112,7 +109,7 @@
       }
     } catch (e) {}
     _colCache[contactId] =
-      _colCache[contactId] || { chat: [], moments: [], icity: [], calls: [], mail: [] };
+      _colCache[contactId] || { chat: [], moments: [], calls: [], mail: [] };
     return _colCache[contactId];
   }
   /* 旧数据里残留的卡片收藏：读取时静默过滤，不提示、不回写 */
@@ -285,7 +282,7 @@
     if (!content || !content.trim()) return false;
     /* 卡片类（【问卷】/【转账】…）一律不收藏 */
     if (isCardFavContent(content)) return false;
-    /* 严格归属到传入的联系人：微信消息只收藏对应窗口的，朋友圈/iCity/网易云各自独立收藏 */
+    /* 严格归属到传入的联系人：微信消息只收藏对应窗口的，朋友圈/网易云各自独立收藏 */
     var targetId = contactId;
     if (!targetId) return false;
     var data = loadCollections(targetId);
@@ -393,12 +390,6 @@
       addCollection(contactId, "moments", String(text).trim(), timestamp || Date.now(), images);
   };
 
-  window.akiniTaPhoneCollectIcity = function (contactId, text, timestamp, images) {
-    if (!contactId || !text || !String(text).trim()) return;
-    if (Math.random() < taProb("Icity", ICITY_CHANCE))
-      addCollection(contactId, "icity", String(text).trim(), timestamp || Date.now(), images);
-  };
-
   var _lastScanAt = 0;
   function scanHistory() {
     /* 节流：30 分钟内最多全量扫描一次，避免频繁打开 TA 手机时反复解析全部聊天 DOM 导致卡顿 */
@@ -442,15 +433,13 @@
         });
       }
       var posts = window.__akiniGetPosts();
-      var myPosts = [],
-        myDiaries = [];
+      var myPosts = [];
       if (Array.isArray(posts)) {
         var myName = localStorage.getItem("akini_my_name") || "我";
         posts.forEach(function (post) {
           if (!post || !post.text || !post.text.trim()) return;
           if (post.author && post.author !== myName) return;
-          if (post.source === "icity") myDiaries.push(post);
-          else myPosts.push(post);
+          myPosts.push(post);
         });
       }
       /* 读历史信件：只有我寄出/我回复的信会进 TA 手机的信箱 */
@@ -463,19 +452,13 @@
         mailSent = _msRaw ? (typeof _msRaw === "string" ? JSON.parse(_msRaw) : _msRaw) : [];
       } catch (eMailScan) {}
       Array.isArray(mailSent) || (mailSent = []);
-      /* 朋友圈/iCity/信箱：每个联系人独立判定、各自收藏到自己的手机；
+      /* 朋友圈/信箱：每个联系人独立判定、各自收藏到自己的手机；
          每类每次扫描最多 1 条（从最新往旧扫，命中即停），不会一口气收藏一堆 */
       contacts.forEach(function (c) {
         if (!c || !c.id) return;
         for (var mi = myPosts.length - 1; mi >= 0; mi--) {
           if (Math.random() < taProb("Moments", MOMENTS_HISTORY_CHANCE)) {
             addCollection(c.id, "moments", myPosts[mi].text, myPosts[mi].ts || Date.now());
-            break;
-          }
-        }
-        for (var di = myDiaries.length - 1; di >= 0; di--) {
-          if (Math.random() < taProb("Icity", ICITY_HISTORY_CHANCE)) {
-            addCollection(c.id, "icity", myDiaries[di].text, myDiaries[di].ts || Date.now());
             break;
           }
         }
@@ -627,7 +610,6 @@
     var tabTitle = "收藏";
     if (tab === "chat") tabTitle = "聊天";
     else if (tab === "moments") tabTitle = "朋友圈";
-    else if (tab === "icity") tabTitle = "iCity";
     else if (tab === "calls") tabTitle = "通话记录";
     else if (tab === "mail") tabTitle = "信箱";
     else if (tab === "mailDetail") tabTitle = "信件详情";
@@ -1121,7 +1103,7 @@ window._akiniAllowRemove = false;
       "</div>" +
       // 联系人网格
       '<div class="akini-ta-phone-contact-grid" id="akini-ta-phone-contact-grid"></div>' +
-      // 联系人桌面（三个应用）
+      // 联系人桌面
       '<div class="akini-ta-phone-desktop" id="akini-ta-phone-desktop">' +
       '<div class="akini-ta-phone-app" onclick="window.AkiniTaPhone.showApp(\'chat\')">' +
       '<div class="akini-ta-phone-app-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>' +
@@ -1130,10 +1112,6 @@ window._akiniAllowRemove = false;
       '<div class="akini-ta-phone-app" onclick="window.AkiniTaPhone.showApp(\'moments\')">' +
       '<div class="akini-ta-phone-app-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
       '<span class="akini-ta-phone-app-name">朋友圈</span>' +
-      "</div>" +
-      '<div class="akini-ta-phone-app" onclick="window.AkiniTaPhone.showApp(\'icity\')">' +
-      '<div class="akini-ta-phone-app-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>' +
-      '<span class="akini-ta-phone-app-name">iCity</span>' +
       "</div>" +
       '<div class="akini-ta-phone-app" onclick="window.AkiniTaPhone.showApp(\'calls\')">' +
       '<div class="akini-ta-phone-app-icon"><svg fill="none" height="42" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="42"><path d="m22 8-6 4 6 4V8Z"/><rect height="12" rx="2" width="14" x="2" y="6"/></svg></div>' +

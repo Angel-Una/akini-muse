@@ -2488,7 +2488,7 @@
       }, 0);
     }
   };
-  /* ---- 三处输入栏表情包按钮 ---- */
+  /* ---- 朋友圈评论输入栏表情包按钮 ---- */
   function _restorePh(input) {
     if (input && input.__stickerHint) {
       input.placeholder = input.__origPh || (input.id === "msgInput" ? "iMessage信息" : "发送消息…");
@@ -2556,15 +2556,6 @@
         }, fb.parentElement);
       });
     }
-    var ib = document.getElementById("icityDetailCommentStickerBtn");
-    if (ib && !ib.__bound) {
-      ib.__bound = 1;
-      ib.addEventListener("click", function (e) {
-        window.__openStickerPickPanel(function (src) {
-          _markPending(document.getElementById("icityDetailCommentInput"), "__icityPendingSticker", src);
-        }, ib.parentElement);
-      });
-    }
     /* 朋友圈评论弹窗：点遮罩关闭 + 发送后恢复占位 */
     var fm = document.getElementById("friendsCommentInputModal");
     if (fm && !fm.__stkBound) {
@@ -2574,18 +2565,15 @@
       });
     }
     /* 提交后恢复输入框占位提示 */
-    ["friendsCommentSubmit", "icityDetailCommentSend"].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b && !b.__phBound) {
-        b.__phBound = 1;
-        b.addEventListener("click", function () {
-          setTimeout(function () {
-            _restorePh(document.getElementById("friendsCommentInput"));
-            _restorePh(document.getElementById("icityDetailCommentInput"));
-          }, 50);
-        });
-      }
-    });
+    var b = document.getElementById("friendsCommentSubmit");
+    if (b && !b.__phBound) {
+      b.__phBound = 1;
+      b.addEventListener("click", function () {
+        setTimeout(function () {
+          _restorePh(document.getElementById("friendsCommentInput"));
+        }, 50);
+      });
+    }
   }
 
   function _installRenderRouter() {

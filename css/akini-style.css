@@ -3348,110 +3348,6 @@ body:not(.x)
 .post-comment-item .author {
   font-weight: 600;
 }
-.icity-diary-card {
-  background: #fff;
-  border-radius: 0;
-  padding: 0;
-  margin: 0 5px 10px;
-  box-shadow: none;
-  border: none;
-  overflow: hidden;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.icity-diary-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid #f2f2f2;
-}
-.icity-diary-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #e8e8e8;
-  overflow: hidden;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.icity-diary-meta {
-  flex: 1;
-  min-width: 0;
-}
-.icity-diary-name {
-  font-size: 15px;
-  font-weight: 700;
-  color: #141414;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.icity-diary-handle {
-  font-size: 12px;
-  color: #a8a8a8;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.icity-diary-date {
-  text-align: right;
-  flex-shrink: 0;
-}
-.icity-diary-date div:first-child {
-  font-size: 12px;
-  color: #aaa;
-}
-.icity-diary-date div:last-child {
-  font-size: 11px;
-  color: #ccc;
-  margin-top: 2px;
-}
-.icity-diary-text {
-  font-size: 16px;
-  color: #1a1a1a;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin: 0;
-}
-.icity-diary-entry {
-  padding: 14px 16px 12px;
-}
-.icity-diary-entry + .icity-diary-entry {
-  border-top: 1px solid #f2f2f2;
-}
-.icity-diary-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  padding-top: 10px;
-}
-#icityTaProfileModal {
-  transition:
-    transform 0.25s ease,
-    opacity 0.25s ease;
-  transform: translateX(100%);
-  opacity: 0;
-}
-#icityTaProfileModal.show {
-  transform: translateX(0);
-  opacity: 1;
-}
-.icity-diary-time {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  color: #c2c2c2;
-}
 .friends-publish-modal {
   display: none;
   position: fixed;
@@ -4351,102 +4247,6 @@ body.dark-mode .wb-toolbar .tool-btn:active {
   margin: 0 !important;
   display: block !important;
 }
-.icity-area {
-  display: none;
-  position: fixed;
-  top: 0;
-  height: 100%;
-  background: #fff;
-  z-index: 300;
-  flex-direction: column;
-  border-radius: 0;
-  overflow: hidden;
-  overflow-y: auto;
-  padding-bottom: 0;
-}
-.icity-area::before {
-  content: none;
-}
-.icity-area > * {
-  position: relative;
-  z-index: 1;
-}
-#icityMyBgArea {
-  position: relative;
-  overflow: visible;
-  z-index: 0;
-}
-#icityMyBgArea > div {
-  position: absolute;
-  left: 50%;
-  bottom: -38px;
-  transform: translateX(-50%);
-  z-index: 5;
-}
-#icityMyAvatar3 {
-  position: relative;
-  z-index: 10;
-}
-#icityBackBtn {
-  position: relative;
-  z-index: 100;
-}
-.icity-ta-bg-div {
-  position: relative;
-  overflow: visible;
-  z-index: 0;
-}
-#icityTaProfileBack {
-  position: relative;
-  z-index: 100;
-}
-#icityTaAvatar3 {
-  position: relative;
-  z-index: 50;
-}
-#icityMyBgArea,
-.icity-ta-bg-div {
-  background-position: center !important;
-  background-size: cover !important;
-}
-.icity-area.show {
-  display: flex;
-  pointer-events: auto;
-  visibility: visible;
-}
-.icity-header {
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
-  flex-shrink: 0;
-}
-.icity-header .back-btn {
-  margin-right: 12px;
-}
-.icity-header .title {
-  font-size: 17px;
-  font-weight: 600;
-  color: #333;
-  flex: 1;
-}
-.icity-card .card-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #222;
-  margin-bottom: 12px;
-}
-.icity-row .info {
-  flex: 1;
-}
-.icity-row .info .label {
-  font-size: 14px;
-  color: #222;
-}
-.icity-row .info .desc {
-  font-size: 12px;
-  color: #888;
-  margin-top: 2px;
-  line-height: 1.4;
-}
 body.dark-mode {
   background: #1a1a1e !important;
 }
@@ -4462,7 +4262,6 @@ body.dark-mode .friends-header,
 body.dark-mode .friends-page,
 body.dark-mode .home-card,
 body.dark-mode .home-name,
-body.dark-mode .icity-header,
 body.dark-mode .label,
 body.dark-mode .mail-header,
 body.dark-mode .mail-page,
@@ -4470,15 +4269,6 @@ body.dark-mode .music-area,
 body.dark-mode .music-header {
   background: #3a3a3e !important;
   color: #e8e8e8 !important;
-}
-body.dark-mode .icity-area {
-  background: #1c1c1e !important;
-}
-body.dark-mode .icity-area::before {
-  content: none;
-}
-#icityTaProfileBack svg {
-  stroke: #000;
 }
 body.dark-mode .friends-header {
   background: linear-gradient(
@@ -4776,7 +4566,6 @@ html {
 .chat-top-bar,
 .content-header,
 .friends-header,
-.icity-header,
 .settings-header,
 .wb-header {
   position: relative !important;
@@ -4797,7 +4586,6 @@ html {
 .beautify-area,
 .call-mini-window,
 .content-area,
-.icity-area,
 .phone-frame,
 .settings-area,
 .wordbank-overlay {
@@ -5028,7 +4816,6 @@ body.dark-mode .chat-top-bar::before {
 .contact-detail-header,
 .content-header,
 .create-group-header,
-.icity-header,
 .settings-header {
   position: fixed !important;
   top: 0;
@@ -5047,9 +4834,6 @@ body.dark-mode .chat-top-bar::before {
 .beautify-body,
 .settings-body {
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
-}
-#icityArea > div:nth-child(2) {
-  padding-top: 50px !important;
 }
 .content-body {
   padding-top: 60px;
@@ -5127,13 +4911,11 @@ button.back-btn[type="button"] {
 }
 .beautify-body,
 .create-group-body,
-.icity-body,
 .settings-body {
   padding-top: 66px !important;
 }
 .beautify-header,
 .create-group-header,
-.icity-header,
 .settings-header {
   padding: 0 16px !important;
   height: 50px !important;
@@ -9483,11 +9265,6 @@ html body #chatBackBtn {
 #createGroupBackBtn,
 #friendsBackBtn,
 #friendsNotifBack,
-#icityBackBtn,
-#icityDetailBack,
-#icityNotifBack,
-#icityProfileEditBack,
-#icityTaProfileBack,
 #mailBackBtn,
 #musicPickerBackBtn,
 #novelBackBtn,
@@ -9499,7 +9276,6 @@ html body #chatBackBtn {
 .beautify-header .back-btn,
 .content-header .back-btn,
 .friends-header .back-btn,
-.icity-header .back-btn,
 .mail-detail-header .back-btn,
 .settings-header .back-btn {
   background: 0 0 !important;
@@ -10931,7 +10707,6 @@ html body #app-chat .chat-top-bar #chatCallBtn svg {
 .content-wrapper,
 .fit-inner,
 .fit-mod,
-.icity-area,
 .phone-frame,
 .settings-area {
   max-width: none !important;
@@ -11024,11 +10799,6 @@ html body .phone-frame {
 }
 
 /* 角标：白底黑字小圆点（唯一规则） */
-/* 个人设置/联系人资料的头像预览与同排「修改背景」保持同一 12px 圆角方形 */
-#icityEditMyAvatarPreview img,
-#icityEditTaAvatarPreview img {
-  border-radius: 12px !important;
-}
 /* 表情包/问卷 tab 使用独立面板，主字卡的分组条与底部新增按钮一律让位 */
 #wordbankOverlay.wb-panel-mode #wbGroupFilter,
 #wordbankOverlay.wb-panel-mode #addWordBtn {
@@ -11175,7 +10945,7 @@ html body .beautify-area {
   display: none !important;
 }
 
-/* iOS 惯性滚动补齐：滚动容器统一加 momentum，避免朋友圈/iCity/设置页滚动发涩 */
+/* iOS 惯性滚动补齐：滚动容器统一加 momentum，避免朋友圈/设置页滚动发涩 */
 #homeScreens,
 .content-wrapper,
 .akini-deep-safe .content-wrapper,
@@ -11188,7 +10958,6 @@ html body .beautify-area {
 .sticker-manager-overlay .manage-panel .manage-grid,
 .wb-content,
 .group-modal .modal-box,
-.icity-area,
 .ak-android-modal-body,
 .home-screen.active {
   -webkit-overflow-scrolling: touch;
@@ -11273,7 +11042,6 @@ html body .beautify-area {
 #settingsArea.show,
 #beautifyArea.show,
 #wordbankOverlay.show,
-#icityArea.show,
 #storageArea.show,
 #app-friends.show,
 #app-mail.show,

@@ -236,7 +236,6 @@
             "contactTransferToggle",
             "contactActiveMsgToggle",
             "contactFriendsToggle",
-            "contactIcityToggle",
             "contactMailToggle",
             "contactReplyToggle",
           ].indexOf(t) &&
@@ -508,7 +507,6 @@ function s(t) {
           [
             "settingsArea",
             "beautifyArea",
-            "icityArea",
             "wordbankOverlay",
             "surveyListModal",
             "surveyCreateModal",
@@ -537,7 +535,6 @@ function s(t) {
             "settings",
             "beautify",
             "call",
-            "icity",
             "add-contact",
             "contact-detail",
           ].forEach(function (t) {
@@ -572,7 +569,6 @@ function s(t) {
             "none" !== i.style.display &&
             ((i.style.zIndex = "9500"), i.parentNode !== document.body && document.body.appendChild(i)),
           "friends" === t && ("function" == typeof window._renderPosts && window._renderPosts(), En()),
-          "icity" === t && ("function" == typeof window._renderIcity && window._renderIcity(), En()),
           "music" === t &&
             ("function" == typeof syncAvatars && syncAvatars(),
             setTimeout(function () {
@@ -590,7 +586,6 @@ function l(t) {
           [
             "settingsArea",
             "beautifyArea",
-            "icityArea",
             "wordbankOverlay",
             "surveyListModal",
             "surveyCreateModal",
@@ -608,16 +603,7 @@ function l(t) {
             ((e.style.zIndex = "500"),
             e.parentNode !== document.body && document.body.appendChild(e),
             (e.style.display = "flex"),
-            e.classList.add("show"),
-            "icityArea" === t &&
-              "function" == typeof window._renderIcity &&
-              (window._renderIcity(),
-              setTimeout(function () {
-                "function" == typeof window._renderIcityContactProfiles && window._renderIcityContactProfiles();
-              }, 150),
-              setTimeout(function () {
-                "function" == typeof window._renderIcityContactProfiles && window._renderIcityContactProfiles();
-              }, 500)));
+            e.classList.add("show"));
         }
         var n = document.getElementById("callMiniWindow");
         n &&
@@ -1035,21 +1021,15 @@ function x(t, e) {
           "string" == typeof e &&
           ("my" === t &&
             ((window.__akiniAvatarCache.my = e),
-            window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet("akini_my_avatar", e),
-            window.akiniStore &&
-              window.akiniStore.memorySet &&
-              window.akiniStore.memorySet("akini_icity_my_avatar", e)),
+            window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet("akini_my_avatar", e)),
           "ta" === t &&
             ((window.__akiniAvatarCache.ta = e),
-            window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet("akini_ta_avatar", e),
-            window.akiniStore &&
-              window.akiniStore.memorySet &&
-              window.akiniStore.memorySet("akini_icity_ta_avatar", e)));
+            window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet("akini_ta_avatar", e)));
         try {
           window.updateChatPreview && window.updateChatPreview();
         } catch (_e) {}
       }
-function C(t, e, n) {
+function C(t, e) {
         _idbStore.get(e, function (i) {
           if (i && "string" == typeof i && i.trim() && "null" !== i.trim() && "undefined" !== i.trim()) {
             var a = "";
@@ -1071,10 +1051,6 @@ function C(t, e, n) {
                     try {
                       a !== i && localStorage.setItem(e, i);
                     } catch (t) {}
-                    if (n)
-                      try {
-                        localStorage.setItem(n, i);
-                      } catch (t) {}
                     window.__akiniSyncingAvatars ? (window.__akiniAvatarNeedsRefresh = !0) : En();
                   }
                 })
@@ -1089,7 +1065,7 @@ function E(t) {
         return null;
       }
 function A() {
-        var _ks = ["akini_my_avatar", "akini_icity_my_avatar", "akini_avatar_left", "akini_s1_avatar"],
+        var _ks = ["akini_my_avatar", "akini_avatar_left", "akini_s1_avatar"],
           _ic = window.__akiniImgCache || {},
           _isDef = function (v) {
             try {
@@ -1128,7 +1104,7 @@ function A() {
             _s = _m && _m[1] ? _m[1] : 0 === _h.indexOf("data:") ? _h : "";
           if (_s && !_isDef(_s)) return jt(_s, "");
         }
-        return (C("my", "akini_my_avatar", "akini_icity_my_avatar"), window.__akiniLineAvatarImg());
+        return (C("my", "akini_my_avatar"), window.__akiniLineAvatarImg());
       }
 function T() {
         return localStorage.getItem("akini_my_name") || "我";
@@ -1140,28 +1116,20 @@ function M(t) {
           if (n) {
             if (n.avatar && n.avatar.trim() && !window.__akiniIsDefaultAvatarToken(n.avatar))
               return ((window.__akiniAvatarCache.ta = n.avatar), jt(n.avatar, ""));
-            var i =
-              localStorage.getItem("akini_ta_avatar") ||
-              localStorage.getItem("akini_icity_ta_avatar") ||
-              E("akini_ta_avatar") ||
-              E("akini_icity_ta_avatar");
+            var i = localStorage.getItem("akini_ta_avatar") || E("akini_ta_avatar");
             if (i) return ((window.__akiniAvatarCache.ta = i), jt(i, ""));
             var a = (n.emoji && String(n.emoji).trim()) || "";
             return a ? zt(a, 38) : window.__akiniLineAvatarImg();
           }
         }
-        var o =
-          localStorage.getItem("akini_ta_avatar") ||
-          localStorage.getItem("akini_icity_ta_avatar") ||
-          E("akini_ta_avatar") ||
-          E("akini_icity_ta_avatar");
+        var o = localStorage.getItem("akini_ta_avatar") || E("akini_ta_avatar");
         if (o) return ((window.__akiniAvatarCache.ta = o), jt(o, ""));
         const r = window.__akiniAvatarCache.ta;
         if (r) return jt(r, "");
         const c = document.getElementById("taMsgAvatar");
         return c && c.innerHTML
           ? jt(c.innerHTML, "")
-          : (C("ta", "akini_ta_avatar", "akini_icity_ta_avatar"), window.__akiniLineAvatarImg());
+          : (C("ta", "akini_ta_avatar"), window.__akiniLineAvatarImg());
       }
 function B() {
         const t = document.getElementById("chatTaName");
@@ -2641,21 +2609,7 @@ function et(t, e) {
 function rt(t, e, n) {
         var i = /_(bg|img|stickers)$/.test(t),
           a = /_avatar$/.test(t);
-        if (("akini_my_avatar" === t && x("my", e), "akini_ta_avatar" === t && x("ta", e), "akini_my_avatar" === t)) {
-          try {
-            localStorage.setItem("akini_icity_my_avatar", e);
-          } catch (t) {}
-          try {
-            _idbStore.set("akini_icity_my_avatar", e);
-          } catch (t) {}
-        }
-        if ("akini_ta_avatar" === t) {
-          try {
-            localStorage.setItem("akini_icity_ta_avatar", e);
-          } catch (t) {}
-          try {
-            _idbStore.set("akini_icity_ta_avatar", e);
-          } catch (t) {}
+        if (("akini_my_avatar" === t && x("my", e), "akini_ta_avatar" === t && x("ta", e), "akini_ta_avatar" === t)) {
           try {
             if (window.akiniContacts && window.akiniContacts.getContacts && window.akiniContacts.updateContact) {
               var o = window.akiniContacts.getContacts().find(function (t) {
@@ -2894,26 +2848,6 @@ function wt(t) {
         }
       }
 function gt(t, e) {
-        try {
-          if (Array.isArray(t) && dt && dt.length) {
-            for (var n = !1, i = 0; i < t.length; i++)
-              if (t[i] && "icity" === t[i].source) {
-                n = !0;
-                break;
-              }
-            if (!n) {
-              var a = {};
-              t.forEach(function (t) {
-                t && t.id && (a[t.id] = 1);
-              });
-              var o = t.slice();
-              (dt.forEach(function (t) {
-                t && "icity" === t.source && !a[t.id] && o.push(t);
-              }),
-                (t = o));
-            }
-          }
-        } catch (t) {}
         dt = t || dt || [];
         if (!dt || !dt.length)
           try {
@@ -3003,391 +2937,7 @@ function ft(t) {
                 (gt(a), "function" == typeof window._renderPosts && window._renderPosts()));
           } catch (e) {}
       }
-function pt() {
-        if (!window.__akiniIcityRecoverDone) {
-          yt && yt.length && window.__akiniStorageRestored && (window.__akiniIcityRecoverDone = !0);
-          if (!window.__akiniIcityRecoverDone) {
-            yt = yt || r("akini_icity_diaries", []);
-            if (yt && yt.length) window.__akiniIcityRecoverDone = !0;
-          }
-          try {
-            window.__akiniFilterDelIcity && (yt = window.__akiniFilterDelIcity(yt));
-          } catch (t) {}
-          try {
-            if ((e = sessionStorage.getItem("akini_icity_diaries_emergency"))) {
-              var t = JSON.parse(e);
-              Array.isArray(t) && t.length > 0 && (yt = ht(yt, t));
-            }
-          } catch (o) {}
-          try {
-            (a = It()) && a.length && (yt = ht(yt, a));
-          } catch (o) {}
-        }
-        if (!yt || (Array.isArray(yt) && 0 === yt.length && !window.__akiniIcityLoaded)) {
-          ((window.__akiniIcityLoaded = !0), (yt = r("akini_icity_diaries", [])));
-          try {
-            var e;
-            if ((e = sessionStorage.getItem("akini_icity_diaries_emergency"))) {
-              t = JSON.parse(e);
-              Array.isArray(t) &&
-                t.length > 0 &&
-                ((yt = ht(yt, t)),
-                console.log(
-                  "[iCity] q() 从 sessionStorage 应急恢复并合并,日记数:",
-                  yt.length,
-                  "评论总数:",
-                  yt.reduce(function (t, e) {
-                    return t + ((e && e.comments) || []).length;
-                  }, 0),
-                ));
-            }
-          } catch (o) {}
-          try {
-            var n = localStorage.getItem("akini_icity_diaries") || localStorage.getItem("akini_icity_diaries_backup");
-            if (n) {
-              var i = JSON.parse(n);
-              Array.isArray(i) &&
-                i.length > 0 &&
-                ((yt = ht(yt, i)),
-                console.log(
-                  "[iCity] q() 从 localStorage 恢复并合并,日记数:",
-                  yt.length,
-                  "评论总数:",
-                  yt.reduce(function (t, e) {
-                    return t + ((e && e.comments) || []).length;
-                  }, 0),
-                ));
-            }
-          } catch (o) {}
-          try {
-            var a;
-            (a = It()) &&
-              a.length &&
-              ((yt = ht(yt, a)),
-              console.log(
-                "[iCity] q() 从评论独立备份恢复并合并,日记数:",
-                yt.length,
-                "评论总数:",
-                yt.reduce(function (t, e) {
-                  return t + ((e && e.comments) || []).length;
-                }, 0),
-              ));
-          } catch (o) {}
-          (window._idbStore &&
-            window._idbStore.get &&
-            _idbStore.get("akini_icity_diaries", function (t) {
-              var e = null;
-              if (t)
-                try {
-                  e = JSON.parse(t);
-                } catch (t) {
-                  e = null;
-                }
-              e
-                ? _t(e)
-                : _idbStore.get("akini_icity_diaries_backup", function (t) {
-                    if (t)
-                      try {
-                        e = JSON.parse(t);
-                      } catch (t) {
-                        e = null;
-                      }
-                    if (!e) {
-                      var n =
-                        localStorage.getItem("akini_icity_diaries") ||
-                        localStorage.getItem("akini_icity_diaries_backup");
-                      if (n)
-                        try {
-                          e = JSON.parse(n);
-                        } catch (t) {
-                          e = null;
-                        }
-                    }
-                    if (!e) {
-                      var i = sessionStorage.getItem("akini_icity_diaries_emergency");
-                      if (i)
-                        try {
-                          e = JSON.parse(i);
-                        } catch (t) {
-                          e = null;
-                        }
-                    }
-                    _t(e);
-                  });
-            }),
-            console.log(
-              "[iCity] q()读取,日记数:",
-              (yt || []).length,
-              "评论总数:",
-              (yt || []).reduce(function (t, e) {
-                return t + ((e && e.comments) || []).length;
-              }, 0),
-            ));
-        }
-        var o = !1;
-        return (
-          (yt = (yt || []).map(function (t) {
-            if (!t) return t;
-            if (
-              (t.id || ((t.id = Date.now() + "_" + Math.floor(1e3 * Math.random())), (o = !0)),
-              t.comments && t.comments.length > 0)
-            ) {
-              var e = {},
-                n = [];
-              (t.comments.forEach(function (t) {
-                if (t && "object" == typeof t) {
-                  t.id || ((t.id = "c_" + Math.random().toString(36).slice(2) + "_" + (t.ts || Date.now())), (o = !0));
-                  var i = t.id || (t.author || "") + "|" + (t.replyTo || "") + "|" + (t.text || "") + "|" + (t.ts || 0);
-                  e[i] ? (o = !0) : ((e[i] = !0), n.push(t));
-                } else o = !0;
-              }),
-                n.length !== t.comments.length && ((t.comments = n), (o = !0)));
-            }
-            return t;
-          })),
-          o && vt(yt),
-          yt || []
-        );
-      }
-function _t(t) {
-        if (
-          (console.log(
-            "[iCity] _applyIcityParsed,异步数据日记数:",
-            (t || []).length,
-            "评论总数:",
-            (t || []).reduce(function (t, e) {
-              return t + ((e && e.comments) || []).length;
-            }, 0),
-            "内存已有:",
-            (yt || []).length,
-          ),
-          Array.isArray(t) && t.length)
-        ) {
-          if (!yt || !yt.length)
-            return (vt((yt = t)), void ("function" == typeof window._renderIcity && window._renderIcity()));
-          var e = ht(yt, t);
-          try {
-            var n = It();
-            n && n.length && (e = ht(e, n));
-          } catch (t) {}
-          var i = (yt || []).reduce(function (t, e) {
-              return t + ((e && e.comments) || []).length;
-            }, 0),
-            a = e.reduce(function (t, e) {
-              return t + ((e && e.comments) || []).length;
-            }, 0);
-          (a >= i && vt((yt = e)), "function" == typeof window._renderIcity && window._renderIcity());
-        } else
-          try {
-            var o = It();
-            if (o && o.length && yt && yt.length) {
-              var r = ht(yt, o);
-              r.reduce(function (t, e) {
-                return t + ((e && e.comments) || []).length;
-              }, 0) >=
-                (yt || []).reduce(function (t, e) {
-                  return t + ((e && e.comments) || []).length;
-                }, 0) && ((yt = r), "function" == typeof window._renderIcity && window._renderIcity());
-            }
-          } catch (t) {}
-      }
-function ht(t, e) {
-        var n = {};
-        function i(t) {
-          (t || []).forEach(function (t) {
-            if (t && t.id) {
-              n[t.id] ||
-                (n[t.id] = Object.assign({}, t, {
-                  comments: [],
-                }));
-              var e = n[t.id];
-              ([
-                "text",
-                "author",
-                "authorId",
-                "avatar",
-                "ts",
-                "likes",
-                "source",
-                "images",
-                "location",
-                "mood",
-                "visibility",
-              ].forEach(function (n) {
-                void 0 !== t[n] && null !== t[n] && "" !== t[n] && (e[n] = t[n]);
-              }),
-                "number" == typeof t.likes && (e.likes = Math.max(e.likes || 0, t.likes)),
-                (t.comments || []).forEach(function (t) {
-                  if (t && "object" == typeof t) {
-                    t.id || (t.id = "c_" + Math.random().toString(36).slice(2) + "_" + (t.ts || Date.now()));
-                    var n = e.comments.some(function (e) {
-                      return e.id === t.id;
-                    });
-                    n || e.comments.push(t);
-                  }
-                }),
-                t.likers &&
-                  t.likers.length &&
-                  ((e.likers = e.likers || []),
-                  t.likers.forEach(function (t) {
-                    e.likers.indexOf(t) < 0 && e.likers.push(t);
-                  })));
-            }
-          });
-        }
-        return (
-          i(t),
-          i(e),
-          Object.keys(n)
-            .map(function (t) {
-              var e = n[t];
-              return (
-                (e.comments = e.comments.sort(function (t, e) {
-                  return (t.ts || 0) - (e.ts || 0);
-                })),
-                e
-              );
-            })
-            .sort(function (t, e) {
-              return (e.ts || 0) - (t.ts || 0);
-            })
-        );
-      }
-function vt(t, e) {
-        yt = t || [];
-        var n = JSON.stringify(yt);
-        (window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet("akini_icity_diaries", n),
-          window.akiniStore && window.akiniStore.set
-            ? window.akiniStore.set("akini_icity_diaries", n)
-            : window._idbStore && window._idbStore.set && window._idbStore.set("akini_icity_diaries", n));
-        try {
-          localStorage.setItem("akini_icity_diaries", n);
-        } catch (t) {
-          console.warn("[iCity] localStorage写满,仅存IDB", t);
-        }
-        
-        try {
-          sessionStorage.setItem("akini_icity_diaries_emergency", n);
-        } catch (t) {}
-        (console.log(
-          "[iCity] 持久化,日记数:",
-          yt.length,
-          "评论总数:",
-          (yt || []).reduce(function (t, e) {
-            return t + ((e && e.comments) || []).length;
-          }, 0),
-        ),
-          (function () {
-            try {
-              if (!window._idbStore || !window._idbStore.backupAll) return;
-              if (window.__jBackupAllAt && Date.now() - window.__jBackupAllAt < 3e4) return;
-              ((window.__jBackupAllAt = Date.now()), window._idbStore.backupAll());
-            } catch (t) {}
-          })(),
-          e &&
-            setTimeout(function () {
-              e();
-            }, 0));
-      }
-function kt(t, e) {
-        if (!t) return !1;
-        try {
-          var n = JSON.parse(t);
-          if (!Array.isArray(n)) return !1;
-          try {
-            window.__akiniFilterDelIcity && (n = window.__akiniFilterDelIcity(n));
-          } catch (t) {}
-          var i = (yt && yt.length) || 0;
-          if (e || n.length > i) {
-            var a = function (t) {
-                var e = 0;
-                return (
-                  (t || []).forEach(function (t) {
-                    t && t.comments && (e += t.comments.length);
-                  }),
-                  e
-                );
-              },
-              o = a(yt);
-            if (yt && yt.length) {
-              var r = {};
-              (yt.forEach(function (t) {
-                t && t.id && (r[t.id] = t);
-              }),
-                n.forEach(function (t) {
-                  if (t && t.id && r[t.id]) {
-                    var e = r[t.id],
-                      n = e.comments || [],
-                      i = t.comments || [],
-                      a = n.slice(),
-                      o = {};
-                    (n.forEach(function (t) {
-                      if (t && "object" == typeof t) {
-                        t.id || (t.id = "c_" + Math.random().toString(36).slice(2) + "_" + (t.ts || Date.now()));
-                        var e = t.id;
-                        o[e] = !0;
-                      }
-                    }),
-                      i.forEach(function (t) {
-                        if (t && "object" == typeof t) {
-                          t.id || (t.id = "c_" + Math.random().toString(36).slice(2) + "_" + (t.ts || Date.now()));
-                          var e = t.id;
-                          o[e] || ((o[e] = !0), a.push(t));
-                        }
-                      }),
-                      (t.comments = a.sort(function (t, e) {
-                        return (t.ts || 0) - (e.ts || 0);
-                      })));
-                    var c = e.likers || [],
-                      s = t.likers || [],
-                      l = {};
-                    (c.forEach(function (t) {
-                      var e = "object" == typeof t ? t.id || t.name || JSON.stringify(t) : t;
-                      l[e] = t;
-                    }),
-                      s.forEach(function (t) {
-                        var e = "object" == typeof t ? t.id || t.name || JSON.stringify(t) : t;
-                        l[e] || (l[e] = t);
-                      }),
-                      (t.likers = Object.keys(l).map(function (t) {
-                        return l[t];
-                      })),
-                      ("number" != typeof e.likes && "number" != typeof t.likes) ||
-                        (t.likes = Math.max(e.likes || 0, t.likes || 0)),
-                      e.pinned && (t.pinned = e.pinned),
-                      e.liked && (t.liked = e.liked));
-                  }
-                }));
-            }
-            var c = {};
-            (n.forEach(function (t) {
-              t && t.id && (c[t.id] = t);
-            }),
-              yt &&
-                yt.length &&
-                yt.forEach(function (t) {
-                  t && t.id && !c[t.id] && (n.push(t), (c[t.id] = t));
-                }));
-            var s = a((yt = n));
-            if (s < o)
-              return (
-                console.warn("[icity merge] 合并后评论数减少 (" + o + " -> " + s + ")，放弃合并保留内存数据"),
-                !1
-              );
-            try {
-              localStorage.setItem("akini_icity_diaries", JSON.stringify(yt));
-            } catch (t) {}
-            try {
-              window._idbStore &&
-                window._idbStore.set &&
-                window._idbStore.set("akini_icity_diaries", JSON.stringify(yt));
-            } catch (t) {}
-            return !0;
-          }
-        } catch (t) {
-          return (console.error("[icity merge] error:", t), !1);
-        }
-      }
+
 function bt() {
         if (!window.akiniContacts) return null;
         var t = window.akiniContacts.getActiveChatId();
@@ -3398,193 +2948,7 @@ function bt() {
 function St(t, e) {
         window.__akiniCropImageSquare(t, e, 300);
       }
-function It() {
-        var t = [],
-          e = {};
-        function n(n, i) {
-          n &&
-            Array.isArray(i) &&
-            (e[n] ||
-              ((e[n] = !0),
-              t.push({
-                id: n,
-                comments: i,
-              })));
-        }
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var a = localStorage.key(i);
-            if (a && 0 === a.indexOf("akini_icity_comments_") && a.indexOf("_emergency_") < 0) {
-              var o = localStorage.getItem(a);
-              if (!o) continue;
-              var r = a.replace("akini_icity_comments_", "");
-              try {
-                var c = JSON.parse(o);
-                c && "object" == typeof c && !Array.isArray(c) && c.id
-                  ? n(c.id, c.comments)
-                  : Array.isArray(c) && n(r, c);
-              } catch (t) {}
-            }
-          }
-        } catch (t) {}
-        try {
-          for (var s = 0; s < sessionStorage.length; s++) {
-            var l = sessionStorage.key(s);
-            if (l && 0 === l.indexOf("akini_icity_comments_emergency_")) {
-              var d = sessionStorage.getItem(l);
-              if (!d) continue;
-              try {
-                var u = JSON.parse(d);
-                u &&
-                  "object" == typeof u &&
-                  !Array.isArray(u) &&
-                  u.id &&
-                  Array.isArray(u.comments) &&
-                  n(u.id, u.comments);
-              } catch (t) {}
-            }
-          }
-        } catch (t) {}
-        return t;
-      }
-function xt() {
-        if (document.hidden) window.__icityMergeRenderPending = !0;
-        else if ("function" == typeof window._renderIcity)
-          try {
-            window._renderIcity();
-          } catch (t) {}
-      }
-function Ct() {
-        function t(t) {
-          try {
-            var e = JSON.parse(t);
-            return Array.isArray(e) ? e : [];
-          } catch (t) {
-            return [];
-          }
-        }
-        function e(t) {
-          var e = {},
-            n = {};
-          return (
-            t.forEach(function (t) {
-              Array.isArray(t) &&
-                (t || []).forEach(function (t) {
-                  if (t && t.id) {
-                    e[t.id] ||
-                      ((e[t.id] = Object.assign({}, t, {
-                        comments: [],
-                      })),
-                      (n[t.id] = {}));
-                    var i = e[t.id],
-                      a = n[t.id];
-                    ((t.comments || []).forEach(function (t) {
-                      var e = (function (t) {
-                        return t && "object" == typeof t
-                          ? t.id ||
-                              (t.author || "") + "|" + (t.replyTo || "") + "|" + (t.text || "") + "|" + (t.ts || 0)
-                          : null;
-                      })(t);
-                      e && (a[e] || ((a[e] = 1), i.comments.push(t)));
-                    }),
-                      t.likers &&
-                        t.likers.length &&
-                        ((i.likers = i.likers || []),
-                        t.likers.forEach(function (t) {
-                          i.likers.indexOf(t) < 0 && i.likers.push(t);
-                        })),
-                      "number" == typeof t.likes && (i.likes = Math.max(i.likes || 0, t.likes)));
-                  }
-                });
-            }),
-            Object.keys(e).map(function (t) {
-              var n = e[t];
-              return (
-                (n.comments = n.comments.sort(function (t, e) {
-                  return (t.ts || 0) - (e.ts || 0);
-                })),
-                n
-              );
-            })
-          );
-        }
-        ((window.__icityMergeCount = (window.__icityMergeCount || 0) + 1),
-          window._idbStore && window._idbStore.get
-            ? window._idbStore.get("akini_icity_diaries", function (n) {
-                window._idbStore.get("akini_icity_diaries_backup", function (i) {
-                  var a = [yt, t(n), t(i)];
-                  try {
-                    a.push(t(localStorage.getItem("akini_icity_diaries")));
-                  } catch (t) {}
-                  try {
-                    a.push(t(localStorage.getItem("akini_icity_diaries_backup")));
-                  } catch (t) {}
-                  try {
-                    a.push(t(sessionStorage.getItem("akini_icity_diaries_emergency")));
-                  } catch (t) {}
-                  try {
-                    It().forEach(function (t) {
-                      a.push(t);
-                    });
-                  } catch (t) {}
-                  var o = e(a),
-                    r = 0;
-                  (yt || []).forEach(function (t) {
-                    t && t.comments && (r += t.comments.length);
-                  });
-                  var c = 0;
-                  if (
-                    (o.forEach(function (t) {
-                      t && t.comments && (c += t.comments.length);
-                    }),
-                    !(c < r))
-                  ) {
-                    yt = o;
-                    var s = JSON.stringify(yt);
-                    try {
-                      localStorage.setItem("akini_icity_diaries", s);
-                    } catch (t) {}
-                    (window._idbStore && window._idbStore.set && window._idbStore.set("akini_icity_diaries", s), xt());
-                  }
-                });
-              })
-            : (function () {
-                var n = [yt];
-                try {
-                  n.push(t(localStorage.getItem("akini_icity_diaries")));
-                } catch (t) {}
-                try {
-                  n.push(t(localStorage.getItem("akini_icity_diaries_backup")));
-                } catch (t) {}
-                try {
-                  n.push(t(sessionStorage.getItem("akini_icity_diaries_emergency")));
-                } catch (t) {}
-                try {
-                  It().forEach(function (t) {
-                    n.push(t);
-                  });
-                } catch (t) {}
-                var i = e(n),
-                  a = 0;
-                (yt || []).forEach(function (t) {
-                  t && t.comments && (a += t.comments.length);
-                });
-                var o = 0;
-                if (
-                  (i.forEach(function (t) {
-                    t && t.comments && (o += t.comments.length);
-                  }),
-                  !(o < a))
-                ) {
-                  yt = i;
-                  var r = JSON.stringify(yt);
-                  try {
-                    localStorage.setItem("akini_icity_diaries", r);
-                  } catch (t) {}
-                  (window._idbStore && window._idbStore.set && window._idbStore.set("akini_icity_diaries", r), xt());
-                }
-              })());
-      }
+
 function Lt(t) {
         try {
           if (window.__AKINI_SAFE_MODE || /[?&]safe=1/.test(location.search))
@@ -3630,23 +2994,16 @@ function Lt(t) {
                 window.akiniContacts && window.akiniContacts.migrateContacts && window.akiniContacts.migrateContacts();
               } catch (t) {}
               try {
-                ((yt = null), (dt = null), (ut = !1));
+                ((dt = null), (ut = !1));
               } catch (t) {}
               try {
                 "function" == typeof window._akiniRescueEmptyData && window._akiniRescueEmptyData();
               } catch (t) {}
-              try {
-                window.__akiniLowMem || "function" != typeof window._icitySafetyMerge || window._icitySafetyMerge();
-              } catch (t) {}
               ("function" == typeof window.renderChatList && window.renderChatList(),
-                "function" == typeof window._renderIcity && window._renderIcity(),
                 "function" == typeof window.updatePreview && window.updatePreview(),
                 setTimeout(function () {
                   try {
                     "function" == typeof window.renderChatList && window.renderChatList();
-                  } catch (t) {}
-                  try {
-                    "function" == typeof window._renderIcity && window._renderIcity();
                   } catch (t) {}
                   try {
                     "function" == typeof window.renderHomeAvatarPreviews && window.renderHomeAvatarPreviews();
@@ -3739,11 +3096,7 @@ function Lt(t) {
           } catch (t) {}
           setTimeout(function () {
             try {
-              (Rt(),
-                En(),
-                "function" == typeof window._renderIcity && window._renderIcity(),
-                "function" == typeof window._renderIcityContactProfiles && window._renderIcityContactProfiles(),
-                "function" == typeof window._renderPosts && window._renderPosts());
+              (Rt(), En(), "function" == typeof window._renderPosts && window._renderPosts());
             } catch (t) {}
           }, 300);
         }
@@ -4514,7 +3867,7 @@ function Zt(t, e) {
           })(),
             /* 对齐 ZY：打开聊天不再跑 En() 全量头像同步。
                En() 会遍历全部联系人、重 patch 聊天里所有消息头像、并触发 Xt() 重绘会话列表 +
-               朋友圈/iCity/联系人重渲染——这些在「仅打开一个聊天」时全是多余的，正是进对话框卡的主因。
+               朋友圈/联系人重渲染——这些在「仅打开一个聊天」时全是多余的，正是进对话框卡的主因。
                当前聊天的头部头像/名字由下方 te() 负责，消息头像由 X() 的 __akiniPatchChatAvatars 负责；
                全局头像在切 tab / 改头像 / 可见性恢复时仍会通过其它 En() 调用点刷新。 */
             window.__akiniChatLog &&
@@ -6572,7 +5925,7 @@ function En(t) {
           try {
           const e =
               (document.getElementById("inputMyName") || {}).value || localStorage.getItem("akini_my_name") || "我",
-            n = localStorage.getItem("akini_my_avatar") || localStorage.getItem("akini_icity_my_avatar") || "";
+            n = localStorage.getItem("akini_my_avatar") || "";
           var i = t || n || (window.__akiniAvatarCache && window.__akiniAvatarCache.my) || "";
           if (!(
             t ||
@@ -6581,7 +5934,7 @@ function En(t) {
           )) {
             window.__akiniAvatarRestoreTried = !0;
             try {
-              "function" == typeof B && B("my", "akini_my_avatar", "akini_icity_my_avatar");
+              C("my", "akini_my_avatar");
             } catch (t) {}
             try {
               Rt();
@@ -6642,8 +5995,7 @@ function En(t) {
               E("akini_ta_avatar") ||
               E("akini_avatar_right") ||
               localStorage.getItem("akini_ta_avatar") ||
-              localStorage.getItem("akini_avatar_right") ||
-              localStorage.getItem("akini_icity_ta_avatar");
+              localStorage.getItem("akini_avatar_right");
             y && y.trim() && !window.__akiniIsDefaultAvatarToken(y) && (d = jt(y, ""));
           }
           (d || (d = (window.getTaAvatar && window.getTaAvatar()) || ""),
@@ -6727,18 +6079,6 @@ function En(t) {
               z.querySelectorAll(".msg-row.other .msg-avatar").forEach(function (t) {
                 __akiniPatchAvatarCell(t, c);
               })),
-            ["icityMyAvatar2", "icityMyAvatar3", "icityEditMyAvatarPreview"].forEach(function (t) {
-              var e = document.getElementById(t);
-              if (e) {
-                0 === a.indexOf("<img") ? setHtmlKeepInput(e, a) : (e.textContent = a);
-              }
-            }),
-            ["icityTaAvatar3", "icityEditTaAvatarPreview"].forEach(function (t) {
-              var e = document.getElementById(t);
-              if (e) {
-                0 === c.indexOf("<img") ? setHtmlKeepInput(e, c) : (e.textContent = c);
-              }
-            }),
             (j = function (t) {
               var e = document.getElementById(t);
               if (!e) return !1;
@@ -6747,26 +6087,9 @@ function En(t) {
               var i = e.getBoundingClientRect();
               return i.width > 0 && i.height > 0;
             }),
-            j("icityArea") &&
-              ("function" == typeof window._renderIcity && window._renderIcity(),
-              "function" == typeof window.renderIcityProfileDiaries &&
-                (window.renderIcityProfileDiaries("icityMyProfileDiaries", "me"),
-                window.renderIcityProfileDiaries("icityTaProfileDiaries", "ta")),
-              "function" == typeof renderIcityContactSelector && renderIcityContactSelector()),
             (j("app-friends") || j("postsScreen")) && "function" == typeof window._renderPosts && window._renderPosts(),
-            (function () {
-              var t = document.getElementById("icityArea"),
-                e = !1;
-              try {
-                if (t) {
-                  var n = window.getComputedStyle(t);
-                  e = "none" !== n.display && "hidden" !== n.visibility;
-                }
-              } catch (t) {}
-              (e && "function" == typeof renderIcityContactProfiles && renderIcityContactProfiles(),
-                "function" == typeof window.renderHomeAvatarContacts && window.renderHomeAvatarContacts(),
-                "function" == typeof window.renderBeautifyContacts && window.renderBeautifyContacts());
-            })(),
+            "function" == typeof window.renderHomeAvatarContacts && window.renderHomeAvatarContacts(),
+            "function" == typeof window.renderBeautifyContacts && window.renderBeautifyContacts(),
             (function () {
               var t = document.getElementById("contactsScreen"),
                 e = !0;
@@ -7338,7 +6661,6 @@ function An(t) {
               "akini_chat_sessions",
               "akini_wordbank",
               "akini_posts",
-              "akini_icity_diaries",
               "akini_mail_received",
               "akini_mail_sent",
             ];
@@ -7652,43 +6974,12 @@ try {
             } catch (t) {}
           },
           catchUp: function (t) {
-            var e = {},
-              n = {},
-              i = [];
+            var i = [];
             for (var a in t)
               if (t.hasOwnProperty(a) && "function" == typeof t[a])
                 try {
                   var o = parseFloat(localStorage.getItem("akini_next_" + a) || "0");
-                  if (o && Date.now() >= o) {
-                    if (e[a]) {
-                      try {
-                        localStorage.removeItem("akini_next_" + a);
-                        var r = "friendsPost" === a ? "contactFriendsToggle" : "contactIcityToggle";
-                        if (!window.__akiniToggleOn || window.__akiniToggleOn(r, !1)) {
-                          var c = window[n[a]];
-                          if ("function" == typeof c)
-                            try {
-                              (localStorage.setItem("akini_last_" + a, String(Date.now())),
-                                (window.__akiniBackdateTs = o < Date.now() - 6e4 ? o : 0));
-                              try {
-                                c();
-                              } finally {
-                                window.__akiniBackdateTs = 0;
-                              }
-                            } catch (t) {
-                              var s = window[e[a]];
-                              "function" == typeof s && s(o);
-                            }
-                          else {
-                            var l = window[e[a]];
-                            "function" == typeof l && l(o);
-                          }
-                        }
-                      } catch (t) {}
-                      continue;
-                    }
-                    i.push(a);
-                  }
+                  o && Date.now() >= o && i.push(a);
                 } catch (t) {}
             i.forEach(function (e, n) {
               var i = Math.floor(3e4 * Math.random()) + 2e3 * n;
@@ -7878,7 +7169,7 @@ window.__akiniResetHomeScroll = function () {
                 id: t[e],
               };
           }
-          var i = ["settingsArea", "beautifyArea", "icityArea", "wordbankOverlay"];
+          var i = ["settingsArea", "beautifyArea", "wordbankOverlay"];
           for (e = 0; e < i.length; e++) {
             var a = document.getElementById(i[e]);
             if (a && "none" !== a.style.display && a.classList.contains("show"))
@@ -7981,19 +7272,15 @@ window.__akiniResetHomeScroll = function () {
               e = [];
             }
             if (Array.isArray(e) && e.length > 0) {
-              function a(t, e) {
-                var n = "";
+              function a(t) {
+                var e = "";
                 try {
-                  (window.akiniStore && window.akiniStore.memoryGet && (n = window.akiniStore.memoryGet(t) || ""),
-                    !n &&
-                      window.akiniStore &&
-                      window.akiniStore.memoryGet &&
-                      (n = window.akiniStore.memoryGet(e) || ""));
+                  window.akiniStore && window.akiniStore.memoryGet && (e = window.akiniStore.memoryGet(t) || "");
                 } catch (t) {}
-                return n || localStorage.getItem(t) || localStorage.getItem(e) || "";
+                return e || localStorage.getItem(t) || "";
               }
-              var o = a("akini_ta_avatar", "akini_icity_ta_avatar"),
-                c = a("akini_my_avatar", "akini_icity_my_avatar"),
+              var o = a("akini_ta_avatar"),
+                c = a("akini_my_avatar"),
                 s = !1;
               if (
                 (e.forEach(function (t) {
@@ -8001,7 +7288,7 @@ window.__akiniResetHomeScroll = function () {
                     if (t.isDefault || (t.id !== "me" && t.id !== "my")) t.avatar = o || "";
                     else if ("me" === t.id || "my" === t.id) t.avatar = c || "";
                     else {
-                      var e = a("akini_contact_avatar_" + t.id, "");
+                      var e = a("akini_contact_avatar_" + t.id);
                       e
                         ? ((t.avatar = e), (s = !0))
                         : !o || window.__akiniIsGroupAvatarToken(o) || window.__akiniIsDefaultAvatarToken(o)
@@ -8700,22 +7987,9 @@ window.__akiniResetHomeScroll = function () {
                         }));
                     }),
                     gt(r));
-                  var s = pt() || [];
-                  c = (p(t) || {}).name || "";
-                  ((s = s.filter(function (e) {
-                    return e && e.authorId !== t && e.contactId !== t;
-                  })),
-                    s.forEach(function (e) {
-                      e.comments &&
-                        e.comments.length &&
-                        (e.comments = e.comments.filter(function (e) {
-                          return e && e.authorId !== t && e.author !== c;
-                        }));
-                    }),
-                    vt(s),
-                    window.akiniStore && window.akiniStore.remove
-                      ? window.akiniStore.remove("akini_ta_phone_" + t)
-                      : localStorage.removeItem("akini_ta_phone_" + t));
+                  window.akiniStore && window.akiniStore.remove
+                    ? window.akiniStore.remove("akini_ta_phone_" + t)
+                    : localStorage.removeItem("akini_ta_phone_" + t);
                   var l = v("akini_shop_orders", []);
                   ((l = l.filter(function (e) {
                     return e && e.contactId !== t && e.buyerId !== t && e.sellerId !== t;
@@ -8921,7 +8195,7 @@ window.__akiniResetHomeScroll = function () {
                       o();
                     } else (l--, u());
                   }),
-                  ["akini_my_avatar", "akini_ta_avatar", "akini_icity_my_avatar", "akini_icity_ta_avatar"].forEach(
+                  ["akini_my_avatar", "akini_ta_avatar"].forEach(
                     function (t) {
                       (l++,
                         _idbStore.get(t, function (e) {
@@ -9071,7 +8345,6 @@ try {
                 return;
               }
             }
-            if ("icity" === t) return void l("icityArea");
             if ("music" === t) {
               try {
                 var _mdc = window.__akiniDefaultContact && window.__akiniDefaultContact();
@@ -9236,10 +8509,6 @@ window.__akiniCleanGhostBubbles = function (root) {
             {
               key: "akini_posts",
               render: "_renderPosts",
-            },
-            {
-              key: "akini_icity_diaries",
-              render: "_renderIcity",
             },
             {
               key: "akini_mail_sent",
@@ -9478,8 +8747,6 @@ nt = Storage.prototype.setItem,
           "akini_ta_name",
           "akini_posts",
           "akini_posts_backup",
-          "akini_icity_diaries",
-          "akini_icity_diaries_backup",
           "akini_stickers",
           "akini_stickers_backup",
           "akini_stickers_idx",
@@ -9521,30 +8788,15 @@ nt = Storage.prototype.setItem,
           "akini_preview_bubble_right",
           "akini_localstorage_snapshot",
           "akini_localstorage_snapshot_backup",
-          "akini_icity_my_nick",
-          "akini_icity_my_handle",
-          "akini_icity_my_bio",
-          "akini_icity_my_avatar",
-          "akini_icity_my_bg",
-          "akini_icity_ta_nick",
-          "akini_icity_ta_handle",
-          "akini_icity_ta_bio",
-          "akini_icity_ta_avatar",
-          "akini_icity_ta_bg",
           "akini_mail_sent",
           "akini_mail_sent_backup",
           "akini_mail_received",
           "akini_mail_received_backup",
-          "akini_icity_comments",
-          "akini_icity_comments_backup",
           "akini_shop_orders",
           "akini_shop_products",
           "akini_surveys",
         ],
         at = [
-          "akini_icity_profile_",
-          "akini_icity_ta_bg_",
-          "akini_icity_my_bg_",
           "akini_chat_bg_",
           "akini_toggle_",
           "akini_num_",
@@ -9643,218 +8895,84 @@ dt = null,
               });
           });
       })();
-yt = null;
-if (
-        ((window._akiniGetDiaries = function () {
-          try {
-            return pt();
-          } catch (t) {
-            return [];
-          }
-        }),
-        (window._akiniSaveDiaries = function (t) {
-          try {
-            vt(t);
-          } catch (t) {}
-        }),
-        (window._akiniRescueEmptyData = function () {
-          function t(t) {
+(window._akiniRescueEmptyData = function () {
+  function parse(t) {
+    try {
+      return JSON.parse(t);
+    } catch (t) {
+      return null;
+    }
+  }
+  try {
+    var contacts = window.akiniContacts && window.akiniContacts.getContacts ? window.akiniContacts.getContacts() : [];
+    if (!Array.isArray(contacts) || contacts.length === 0) {
+      var backups = [
+        sessionStorage.getItem("akini_contacts_emergency"),
+        localStorage.getItem("akini_contacts"),
+        localStorage.getItem("akini_contacts_backup"),
+      ];
+      for (var i = 0; i < backups.length; i++) {
+        var saved = parse(backups[i]);
+        if (Array.isArray(saved) && saved.length > 0) {
+          window.akiniContacts.saveContacts(saved);
+          break;
+        }
+      }
+      try {
+        var current = window.akiniContacts.getContacts();
+        (Array.isArray(current) && current.length !== 0) ||
+          !window._idbStore ||
+          !window._idbStore.get ||
+          window._idbStore.get("akini_contacts", function (value) {
             try {
-              return JSON.parse(t);
-            } catch (t) {
-              return null;
-            }
-          }
-          try {
-            var e = window.akiniContacts && window.akiniContacts.getContacts ? window.akiniContacts.getContacts() : [];
-            if (!Array.isArray(e) || 0 === e.length) {
-              for (
-                var n = [
-                    sessionStorage.getItem("akini_contacts_emergency"),
-                    localStorage.getItem("akini_contacts"),
-                    localStorage.getItem("akini_contacts_backup"),
-                  ],
-                  i = 0;
-                i < n.length;
-                i++
-              ) {
-                var a = t(n[i]);
-                if (Array.isArray(a) && a.length > 0) {
-                  (window.akiniContacts.saveContacts(a), console.log("[抢救] 联系人从备份恢复,数量:", a.length));
-                  break;
-                }
-              }
-              try {
-                var o = window.akiniContacts.getContacts();
-                (Array.isArray(o) && 0 !== o.length) ||
-                  !window._idbStore ||
-                  !window._idbStore.get ||
-                  window._idbStore.get("akini_contacts", function (t) {
-                    try {
-                      var e = "string" == typeof t ? JSON.parse(t) : t;
-                      if (Array.isArray(e) && e.length > 0) {
-                        var n = window.akiniContacts.getContacts();
-                        (Array.isArray(n) && 0 !== n.length) ||
-                          (window.akiniContacts.saveContacts(e),
-                          console.log("[抢救] 联系人从 IDB 恢复,数量:", e.length));
-                      }
-                    } catch (t) {}
-                  });
-              } catch (t) {}
-            }
-          } catch (t) {}
-          try {
-            var r = pt();
-            if (!Array.isArray(r) || 0 === r.length)
-              for (
-                var c = [
-                    sessionStorage.getItem("akini_icity_diaries_emergency"),
-                    localStorage.getItem("akini_icity_diaries"),
-                    localStorage.getItem("akini_icity_diaries_backup"),
-                  ],
-                  s = 0;
-                s < c.length;
-                s++
-              ) {
-                var l = t(c[s]);
-                if (Array.isArray(l) && l.length > 0) {
-                  (vt(l), console.log("[抢救] iCity 从备份恢复,日记数:", l.length));
-                  break;
-                }
-              }
-          } catch (t) {}
-        }),
-        (window._akiniEmergencySnapshot = function () {
-          try {
-            var t = pt();
-            if (Array.isArray(t) && t.length > 0) {
-              var e = 0;
-              t.forEach(function (t) {
-                e += 500 * ((t && t.comments && t.comments.length) || 0);
-              });
-              var n = t;
-              (e > 3145728 &&
-                (n = t.slice(-60).map(function (t) {
-                  return t && Array.isArray(t.comments)
-                    ? Object.assign({}, t, {
-                        comments: t.comments.slice(-30),
-                      })
-                    : t;
-                })),
-                sessionStorage.setItem("akini_icity_diaries_emergency", JSON.stringify(n)),
-                n.forEach(function (t) {
-                  t &&
-                    t.id &&
-                    Array.isArray(t.comments) &&
-                    t.comments.length > 0 &&
-                    sessionStorage.setItem(
-                      "akini_icity_comments_emergency_" + t.id,
-                      JSON.stringify({
-                        id: t.id,
-                        comments: t.comments,
-                      }),
-                    );
-                }));
-            }
-          } catch (t) {}
-          try {
-            if (window.akiniContacts && window.akiniContacts.getContacts) {
-              var i = window.akiniContacts.getContacts();
-              Array.isArray(i) && i.length > 0 && sessionStorage.setItem("akini_contacts_emergency", JSON.stringify(i));
-            }
-          } catch (t) {}
-          try {
-            if (window.akiniContacts && window.akiniContacts.getGroups) {
-              var a = window.akiniContacts.getGroups();
-              Array.isArray(a) && a.length > 0 && sessionStorage.setItem("akini_groups_emergency", JSON.stringify(a));
-            }
-          } catch (t) {}
-          try {
-            if (window.akiniContacts && window.akiniContacts.getSessions) {
-              var o = window.akiniContacts.getSessions();
-              if (o && "object" == typeof o && Object.keys(o).length > 0) {
-                var r = "function" == typeof window.__akiniSlimSessions ? window.__akiniSlimSessions(o) : o;
-                sessionStorage.setItem("akini_chat_sessions_emergency", JSON.stringify(r));
-              }
-            }
-          } catch (t) {}
-        }),
-        window.addEventListener("pagehide", function () {
-          try {
-            "function" == typeof window._akiniEmergencySnapshot && window._akiniEmergencySnapshot();
-          } catch (t) {}
-        }),
-        window.__akiniOnHidden(function () {
-          window._akiniSaveDiaries && window._akiniSaveDiaries(window._akiniGetDiaries()),
-            "function" == typeof window._icitySafetyMerge && window._icitySafetyMerge(),
-            "function" == typeof window._akiniEmergencySnapshot && window._akiniEmergencySnapshot();
-        }),
-        _idbStore.get("akini_icity_diaries", function (t) {
-          var e = !1,
-            n = null;
-          try {
-            n = localStorage.getItem("akini_icity_diaries");
-          } catch (t) {}
-          if (n)
-            try {
-              var i = JSON.parse(n);
-              if (Array.isArray(i) && i.length > 0) {
-                var a = 0;
-                yt &&
-                  yt.length &&
-                  yt.forEach(function (t) {
-                    t && t.comments && (a += t.comments.length);
-                  });
-                var o = 0;
-                (i.forEach(function (t) {
-                  t && t.comments && (o += t.comments.length);
-                }),
-                  (!yt || !yt.length || o > a) && ((yt = i), (e = !0)));
-              }
+              var saved = "string" == typeof value ? JSON.parse(value) : value;
+              var current = window.akiniContacts.getContacts();
+              if (Array.isArray(saved) && saved.length > 0 && (!Array.isArray(current) || current.length === 0))
+                window.akiniContacts.saveContacts(saved);
             } catch (t) {}
-          (kt(t, !0) && (e = !0), yt || (yt = pt()), e && "function" == typeof renderIcity && renderIcity());
-        }),
-        _idbStore.get("akini_icity_diaries_backup", function (t) {
-          kt(t, !0) && "function" == typeof renderIcity && renderIcity();
-        }),
-        _idbStore.get("akini_posts", function (t) {
-          ft(t);
-        }),
-        _idbStore.get("akini_posts_backup", function (t) {
-          ft(t);
-        }),
-        (window.getCurrentStickerContactId = bt),
-        window.__akiniOnVisible(function () { if (window.__icityMergeRenderPending) 
-            window.__icityMergeRenderPending = !1;
-            try {
-              "function" == typeof window._renderIcity && window._renderIcity();
-            } catch (t) {}
-           }),
-        window.__akiniLowMem)
-      ) {
-        window.__akiniDeferIcityMerge = function () {
-          delete window.__akiniDeferIcityMerge;
-          try {
-            Ct();
-          } catch (t) {}
-        };
-        var Et = function () {
-          (window.__akiniDeferIcityMerge && window.__akiniDeferIcityMerge(),
-            document.removeEventListener("click", Et),
-            document.removeEventListener("touchstart", Et));
-        };
-        (document.addEventListener("click", Et, {
-          passive: !0,
-          once: !0,
-        }),
-          document.addEventListener("touchstart", Et, {
-            passive: !0,
-            once: !0,
-          }),
-          setTimeout(function () {
-            window.__akiniDeferIcityMerge && window.__akiniDeferIcityMerge();
-          }, 8e3));
-      } else setTimeout(Ct, 1500);
+          });
+      } catch (t) {}
+    }
+  } catch (t) {}
+}),
+(window._akiniEmergencySnapshot = function () {
+  try {
+    if (window.akiniContacts && window.akiniContacts.getContacts) {
+      var contacts = window.akiniContacts.getContacts();
+      Array.isArray(contacts) && contacts.length > 0 && sessionStorage.setItem("akini_contacts_emergency", JSON.stringify(contacts));
+    }
+  } catch (t) {}
+  try {
+    if (window.akiniContacts && window.akiniContacts.getGroups) {
+      var groups = window.akiniContacts.getGroups();
+      Array.isArray(groups) && groups.length > 0 && sessionStorage.setItem("akini_groups_emergency", JSON.stringify(groups));
+    }
+  } catch (t) {}
+  try {
+    if (window.akiniContacts && window.akiniContacts.getSessions) {
+      var sessions = window.akiniContacts.getSessions();
+      if (sessions && "object" == typeof sessions && Object.keys(sessions).length > 0) {
+        var slim = "function" == typeof window.__akiniSlimSessions ? window.__akiniSlimSessions(sessions) : sessions;
+        sessionStorage.setItem("akini_chat_sessions_emergency", JSON.stringify(slim));
+      }
+    }
+  } catch (t) {}
+}),
+window.addEventListener("pagehide", function () {
+  try {
+    "function" == typeof window._akiniEmergencySnapshot && window._akiniEmergencySnapshot();
+  } catch (t) {}
+}),
+window.__akiniOnHidden(function () {
+  "function" == typeof window._akiniEmergencySnapshot && window._akiniEmergencySnapshot();
+}),
+_idbStore.get("akini_posts", function (t) {
+  ft(t);
+}),
+_idbStore.get("akini_posts_backup", function (t) {
+  ft(t);
+}),
+(window.getCurrentStickerContactId = bt),
 jn = document.getElementById("chatBody"),
         qn = document.getElementById("msgInput"),
         Jn = document.getElementById("sendBtn");
@@ -10093,8 +9211,6 @@ window.__akiniBindSettingsControls = function () {
               "activeMailMax",
               "friendsPostMin",
               "friendsPostMax",
-              "icityPostMin",
-              "icityPostMax",
               "commentCountMin",
               "commentCountMax",
             ].forEach(function (t) {
@@ -10175,13 +9291,7 @@ window.__akiniBindSettingsControls = function () {
           }
         } catch (a) {}
         try {
-          yt = null;
-        } catch (t) {}
-        try {
           "function" == typeof window.renderChatList && window.renderChatList();
-        } catch (t) {}
-        try {
-          "function" == typeof window._renderIcity && window._renderIcity();
         } catch (t) {}
         try {
           "function" == typeof window.updatePreview && window.updatePreview();
@@ -10460,8 +9570,7 @@ he &&
               fe(),
               Xt(),
               En(),
-              "function" == typeof renderHomeAvatarContacts && renderHomeAvatarContacts(),
-              "function" == typeof window._renderIcity && window._renderIcity());
+              "function" == typeof renderHomeAvatarContacts && renderHomeAvatarContacts());
           }
         });
 ve = document.getElementById("contactDetailDeleteBtn");
@@ -10478,7 +9587,6 @@ if (ve) {
                   window.akiniContacts.deleteContact(e) &&
                   ((ye = null),
                   "function" == typeof renderHomeAvatarContacts && renderHomeAvatarContacts(),
-                  "function" == typeof window._renderIcity && window._renderIcity(),
                   xe());
               },
             });
@@ -10529,7 +9637,6 @@ Ce &&
                 fe(),
                 Xt(),
                 renderHomeAvatarContacts(),
-                "function" == typeof window._renderIcity && window._renderIcity(),
                 xe());
             } else alert("请输入名字");
           }
@@ -10794,7 +9901,6 @@ Kn = document.getElementById("chatContactMenuBtn"),
                     window.akiniContacts.deleteContact(t) &&
                     (At && ((At.style.display = "none"), (At.style.pointerEvents = "none")),
                     "function" == typeof renderHomeAvatarContacts && renderHomeAvatarContacts(),
-                    "function" == typeof window._renderIcity && window._renderIcity(),
                     s("chat-list"),
                     me());
                 },
@@ -10860,35 +9966,7 @@ oi = document.getElementById("changeMyAvatarBtn"),
                   At && ((At.style.display = "none"), (At.style.pointerEvents = "none")));
               }),
               (this.value = ""));
-          }),
-        (Bn = document.getElementById("icityEditMyAvatarBtn")) &&
-          Bn.addEventListener("click", function (t) {
-            try {
-              var e = document.querySelector('input[type="file"]#icityMyAvatarInput');
-              e && t.target !== e && (t.preventDefault(), e.click());
-            } catch (t) {}
-          }),
-        document.querySelectorAll('input[type="file"]#icityMyAvatarInput').forEach(function (t) {
-          t.addEventListener("change", function () {
-            const t = this.files[0];
-            t &&
-              (St(t, function (t) {
-                (rt("akini_my_avatar", t),
-                  At && ((At.style.display = "none"), (At.style.pointerEvents = "none")));
-                try {
-                  var e = document.createElement("div");
-                  ((e.textContent = "头像已更新"),
-                    (e.style.cssText =
-                      "position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;z-index:9800;pointer-events:none"),
-                    document.body.appendChild(e),
-                    setTimeout(function () {
-                      e.remove();
-                    }, 1500));
-                } catch (t) {}
-              }),
-              (this.value = ""));
-          });
-        }));
+          }));
 si = document.getElementById("inputTaName"),
         li = document.getElementById("inputMyName");
 (si &&
@@ -10918,8 +9996,7 @@ si = document.getElementById("inputTaName"),
               (En(),
                 "function" == typeof Xt && Xt(),
                 window.renderBeautifyContacts && window.renderBeautifyContacts(),
-                window.renderHomeAvatarContacts && window.renderHomeAvatarContacts(),
-                "function" == typeof window._renderIcity && window._renderIcity());
+                window.renderHomeAvatarContacts && window.renderHomeAvatarContacts());
             }, 300)));
         })),
         li &&
@@ -13619,9 +12696,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                   o = window.__friendsPendingSticker || null;
                 if (a || o) {
                   window.__friendsPendingSticker = null;
-                  var r = mt().filter(function (t) {
-                    return "icity" !== t.source;
-                  });
+                  var r = mt();
                   r.sort(function (t, e) {
                     return (e.ts || 0) - (t.ts || 0);
                   });
@@ -13629,7 +12704,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                     l = localStorage.getItem("akini_ta_name") || "对方",
                     d = function (t, e) {
                       try {
-                        window.akiniOnMomentUserReply && window.akiniOnMomentUserReply(t, e, "friends");
+                        window.akiniOnMomentUserReply && window.akiniOnMomentUserReply(t, e);
                       } catch (t) {}
                     };
                   if (null !== n && null !== i) {
@@ -13692,7 +12767,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                 c.addEventListener("click", function (t) {
                   t.target === c && m();
                 })));
-            let g = mt().filter((t) => "icity" !== t.source);
+            let g = mt();
             /* 本站是单联系人站点：没有联系人列表。朋友圈里所有"不是我发的"内容，
                一律归到唯一默认联系人，历史旧名字/已删除联系人都不再显示。 */
             var _pc = null,
@@ -13902,7 +12977,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                 if (n) {
                   const e = parseInt(n.getAttribute("data-pidx"));
                   if (isNaN(e) || e < 0) return void console.warn("[Akini] 删除按钮索引无效", e);
-                  const a = mt().filter((t) => "icity" !== t.source);
+                  const a = mt();
                   a.sort((t, e) => (e.ts || 0) - (t.ts || 0));
                   const d = a[e];
                   if (!d) return void console.warn("[Akini] 找不到要删除的帖子, pidx=", e);
@@ -13969,7 +13044,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                 const d = t.target.closest("[data-action]"),
                   m = t.target.closest("[data-reply-idx]"),
                   w = localStorage.getItem("akini_my_name") || "我",
-                  g = (localStorage.getItem("akini_ta_name"), mt().filter((t) => "icity" !== t.source));
+                  g = (localStorage.getItem("akini_ta_name"), mt());
                 if ((g.sort((t, e) => (e.ts || 0) - (t.ts || 0)), d)) {
                   const t = g[parseInt(d.dataset.pidx)];
                   if (!t) return;
@@ -14217,9 +13292,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
               }),
                 document.getElementById("postDeleteOk").addEventListener("click", function () {
                   if (!(n < 0)) {
-                    var e = mt().filter(function (t) {
-                      return "icity" !== t.source;
-                    });
+                    var e = mt();
                     e.sort(function (t, e) {
                       return (e.ts || 0) - (t.ts || 0);
                     });
@@ -14248,9 +13321,7 @@ ki = document.getElementById("changeChatWallpaperBtn"),
                     if (a) {
                       var o = parseInt(a.dataset.idx);
                       if (!isNaN(o)) {
-                        var c = mt().filter(function (t) {
-                          return "icity" !== t.source;
-                        });
+                        var c = mt();
                         c.sort(function (t, e) {
                           return (e.ts || 0) - (t.ts || 0);
                         });
@@ -15288,11 +14359,6 @@ Vi = document.getElementById("transferBtn"),
                 fallback: "hideAndHome",
                 containerId: "beautifyArea",
               },
-              icityBackBtn: {
-                action: "back",
-                fallback: "hideAndHome",
-                containerId: "icityArea",
-              },
               rpCloseBtn: {
                 action: "hide",
                 containerId: "redpacketModal",
@@ -15336,7 +14402,7 @@ Vi = document.getElementById("transferBtn"),
             ];
           function n() {
             (s(""),
-              ["settingsArea", "beautifyArea", "icityArea", "wordbankOverlay"].forEach(function (t) {
+              ["settingsArea", "beautifyArea", "wordbankOverlay"].forEach(function (t) {
                 var e = document.getElementById(t);
                 e && (e.style.display = "none");
               }));
@@ -15373,2169 +14439,6 @@ Vi = document.getElementById("transferBtn"),
             e.includes(a.id) && ((a.style.display = "none"), a.classList.remove("show"));
           }
           document.addEventListener("click", i);
-        })(),
-        (function () {
-          function t() {
-            !(function () {
-              var t =
-                  localStorage.getItem("akini_my_avatar") ||
-                  localStorage.getItem("akini_icity_my_avatar") ||
-                  (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                  "",
-                e = localStorage.getItem("akini_icity_my_nick") || localStorage.getItem("akini_my_name") || "我",
-                n = localStorage.getItem("akini_icity_my_handle") || e;
-              ["icityMyAvatar2", "icityMyAvatar3", "icityEditMyAvatarPreview"].forEach(function (e) {
-                var n = document.getElementById(e);
-                n && setHtmlKeepInput(n, zt(t, Math.min(n.clientWidth || 36, 76)));
-              });
-              var i = document.getElementById("icityMyNameDisplay");
-              i && (i.textContent = e);
-              var a = document.getElementById("icityMyHandleDisplay");
-              a && (a.textContent = "@" + n);
-            })();
-            var t =
-                localStorage.getItem("akini_my_avatar") ||
-                (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                "",
-              i = localStorage.getItem("akini_ta_avatar") || "",
-              a = localStorage.getItem("akini_icity_my_nick") || "我",
-              o = localStorage.getItem("akini_icity_my_handle") || a,
-              r = localStorage.getItem("akini_icity_ta_nick") || "对方",
-              c = localStorage.getItem("akini_icity_ta_handle") || r,
-              s = document.getElementById("icityMyNameDisplay"),
-              l = document.getElementById("icityMyHandleDisplay"),
-              d = document.getElementById("icityMyBioDisplay"),
-              u = localStorage.getItem("akini_icity_my_bio") || "";
-            (s && (s.textContent = a),
-              l && (l.textContent = "@" + o),
-              d && (d.textContent = u),
-              ct("akini_icity_my_bg", function (t) {
-                var e = window._icityBgCache && window._icityBgCache.akini_icity_my_bg;
-                e && (t = e);
-                var n = document.getElementById("icityMyBgArea");
-                n &&
-                  (t
-                    ? (__akiniGuardBg(n, t),
-                      (n.style.backgroundSize = "cover"),
-                      (n.style.backgroundPosition = "center"))
-                    : ((n.style.backgroundImage = ""),
-                      (n.style.background =
-                        "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)")));
-              }),
-              ct("akini_icity_ta_bg", function (t) {
-                var e = window._icityBgCache && window._icityBgCache.akini_icity_ta_bg;
-                e && (t = e);
-                var n = document.querySelector(".icity-ta-bg-div");
-                if (n) {
-                  if (!t)
-                    try {
-                      t = localStorage.getItem("akini_icity_my_bg");
-                    } catch (n) {}
-                  t
-                    ? (__akiniGuardBg(n, t),
-                      (n.style.backgroundSize = "cover"),
-                      (n.style.backgroundPosition = "center"))
-                    : ((n.style.backgroundImage = ""),
-                      (n.style.background = "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)"));
-                }
-              }));
-            var m = pt(),
-              w = document.getElementById("icityDiaryList"),
-              g = document.getElementById("icityEmptyTip");
-            if (w) {
-              Array.from(w.children).forEach(function (t) {
-                "icityEmptyTip" !== t.id && t.remove();
-              });
-              var f = m.filter(function (t) {
-                return t && "string" == typeof t.text && "" !== t.text.trim() && "undefined" !== t.text;
-              });
-              if (f.length !== m.length) {
-                yt = f;
-                try {
-                  localStorage.setItem("akini_icity_diaries", JSON.stringify(yt));
-                } catch (t) {}
-                try {
-                  window._idbStore && _idbStore.set && _idbStore.set("akini_icity_diaries", JSON.stringify(yt));
-                } catch (t) {}
-              }
-              (0 === f.length ? g && (g.style.display = "") : g && (g.style.display = "none"),
-                (function () {
-                  var sorted = f.slice().sort(function (t, e) {
-                      return (e.ts || 0) - (t.ts || 0);
-                    }),
-                    groups = [];
-                  sorted.forEach(function (e) {
-                    var n,
-                      s,
-                      l,
-                      d = "me" === e.author || "me" === e.who;
-                    if (d) ((n = t), (s = a), (l = o));
-                    else if (e.authorId && window.akiniContacts) {
-                      var u = v(e.authorId);
-                      ((n = u.avatar || ""), (s = u.name), (l = u.handle));
-                    } else ((n = i), (s = r), (l = c));
-                    var dt = new Date(e.ts || Date.now()),
-                      key =
-                        (d ? "me" : e.authorId || "ta") +
-                        "|" +
-                        dt.getFullYear() +
-                        "-" +
-                        dt.getMonth() +
-                        "-" +
-                        dt.getDate(),
-                      last = groups[groups.length - 1];
-                    if (!last || last.key !== key)
-                      groups.push({
-                        key: key,
-                        isMe: d,
-                        avatar: n,
-                        name: s,
-                        handle: l,
-                        avatarId: e.authorId || (d ? "me" : "ta"),
-                        date: dt,
-                        items: [],
-                      });
-                    groups[groups.length - 1].items.push(e);
-                  });
-                  var clockIcon =
-                      '<svg viewBox="0 0 24 24" fill="none" stroke="#c2c2c2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:inline-block;flex-shrink:0;margin-right:5px;"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2.1"/></svg>';
-                  groups.forEach(function (grp) {
-                    var g = document.createElement("div");
-                    g.className = "icity-diary-card";
-                    var gd = grp.date,
-                      y =
-                        gd.getMonth() +
-                        1 +
-                        "月" +
-                        gd.getDate() +
-                        "日 · 星期" +
-                        ["日", "一", "二", "三", "四", "五", "六"][gd.getDay()],
-                      p = String(gd.getFullYear()),
-                      m = zt(grp.avatar, 48),
-                      h = grp.isMe
-                        ? ""
-                        : " onclick=\"var cid=this.getAttribute('data-contact-id'); if(cid==='ta'){var first=window.akiniContacts?window.akiniContacts.getContacts()[0]:null; cid=first?first.id:null;} if(window.showIcityTaProfile&amp;&amp;cid){window.showIcityTaProfile(cid);}\"";
-                    g.innerHTML =
-                      '<div class="icity-diary-header">  <div class="icity-diary-avatar" data-contact-id="' +
-                      grp.avatarId +
-                      '"' +
-                      h +
-                      ">" +
-                      m +
-                      '</div>  <div class="icity-diary-meta">    <div class="icity-diary-name">' +
-                      grp.name +
-                      '</div>    <div class="icity-diary-handle">@' +
-                      grp.handle +
-                      '</div>  </div>  <div class="icity-diary-date">    <div>' +
-                      y +
-                      "</div>    <div>" +
-                      p +
-                      "</div>  </div></div>" +
-                      grp.items
-                        .map(function (e) {
-                          var time =
-                            String(new Date(e.ts || Date.now()).getHours()).padStart(2, "0") +
-                            ":" +
-                            String(new Date(e.ts || Date.now()).getMinutes()).padStart(2, "0");
-                          return (
-                            '<div class="icity-diary-entry" data-diary-id="' +
-                            e.id +
-                            '"><div class="icity-diary-text">' +
-                            e.text +
-                            '</div><div class="icity-diary-footer"><span class="icity-diary-time">' +
-                            clockIcon +
-                            time +
-                            '</span><button type="button" class="icity-more-btn" data-id="' +
-                            e.id +
-                            '" style="background:none;border:none;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#c2c2c2;cursor:pointer;padding:2px 6px;margin-left:4px;-webkit-tap-highlight-color:transparent;">⋮</button></div></div>'
-                          );
-                        })
-                        .join("");
-                    (g.querySelectorAll(".icity-more-btn").forEach(function (btn) {
-                      btn.addEventListener("click", function (ev) {
-                        ev.stopPropagation();
-                        var e = this.getAttribute("data-id"),
-                          n = document.getElementById("icityActionSheet");
-                        if (n) {
-                          ((n.style.display = "flex"), (n._currentId = e), (n._isMe = grp.isMe));
-                          var i = document.getElementById("icityActionButtonsWrap");
-                          i && (i.style.display = "block");
-                          var a = document.getElementById("icityActionDelete");
-                          a && (a.style.display = grp.isMe ? "flex" : "none");
-                          var o = document.getElementById("icityActionPin");
-                          if (o) {
-                            var r = pt().find(function (t) {
-                              return t.id == e;
-                            });
-                            o.textContent = r && r.pinned ? "取消置顶" : "置顶日记";
-                          }
-                        }
-                      });
-                    }),
-                      g.addEventListener("click", function (ev) {
-                        if (ev.target.closest(".icity-more-btn")) return;
-                        if (ev.target.closest(".icity-diary-avatar")) return;
-                        var entry = ev.target.closest(".icity-diary-entry"),
-                          id = entry && entry.getAttribute("data-diary-id"),
-                          item = id && f.find(function (x) {
-                            return x.id == id;
-                          });
-                        item && openIcityDetail(item);
-                      }),
-                      w.appendChild(g));
-                  });
-                })());
-              /* 「已显示全部日记」是列表尾部提示，必须在 30 条日记渲染完之后再追加 */
-              if (f.length > 30) {
-                var _allTip = document.createElement("div");
-                _allTip.style.cssText = "text-align:center;color:#999;font-size:12px;padding:8px 0;";
-                _allTip.textContent = "已显示全部日记";
-                w.appendChild(_allTip);
-              }
-              var y = document.getElementById("icityMyDiaryCount");
-              y &&
-                (y.textContent = m.filter(function (t) {
-                  return "me" === t.author || "me" === t.who;
-                }).length);
-              var p = document.getElementById("icityTaDiaryCount");
-              if (p) {
-                var _ = 0;
-                (window.akiniContacts
-                  ? window.akiniContacts.getContacts().forEach(function (t) {
-                      _ += m.filter(function (e) {
-                        return e.authorId === t.id || (e.author === t.name && !e.authorId);
-                      }).length;
-                    })
-                  : (_ = m.filter(function (t) {
-                      return "ta" === t.author || "ta" === t.who;
-                    }).length),
-                  (p.textContent = _));
-              }
-              n("icityMyProfileDiaries", "me");
-              var h = window.akiniContacts ? window.akiniContacts.getContacts()[0] : null;
-              (n("icityTaProfileDiaries", h ? h.id : "ta"), e());
-            }
-          }
-          function e() {
-            try {
-              var t = document.getElementById("icityContactProfiles");
-              if (!t) return void console.warn("[icity] 联系人入口容器不存在");
-              if (!window.akiniContacts) return void console.warn("[icity] akiniContacts 未就绪");
-              var e = window.akiniContacts.getContacts();
-              (console.log("[icity] 渲染联系人入口，共", e.length, "个联系人"),
-                e.sort(function (t, e) {
-                  return (t.createdAt || 0) - (e.createdAt || 0);
-                }));
-              var n = "";
-              (e.forEach(function (t) {
-                var e = zt(t.avatar, 48),
-                  i = Qt(v(t.id).name || t.name || "对方").replace(/"/g, "&quot;");
-                n +=
-                  '<div class="icity-contact-card" data-contact-id="' +
-                  t.id +
-                  '" style="background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;pointer-events:auto;"><div style="width:48px;height:48px;border-radius:50%;background:#e8e8e8;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;pointer-events:none;">' +
-                  e +
-                  '</div><div style="flex:1;min-width:0;pointer-events:none;"><div style="font-size:15px;font-weight:600;color:#222;margin-bottom:2px;">' +
-                  i +
-                  '</div><div style="font-size:13px;color:#999;">查看 TA 的主页 →</div></div></div>';
-              }),
-                n
-                  ? ((t.innerHTML = n), (t.style.display = "flex"))
-                  : ((t.innerHTML =
-                      '<div style="background:#fff;border-radius:14px;padding:22px 14px;box-shadow:0 1px 6px rgba(0,0,0,0.06);text-align:center;font-size:14px;color:#999;line-height:1.8;">还没有联系人<br/>去通讯录添加一位吧</div>'),
-                    (t.style.display = "flex")),
-                t.addEventListener("click", function (t) {
-                  var e = t.target.closest(".icity-contact-card");
-                  if (e) {
-                    var n = e.getAttribute("data-contact-id");
-                    (console.log("[icity] 事件委托捕获", n),
-                      n && window.showIcityTaProfile && window.showIcityTaProfile(n));
-                  }
-                }));
-            } catch (t) {
-              console.warn("renderIcity 联系人入口渲染失败", t);
-            }
-          }
-          function n(t, e) {
-            var n = document.getElementById(t);
-            if (n) {
-              n.innerHTML = "";
-              var i = "me" === e,
-                a = pt().filter(function (t) {
-                  return i ? "me" === t.author || "me" === t.who : t.authorId === e || t.who === e || t.author === e;
-                });
-              if (0 !== a.length) {
-                var o = localStorage.getItem("akini_icity_my_nick") || "我",
-                  r = localStorage.getItem("akini_icity_my_handle") || o,
-                  c =
-                    localStorage.getItem("akini_my_avatar") ||
-                    (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                    "";
-                a.slice()
-                  .sort(function (t, e) {
-                    return t.pinned && !e.pinned ? -1 : !t.pinned && e.pinned ? 1 : (e.ts || 0) - (t.ts || 0);
-                  })
-                  .slice(
-                    0,
-                    (function (t) {
-                      for (var e = 0, n = 0; n < t.length; n++) t[n] && t[n].pinned && e++;
-                      return Math.max(30, e);
-                    })(a),
-                  )
-                  .forEach(function (t) {
-                    var i = "me" === t.author || "me" === t.who ? null : v(t.authorId || e),
-                      a = i ? i.name : localStorage.getItem("akini_icity_ta_nick") || "对方",
-                      s = i ? i.handle : localStorage.getItem("akini_icity_ta_handle") || a,
-                      l = i ? i.avatar : localStorage.getItem("akini_ta_avatar") || "";
-                    n.appendChild(
-                      (function (t, e, n, i, a, o, r) {
-                        var c = "me" === t.author || "me" === t.who,
-                          s = c ? o : r,
-                          l = c ? e : i,
-                          d = c ? n : a,
-                          u =
-                            s && (s.startsWith("data:") || s.startsWith("http"))
-                              ? '<img src="' + s + '" style="width:100%;height:100%;object-fit:cover;">'
-                              : s || "",
-                          m = new Date(t.ts || Date.now()),
-                          /* 与全站同一套自然时间：按当前时间实时换算，不再固定显示发送时刻 */
-                          w = window.__akiniNaturalTime
-                            ? window.__akiniNaturalTime(m)
-                            : String(m.getHours()).padStart(2, "0") + ":" + String(m.getMinutes()).padStart(2, "0"),
-                          g = t.pinned
-                            ? '<span style="display:inline-block;margin-right:6px;padding:1px 6px;background:rgba(0,0,0,0.06);color:#888;font-size:11px;border-radius:8px;vertical-align:middle;">置顶</span>'
-                            : "",
-                          f = document.createElement("div");
-                        return (
-                          (f.className = "icity-profile-diary-card"),
-                          (f.style.cssText =
-                            "background:#fff;border:none;padding:16px 16px 14px;margin:0;cursor:pointer;"),
-                          (f.innerHTML =
-                            '<div class="icity-profile-diary-text" style="font-size:16px;color:#1a1a1a;line-height:1.8;word-break:break-word;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;">' +
-                            g +
-                            t.text +
-                            '</div><div class="icity-profile-expand" style="display:none;font-size:13px;color:#4a90e2;margin-top:6px;line-height:1.4;">点击展开 (' +
-                            String(t.text || "").replace(/\s+/g, "").length +
-                            ' 字)</div><div style="display:flex;align-items:center;justify-content:flex-end;margin-top:10px;gap:14px;color:#c2c2c2;">' +
-                            '<span style="display:inline-flex;align-items:center;font-size:12px;color:#c2c2c2;line-height:1;"><svg viewBox="0 0 24 24" fill="none" stroke="#c2c2c2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;margin-right:5px;"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2.1"/></svg>' +
-                            w +
-                            '</span><span class="icity-profile-more-btn" data-id="' +
-                            t.id +
-                            '" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;color:#c2c2c2;font-size:20px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;">⋮</span></div>'),
-                          setTimeout(function () {
-                            var txt = f.querySelector(".icity-profile-diary-text"),
-                              ex = f.querySelector(".icity-profile-expand");
-                            txt &&
-                              ex &&
-                              txt.scrollHeight > txt.clientHeight + 2 &&
-                              ((ex.style.display = "block"),
-                              (ex.onclick = function (ev) {
-                                (ev.stopPropagation(),
-                                  (txt.style.display = "block"),
-                                  txt.style.setProperty("-webkit-line-clamp", "unset"),
-                                  (txt.style.overflow = "visible"),
-                                  (ex.style.display = "none"));
-                              }));
-                          }, 0),
-                          f.addEventListener("click", function (e) {
-                            var mb = e.target && e.target.closest ? e.target.closest(".icity-profile-more-btn") : null;
-                            if (mb) {
-                              var sheet = document.getElementById("icityActionSheet");
-                              if (sheet) {
-                                ((sheet.style.display = "flex"), (sheet._currentId = t.id), (sheet._isMe = c));
-                                var bw = document.getElementById("icityActionButtonsWrap");
-                                bw && (bw.style.display = "block");
-                                var del = document.getElementById("icityActionDelete");
-                                del && (del.style.display = c ? "flex" : "none");
-                                var pin = document.getElementById("icityActionPin");
-                                if (pin) {
-                                  var cur = pt().find(function (x) {
-                                    return x.id == t.id;
-                                  });
-                                  pin.textContent = cur && cur.pinned ? "取消置顶" : "置顶日记";
-                                }
-                              }
-                              return;
-                            }
-                            openIcityDetail(t);
-                          }),
-                          f
-                        );
-                      })(t, o, r, a, s, c, l),
-                    );
-                  });
-              } else
-                n.innerHTML =
-                  '<div style="text-align:center;color:#bbb;padding:40px 0;font-size:14px;">' +
-                  (i ? "还没有日记，快去写一篇吧" : "TA还没有日记") +
-                  "</div>";
-            }
-          }
-          function i(t) {
-            try {
-              var e = It();
-              if (e && e.length) {
-                var n = (yt || []).reduce(function (t, e) {
-                    return t + ((e && e.comments) || []).length;
-                  }, 0),
-                  i = ht(yt || [], e),
-                  a = i.reduce(function (t, e) {
-                    return t + ((e && e.comments) || []).length;
-                  }, 0);
-                a > n && vt((yt = i));
-                for (var o = 0; o < yt.length; o++)
-                  if (yt[o] && yt[o].id === t.id) {
-                    t = yt[o];
-                    break;
-                  }
-              }
-            } catch (t) {}
-            var r = localStorage.getItem("akini_icity_my_nick") || "我",
-              c = t.likers || [],
-              s = t.liked || c.indexOf(r) >= 0,
-              l = document.getElementById("icityDetailLikeBtn");
-            l &&
-              ((l.innerHTML =
-                '<span style="font-size:16px;color:' +
-                (s ? "#111111" : "#b5b5b5") +
-                ';">♡</span><span style="font-size:14px;margin-left:5px;">喜欢</span>'),
-              (l.style.color = s ? "#111111" : "#b5b5b5"));
-            var d = document.getElementById("icityDetailLikers");
-            d &&
-              (c.length
-                ? ((d.style.display = "block"),
-                  (d.innerHTML =
-                    '<div style="font-size:13px;color:#333;line-height:1.6;"><span style="font-size:13px;margin-right:4px;color:#000;">♡</span>' +
-                    c.join("、") +
-                    "</div>"))
-                : ((d.style.display = "none"), (d.innerHTML = "")));
-            var u = document.getElementById("icityDetailLikersCommentsDivider");
-            u && (u.style.display = c.length && t.comments && t.comments.length ? "block" : "none");
-            var m = document.getElementById("icityDetailComments");
-            if (m) {
-              var w = (t.comments || [])
-                  .filter(function (t) {
-                    return t && "object" == typeof t;
-                  })
-                  .sort(function (t, e) {
-                    return (t.ts || 0) - (e.ts || 0);
-                  }),
-                g = localStorage.getItem("akini_icity_my_nick") || localStorage.getItem("akini_my_name") || "我",
-                f = localStorage.getItem("akini_icity_ta_nick") || "对方",
-                y =
-                  localStorage.getItem("akini_my_avatar") ||
-                  (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                  "",
-                p = localStorage.getItem("akini_ta_avatar") || "",
-                _ = function (t) {
-                  if (!t) return "";
-                  var e = localStorage.getItem("akini_icity_my_nick") || "",
-                    n = localStorage.getItem("akini_my_name") || "";
-                  if ("me" === t.authorId || "my" === t.authorId) return e || n || g;
-                  if (t.authorId && "me" !== t.authorId) {
-                    var i = window.getIcityContactProfile ? window.getIcityContactProfile(t.authorId) : null;
-                    if (i && i.name) return i.name;
-                  }
-                  var a = ("object" == typeof t ? t.author : t) || "";
-                  if (a === g || "我" === a || (e && a === e) || (n && a === n)) return e || n || g;
-                  if (a === f || "对方" === a) return f;
-                  if (window.akiniContacts)
-                    for (var o = window.akiniContacts.getContacts(), r = 0; r < o.length; r++) {
-                      var c = window.getIcityContactProfile ? window.getIcityContactProfile(o[r].id) : null;
-                      if ((o[r].name === a || (c && c.name === a)) && c && c.name) return c.name;
-                    }
-                  return a;
-                };
-              0 === w.length
-                ? (m.innerHTML =
-                    '<div style="font-size:13px;color:#aaa;text-align:center;padding:18px 0;">暂无评论</div>')
-                : (__akiniGuardHtml(
-                    m,
-                    (w.length > 1e3
-                      ? '<div style="text-align:center;color:#999;font-size:12px;padding:8px 0;">已显示全部评论</div>'
-                      : "") +
-                      w
-                        .slice(-1e3)
-                        .map(function (t, e) {
-                          var n = zt(
-                              (function (t) {
-                                if (!t) return "";
-                                if (t.avatar) return t.avatar;
-                                if (t.authorId && "me" !== t.authorId) {
-                                  var e = window.getIcityContactProfile
-                                    ? window.getIcityContactProfile(t.authorId)
-                                    : null;
-                                  if (e && e.avatar) return e.avatar;
-                                  if (window.akiniContacts) {
-                                    var n = window.akiniContacts.getChatTarget(t.authorId);
-                                    if (n && n.avatar) return n.avatar;
-                                  }
-                                }
-                                var i = t.author || t;
-                                if (i === g || "我" === i) return y;
-                                if (i === f || "对方" === i) return p;
-                                if (window.akiniContacts)
-                                  for (var a = window.akiniContacts.getContacts(), o = 0; o < a.length; o++)
-                                    if (a[o].name === i) return a[o].avatar || "";
-                                return "";
-                              })(t),
-                              36,
-                            ),
-                            i = t.replyTo
-                              ? '<span style="font-weight:600;color:#333;">' +
-                                _(t) +
-                                '</span><span style="color:#999;"> 回复 </span><span style="font-weight:600;color:#333;">' +
-                                _({
-                                  author: t.replyTo,
-                                }) +
-                                "</span>"
-                              : '<span style="font-weight:600;color:#333;">' + _(t) + "</span>",
-                            a = (function (t) {
-                              if (!t) return "";
-                              if (window.__akiniNaturalTime) return window.__akiniNaturalTime(Number(t) || t);
-                              var e = Date.now() - t;
-                              return e < 6e4
-                                ? "刚刚"
-                                : e < 36e5
-                                  ? Math.floor(e / 6e4) + "分钟前"
-                                  : Math.floor(e / 36e5) + "小时前";
-                            })(t.ts),
-                            o = window.__akiniStickerUrl
-                              ? window.__akiniStickerUrl(t.sticker)
-                              : "string" == typeof t.sticker
-                                ? t.sticker
-                                : (t.sticker && t.sticker.s) || "";
-                          return (
-                            '<div class="icity-detail-comment" data-idx="' +
-                            e +
-                            '" style="display:flex;gap:10px;padding:10px 0;cursor:pointer;align-items:flex-start;"><div style="width:36px;height:36px;border-radius:50%;background:#e8e8e8;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' +
-                            n +
-                            '</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:1.4;"><div>' +
-                            i +
-                            '</div><div style="font-size:11px;color:#bbb;flex-shrink:0;margin-left:8px;">' +
-                            a +
-                            '</div></div><div style="font-size:13px;color:#333;line-height:1.5;margin-top:2px;word-break:break-word;">' +
-                            (o
-                              ? '<img class="comment-sticker-img" loading="lazy" decoding="async" src="' +
-                                o +
-                                '" style="max-width:80px;max-height:80px;border-radius:6px;display:block;" alt=""/>'
-                              : t.text || (t.sticker ? "[表情包]" : "")) +
-                            "</div></div></div>"
-                          );
-                        })
-                        .join(""),
-                  ),
-                  m.querySelectorAll(".icity-detail-comment").forEach(function (e) {
-                    e.addEventListener("click", function () {
-                      var e = document.getElementById("icityDetailModal"),
-                        n = parseInt(this.getAttribute("data-idx"), 10),
-                        i = (t.comments || [])[n];
-                      if (i && e) {
-                        e._replyTo = i.author;
-                        var a = document.getElementById("icityDetailCommentInput");
-                        a && ((a.placeholder = "回复" + e._replyTo + "的评论："), a.focus());
-                      }
-                    });
-                  }));
-              try {
-                window.__akiniResolvePostImgs && window.__akiniResolvePostImgs(m);
-              } catch (_cr) {}
-            }
-          }
-          ((window._renderIcityContactProfiles = e),
-            (window._renderIcity = function () {
-              var _r = t.apply(this, arguments);
-              try {
-                window.__akiniScanImagesOnce &&
-                  window.__akiniScanImagesOnce(document.getElementById("icityArea") || document.body);
-              } catch (_ic) {}
-              return _r;
-            }),
-            (window.__akiniGetIcity = pt),
-            (window.__akiniSaveIcity = vt),
-            (window.renderIcityProfileDiaries = n),
-            (window.openIcityDetail = function (t) {
-              var e = document.getElementById("icityDetailModal");
-              if (e && t) {
-                var n = null;
-                try {
-                  for (var a = pt(), o = 0; o < a.length; o++)
-                    if (a[o] && a[o].id === t.id) {
-                      n = a[o];
-                      break;
-                    }
-                } catch (t) {}
-                (n && (t = n),
-                  (e._currentDiaryId = t.id),
-                  (e._currentWho = t.who || t.author || "me"),
-                  (e._replyTo = ""));
-                var r,
-                  c,
-                  s,
-                  l = "me" === t.author || "me" === t.who,
-                  d = localStorage.getItem("akini_icity_my_nick") || "我",
-                  u = localStorage.getItem("akini_icity_my_handle") || d;
-                if (l)
-                  ((r = d),
-                    (c = u),
-                    (s =
-                      localStorage.getItem("akini_my_avatar") ||
-                      (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                      ""));
-                else if (t.authorId && window.akiniContacts) {
-                  var m = v(t.authorId);
-                  ((r = m.name), (c = m.handle), (s = m.avatar || ""));
-                } else
-                  ((r = localStorage.getItem("akini_icity_ta_nick") || "对方"),
-                    (c = localStorage.getItem("akini_icity_ta_handle") || r),
-                    (s = localStorage.getItem("akini_ta_avatar") || ""));
-                var w = zt(s, 48),
-                  g = document.getElementById("icityDetailAuthor");
-                g && (g.textContent = r + " · 日记");
-                var f = document.getElementById("icityDetailAvatar");
-                f && (f.innerHTML = w);
-                var y = document.getElementById("icityDetailName");
-                y && (y.textContent = r);
-                var p = document.getElementById("icityDetailHandle");
-                p && (p.textContent = "@" + c);
-                var _ = document.getElementById("icityDetailContent");
-                _ && (_.textContent = t.text);
-                var h = new Date(t.ts || Date.now()),
-                  k = document.getElementById("icityDetailMeta");
-                (k && (k.textContent = __akiniFormatDateTime(h)), i(t));
-                var b = document.getElementById("icityDetailCommentInput");
-                (b && ((b.value = ""), (b.placeholder = "我要评论")), (e.style.display = "flex"));
-                var S = document.getElementById("icityDetailScroll");
-                S && (S.scrollTop = 0);
-              }
-            }),
-            (function () {
-              var e = document.getElementById("icityDetailModal"),
-                a = document.getElementById("icityDetailBack"),
-                o = document.getElementById("icityDetailLikeBtn"),
-                r = document.getElementById("icityDetailCommentBtn"),
-                s = document.getElementById("icityDetailSaveBtn"),
-                l = document.getElementById("icityDetailMoreBtn"),
-                d = document.getElementById("icityDetailCommentSend"),
-                u = document.getElementById("icityDetailCommentInput"),
-                m = document.getElementById("icityActionSheet"),
-                w = document.getElementById("icityActionPin");
-              /* 返回按钮已有内联 onclick 关闭弹窗，这里不再重复绑定 */
-              function f() {
-                if (e && e._currentDiaryId && u) {
-                  var a = Date.now();
-                  if (f.__lock && a - f.__lock < 600) return;
-                  f.__lock = a;
-                  var o = u.value.trim(),
-                    r = window.__icityPendingSticker || null;
-                  if (o || r) {
-                    window.__icityPendingSticker = null;
-                    var c = pt(),
-                      s = c.findIndex(function (t) {
-                        return t.id == e._currentDiaryId;
-                      });
-                    if (!(s < 0)) {
-                      var l =
-                          localStorage.getItem("akini_icity_my_nick") || localStorage.getItem("akini_my_name") || "我",
-                        d =
-                          localStorage.getItem("akini_my_avatar") ||
-                          (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                          "";
-                      c[s].comments = c[s].comments || [];
-                      var m = {
-                        id: "c_" + Math.random().toString(36).slice(2) + "_" + Date.now(),
-                        author: l,
-                        authorId: "me",
-                        text: o,
-                        avatar: d,
-                        ts: Date.now(),
-                      };
-                      (r && (m.sticker = r),
-                        e._replyTo && (m.replyTo = e._replyTo),
-                        c[s].comments.push(m),
-                        vt(c),
-                        (function (t, e) {
-                          if (t && Array.isArray(e)) {
-                            var n = "akini_icity_comments_" + t,
-                              i = {
-                                id: t,
-                                comments: e,
-                              },
-                              a = JSON.stringify(i);
-                            try {
-                              localStorage.setItem(n, a);
-                            } catch (t) {}
-                            try {
-                              window._idbStore && window._idbStore.set && window._idbStore.set(n, a);
-                            } catch (t) {}
-                          }
-                        })(c[s].id, c[s].comments),
-                        (function (t, e) {
-                          try {
-                            sessionStorage.setItem(
-                              "akini_icity_comments_emergency_" + t,
-                              JSON.stringify({
-                                id: t,
-                                comments: e,
-                              }),
-                            );
-                          } catch (t) {}
-                        })(c[s].id, c[s].comments),
-                        (function () {
-                          try {
-                            ((window.__icityMergeCount = 0),
-                              window._icitySafetyMerge && window._icitySafetyMerge(),
-                              window._renderIcity && window._renderIcity(),
-                              window.renderIcityProfileDiaries &&
-                                (window.renderIcityProfileDiaries("icityMyProfileDiaries", "me"),
-                                window.renderIcityProfileDiaries("icityTaProfileDiaries", "ta")));
-                          } catch (t) {}
-                        })(),
-                        setTimeout(function () {
-                          window._icitySafetyMerge && window._icitySafetyMerge();
-                        }, 800),
-                        (u.value = ""),
-                        (e._replyTo = ""),
-                        (u.placeholder = "我要评论"),
-                        t(),
-                        n("icityMyProfileDiaries", "me"),
-                        n("icityTaProfileDiaries", "ta"),
-                        i(c[s]));
-                      var w = m.replyTo;
-                      w || (w = c[s].author || localStorage.getItem("akini_icity_ta_nick") || "对方");
-                      var g = localStorage.getItem("akini_icity_ta_nick") || "对方";
-                      (m.replyTo === g &&
-                        (delete _taPending["cmt_" + e._currentDiaryId],
-                        delete _taPending["reply_" + e._currentDiaryId]),
-                        window.akiniOnMomentUserReply && window.akiniOnMomentUserReply(e._currentDiaryId, w, "icity"));
-                    }
-                  }
-                }
-              }
-              (o &&
-                c(o, function () {
-                  if (e && e._currentDiaryId) {
-                    var a = pt(),
-                      o = a.findIndex(function (t) {
-                        return t.id == e._currentDiaryId;
-                      });
-                    if (!(o < 0)) {
-                      var r = localStorage.getItem("akini_icity_my_nick") || "我";
-                      a[o].likers = a[o].likers || [];
-                      var c = a[o].likers.indexOf(r);
-                      (c >= 0
-                        ? (a[o].likers.splice(c, 1),
-                          (a[o].likes = Math.max(0, (a[o].likes || 1) - 1)),
-                          (a[o].liked = !1))
-                        : (a[o].likers.push(r), (a[o].likes = (a[o].likes || 0) + 1), (a[o].liked = !0)),
-                        vt(a),
-                        t(),
-                        n("icityMyProfileDiaries", "me"),
-                        n("icityTaProfileDiaries", "ta"),
-                        i(a[o]));
-                    }
-                  }
-                }),
-                r &&
-                  u &&
-                  c(r, function () {
-                    u.focus();
-                  }),
-                s &&
-                  c(s, function () {
-                    if (e && e._currentDiaryId) {
-                      var t = pt(),
-                        n = t.findIndex(function (t) {
-                          return t.id == e._currentDiaryId;
-                        });
-                      n < 0 || openIcitySaveModal(t[n]);
-                    }
-                  }),
-                l &&
-                  m &&
-                  c(l, function () {
-                    if (e && e._currentDiaryId) {
-                      var t = document.getElementById("icityActionButtonsWrap"),
-                        n = "me" === e._currentWho || "my" === e._currentWho;
-                      t && (t.style.display = "block");
-                      var i = document.getElementById("icityActionDelete");
-                      if (
-                        (i && (i.style.display = "flex"),
-                        (m.style.display = "flex"),
-                        (m._currentId = e._currentDiaryId),
-                        (m._isMe = n),
-                        w)
-                      ) {
-                        var a = pt().find(function (t) {
-                          return t.id == e._currentDiaryId;
-                        });
-                        ((w.style.display = "flex"), (w.textContent = a && a.pinned ? "取消置顶" : "置顶日记"));
-                      }
-                    }
-                  }),
-                d && c(d, f),
-                u &&
-                  u.addEventListener("keypress", function (t) {
-                    "Enter" === t.key && f();
-                  }));
-            })(),
-            (function () {
-              var t = document.getElementById("icitySaveStyleModal"),
-                e = document.getElementById("icitySaveStyleBack"),
-                n = document.getElementById("icitySaveStyleList"),
-                i = document.getElementById("icitySaveImageBtn"),
-                a = document.getElementById("icitySaveCard"),
-                o = document.getElementById("icitySaveResultModal"),
-                r = document.getElementById("icitySaveResultClose"),
-                c = document.getElementById("icitySaveResultImageWrap");
-              if (t) {
-                var s = null,
-                  l = 0,
-                  d = null,
-                  avHiD = null,
-                  m = [
-                    {
-                      key: "classic",
-                      label: "icity",
-                      w: 440,
-                      outer: "#f0eeee",
-                      outerFrom: "#f0eeee",
-                      outerTo: "#f0eeee",
-                      outerSolid: "#f0eeee",
-                      card: "#ffffff",
-                      accent: "#383838",
-                      text: "#000000",
-                      pattern: "none",
-                      layout: "classic",
-                    },
-                    {
-                      key: "pink",
-                      label: "爱心",
-                      w: 420,
-                      outer: "#ebc2c7",
-                      outerFrom: "#ebc2c7",
-                      outerTo: "#ebc2c7",
-                      outerSolid: "#ebc2c7",
-                      card: "#ffffff",
-                      accent: "#000000",
-                      text: "#000000",
-                      pattern: "hearts",
-                      layout: "heart",
-                    },
-                    {
-                      key: "blue",
-                      label: "天空",
-                      w: 420,
-                      outer: "#afd2eb",
-                      outerFrom: "#afd2eb",
-                      outerTo: "#afd2eb",
-                      outerSolid: "#afd2eb",
-                      card: "#ffffff",
-                      accent: "#9aa3b7",
-                      text: "#33445a",
-                      pattern: "dots",
-                      layout: "sky",
-                    },
-                  ],
-                  w = {},
-                  /* 爱心纹样：与蓝色圆点同款 64px 交错网格，圆点换成圆润爱心。
-                     每颗心 ~23px 完整落在 tile 内（旧版第二颗溢出 viewBox 被切成半颗，
-                     且 38px 太大）；DOM 预览/canvas 导出/缩略图共用 */
-                  _heartTile =
-                    "data:image/svg+xml;charset=utf-8," +
-                    encodeURIComponent(
-                      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M22 39.5C9.5 30.5 3 22 3 13.5 3 6.8 7.8 2.5 13.8 2.5c3.4 0 6.2 1.6 8.2 4.4 2-2.8 4.8-4.4 8.2-4.4 6 0 10.8 4.3 10.8 11 0 8.5-6.5 17-19 26z" fill="#ffffff" opacity="0.55" transform="translate(2.8 4.4) scale(0.6)"/><path d="M22 39.5C9.5 30.5 3 22 3 13.5 3 6.8 7.8 2.5 13.8 2.5c3.4 0 6.2 1.6 8.2 4.4 2-2.8 4.8-4.4 8.2-4.4 6 0 10.8 4.3 10.8 11 0 8.5-6.5 17-19 26z" fill="#ffffff" opacity="0.75" transform="translate(34.8 36.4) scale(0.6)"/></svg>',
-                    );
-                  window.__akiniHeartPat = { src: _heartTile, tw: 64, th: 64, offY: 0 };
-                  /* 预加载单元图，保证 canvas 兜底导出时已解码就绪 */
-                  (window.__akiniHeartImg = new Image()), (window.__akiniHeartImg.src = _heartTile);
-                  /* 头像高清化：导出前把头像原图按 384px 重新采样，
-                     截图时按 CSS 尺寸绘制即可保持清晰，不再事后在 canvas 上补画 */
-                  hiResAvatar = function (img) {
-                    try {
-                      if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-                      var S = 384,
-                        c = document.createElement("canvas");
-                      ((c.width = S), (c.height = S));
-                      var x = c.getContext("2d");
-                      if (!x) return null;
-                      var ss = Math.min(img.naturalWidth, img.naturalHeight),
-                        sx = (img.naturalWidth - ss) / 2,
-                        sy = (img.naturalHeight - ss) / 2;
-                      ((x.imageSmoothingEnabled = !0),
-                        (x.imageSmoothingQuality = "high"),
-                        x.drawImage(img, sx, sy, ss, ss, 0, 0, S, S));
-                      return c.toDataURL("image/png");
-                    } catch (e) {
-                      return null;
-                    }
-                  };
-                ((window.openIcitySaveModal = function (e) {
-                  try {
-                    var n = e && (e.authorId || e.contactId);
-                    if (n && "me" !== n && window.akiniContacts) {
-                      var i = null;
-                      try {
-                        i = window.akiniContacts.getContactById && window.akiniContacts.getContactById(n);
-                      } catch (t) {}
-                      if (!i)
-                        try {
-                          i = window.akiniContacts.getChatTarget && window.akiniContacts.getChatTarget(n);
-                        } catch (t) {}
-                      if (!i)
-                        try {
-                          var a = window.akiniContacts.getActiveChatId && window.akiniContacts.getActiveChatId();
-                          a && (i = window.akiniContacts.getChatTarget(a));
-                        } catch (t) {}
-                      var o = null;
-                      try {
-                        o = JSON.parse(localStorage.getItem("akini_icity_profile_" + n) || "null");
-                      } catch (t) {}
-                      var r = o && o.name;
-                      (r && "对方" !== r && "TA" !== r && "ta" !== r) || (r = null);
-                      var c = e.name && "对方" !== e.name && "TA" !== e.name && "ta" !== e.name ? e.name : null,
-                        m = r || (i && (i.remark || i.name)) || c,
-                        w = (o && o.handle) || "";
-                      ((w && "对方" !== w && "@对方" !== w && "TA" !== w && "@TA" !== w) ||
-                        (w = m ? String(m).replace(/^@/, "") : null),
-                        ((m && m !== e.name) || (w && w !== e.handle)) &&
-                          (e = Object.assign({}, e, {
-                            name: m || e.name,
-                            handle: w || e.handle,
-                          })));
-                    } else if (!n || "me" === n) {
-                      var g = localStorage.getItem("akini_icity_my_nick");
-                      g &&
-                        g !== e.name &&
-                        (e = Object.assign({}, e, {
-                          name: g,
-                        }));
-                    }
-                  } catch (t) {}
-                  ((s = e),
-                    (l = 0),
-                    (function (t) {
-                      if (
-                        ((d = null),
-                        (avHiD = null),
-                        t.avatar && (t.avatar.startsWith("data:") || t.avatar.startsWith("http")))
-                      ) {
-                        var e = new Image();
-                        (t.avatar.startsWith("http") && (e.crossOrigin = "anonymous"),
-                          (e.onload = function () {
-                            d = e;
-                            /* 预览直接用 384 重采样版：原图动辄几 MB，foreignObject 序列化后
-                               iOS 容易光栅化失败或把头像按 1x 光栅化成马赛克 */
-                            try {
-                              avHiD = hiResAvatar(e);
-                            } catch (t) {}
-                            /* 头像解码完成后刷新预览，让 384 版本生效 */
-                            if (s)
-                              try {
-                                p(s, l);
-                              } catch (t) {}
-                          }),
-                          (e.onerror = function () {
-                            ((d = null), (avHiD = null));
-                          }),
-                          __akiniGuardSrc(e, t.avatar));
-                      }
-                    })(f(e)),
-                    _(),
-                    p(e, 0),
-                    (t.style.display = "flex"));
-                }),
-                  e &&
-                    e.addEventListener("click", function () {
-                      t.style.display = "none";
-                    }),
-                  r &&
-                    o &&
-                    (r.addEventListener("click", function () {
-                      o.style.display = "none";
-                    }),
-                    o.addEventListener("click", function (t) {
-                      t.target === o && (o.style.display = "none");
-                    })),
-                  i &&
-                    i.addEventListener("click", function () {
-                      var t, e;
-                      s &&
-                        (function (t, e, n) {
-                                if (a) {
-                                  var i = a.style.width || "",
-                                    o = "",
-                                    tw = (m[e] && m[e].w) || 440;
-                                  (a.parentNode && (o = a.parentNode.style.maxWidth || ""),
-                                    (a.style.width = tw + "px"),
-                                    a.parentNode && (a.parentNode.style.maxWidth = "none"),
-                                    p(t, e),
-                                    (a.style.transform = "none"),
-                                    a.parentNode && (a.parentNode.style.opacity = "0"),
-                                    (function (cb) {
-                                      /* 等头像真正解码完成再导出，否则 foreignObject 会把 40px 头像
-                                         按 1x 光栅化再放大，出现马赛克 */
-                                      var img =
-                                          a.querySelector(".icity-save-avatar img") ||
-                                          a.querySelector("img"),
-                                        done = !1,
-                                        finish = function () {
-                                          done || ((done = !0), cb());
-                                        };
-                                      if (!img || (img.complete && img.naturalWidth > 0))
-                                        return finish();
-                                      var to = setTimeout(finish, 900);
-                                      (img.addEventListener(
-                                        "load",
-                                        function () {
-                                          (clearTimeout(to), finish());
-                                        },
-                                        { once: !0 },
-                                      ),
-                                        img.addEventListener(
-                                          "error",
-                                          function () {
-                                            (clearTimeout(to), finish());
-                                          },
-                                          { once: !0 },
-                                        ));
-                                    })(function () {
-                                      var r = a.getBoundingClientRect(),
-                                        c = a.offsetWidth || Math.round(r.width),
-                                        s = a.offsetHeight || Math.round(r.height),
-                                        SCALE = 4,
-                                        avLive =
-                                          a.querySelector(".icity-save-avatar img") ||
-                                          a.querySelector("img"),
-                                        avHi = avHiD || (avLive ? hiResAvatar(avLive) : null);
-                                      try {
-                                        var l = a.cloneNode(!0);
-                                        ((l.style.width = c + "px"),
-                                          (l.style.height = s + "px"),
-                                          (l.style.boxSizing = "border-box"),
-                                          (l.style.overflow = "visible"),
-                                          (l.style.boxShadow = "none"));
-                                        /* 克隆里的头像换成 384px 重采样版本，foreignObject 直接按 4x 光栅化 */
-                                        if (avHi) {
-                                          var lv = l.querySelector(".icity-save-avatar img");
-                                          lv && (lv.src = avHi);
-                                        }
-                                        var d = new XMLSerializer(),
-                                          m = document.createElement("div");
-                                        /* 原画输出：SVG 声明 4 倍尺寸，内容用 transform:scale(4)，
-                                           浏览器直接以 1440px 级分辨率光栅化 */
-                                        (m.setAttribute("xmlns", "http://www.w3.org/1999/xhtml"),
-                                          (m.style.cssText =
-                                            "width:" +
-                                            c +
-                                            "px;height:" +
-                                            s +
-                                            "px;margin:0;padding:0;position:relative;transform:scale(" +
-                                            SCALE +
-                                            ");transform-origin:0 0;"),
-                                          m.appendChild(l));
-                                        var w =
-                                            '<svg xmlns="http://www.w3.org/2000/svg" width="' +
-                                            SCALE * c +
-                                            '" height="' +
-                                            SCALE * s +
-                                            '"><foreignObject width="100%" height="100%" x="0" y="0">' +
-                                            d.serializeToString(m) +
-                                            "</foreignObject></svg>",
-                                          g = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(w),
-                                          f = new Image(),
-                                          y = document.createElement("canvas");
-                                        ((y.width = SCALE * c), (y.height = SCALE * s));
-                                        var _ = y.getContext("2d");
-                                        ((f.onload = function () {
-                                          ((_.imageSmoothingEnabled = !0),
-                                            (_.imageSmoothingQuality = "high"),
-                                            _.drawImage(f, 0, 0, y.width, y.height));
-                                          try {
-                                            n(null, y.toDataURL("image/png"));
-                                          } catch (t) {
-                                            n(t);
-                                          }
-                                        }),
-                                          (f.onerror = function () {
-                                            n(new Error("svg render failed"));
-                                          }),
-                                          __akiniGuardSrc(f, g));
-                                      } catch (t) {
-                                        n(t);
-                                      } finally {
-                                        ((a.style.width = i),
-                                          a.parentNode && (a.parentNode.style.maxWidth = o),
-                                          a.parentNode && (a.parentNode.style.opacity = ""),
-                                          p(t, e));
-                                      }
-                                    }));
-                                } else n(new Error("no preview"));
-                        })((t = s), (e = l), function (n, i) {
-                                if (n || !i)
-                                  try {
-                                    h(
-                                      (function (t, e) {
-                                        var n = m[e],
-                                          i = f(t),
-                                          a = g(t),
-                                          o = 360,
-                                          r = 28,
-                                          c = 18,
-                                          s = 304,
-                                          l = "classic" === n.layout ? 70 : r,
-                                          u = document.createElement("canvas").getContext("2d");
-                                        u.font = "17px sans-serif";
-                                        var w = (function (t, e) {
-                                            var n = [];
-                                            return (
-                                              (e || "").split("\n").forEach(function (e) {
-                                                if (e) {
-                                                  for (var i = "", a = 0; a < e.length; a++) {
-                                                    var o = i + e[a];
-                                                    t.measureText(o).width > 268 && i
-                                                      ? (n.push(i), (i = e[a]))
-                                                      : (i = o);
-                                                  }
-                                                  i && n.push(i);
-                                                } else n.push("");
-                                              }),
-                                              n
-                                            );
-                                          })(u, t.text),
-                                          y = "dateTop" === n.layout ? 44 : 0,
-                                          p = y + 58 + (30 * w.length + 12) + 28 + 36,
-                                          _ = p + l + r,
-                                          h = document.createElement("canvas");
-                                        ((h.width = 3 * o), (h.height = 3 * _));
-                                        var v = h.getContext("2d");
-                                        v.scale(3, 3);
-                                        var k = v.createLinearGradient(0, 0, o, _);
-                                        (k.addColorStop(0, n.outerFrom),
-                                          k.addColorStop(1, n.outerTo),
-                                          (v.fillStyle = k),
-                                          v.fillRect(0, 0, o, _),
-                                          (function (t, e, n, i) {
-                                            if ("dots" === e.pattern) {
-                                              t.fillStyle = "rgba(255,255,255,0.55)";
-                                              for (var a = -60; a < i + 60;) {
-                                                for (var o = (Math.round(a / 60) % 2 == 0 ? 0 : 30) - 60; o < 420;)
-                                                  (t.beginPath(), t.arc(o, a, 8, 0, 2 * Math.PI), t.fill(), (o += 60));
-                                                a += 60;
-                                              }
-                                            } else if ("hearts" === e.pattern && window.__akiniHeartPat) {
-                                              /* 与 DOM 预览同一 64x64 交错网格单元平铺 */
-                                              var hp = window.__akiniHeartPat,
-                                                himg = window.__akiniHeartImg;
-                                              if (himg && himg.complete && himg.naturalWidth)
-                                                for (var ry = -1; ry * hp.th < i + hp.th; ry++)
-                                                  for (var cx = -1; cx * hp.tw < o + hp.tw; cx++)
-                                                    try {
-                                                      t.drawImage(himg, cx * hp.tw, ry * hp.th, hp.tw, hp.th);
-                                                    } catch (e) {}
-                                            }
-                                          })(v, n, 0, _),
-                                          "classic" === n.layout &&
-                                            ((v.font = "bold 21px sans-serif"),
-                                            (v.fillStyle = n.accent),
-                                            (v.textAlign = "left"),
-                                            (v.textBaseline = "alphabetic"),
-                                            v.fillText("icity · 我的日记", 46, 62)));
-                                        var b = l;
-                                        ((v.fillStyle = n.card), v.fillRect(r, b, s, p));
-                                        var S = b + c;
-                                        if (
-                                          ((function (t, e, n, i, a) {
-                                            if (
-                                              (t.save(),
-                                              t.beginPath(),
-                                              t.arc(74, n + 28, 28, 0, 2 * Math.PI),
-                                              t.clip(),
-                                              (t.fillStyle = "#f2f2f2"),
-                                              t.fill(),
-                                              d && d.complete && d.naturalWidth > 0)
-                                            )
-                                              try {
-                                                var ss2 = Math.min(d.naturalWidth, d.naturalHeight),
-                                                  sx2 = (d.naturalWidth - ss2) / 2,
-                                                  sy2 = (d.naturalHeight - ss2) / 2;
-                                                ((t.imageSmoothingEnabled = !0),
-                                                  (t.imageSmoothingQuality = "high"),
-                                                  t.drawImage(d, sx2, sy2, ss2, ss2, 46, n, i, i));
-                                              } catch (e) {
-                                                ((t.font = "26px sans-serif"),
-                                                  (t.textAlign = "center"),
-                                                  (t.textBaseline = "middle"),
-                                                  t.fillText(a.avatar || "", 74, n + 28));
-                                              }
-                                            else
-                                              ((t.font = "26px sans-serif"),
-                                                (t.textAlign = "center"),
-                                                (t.textBaseline = "middle"),
-                                                t.fillText(a.avatar || "", 74, n + 28));
-                                            t.restore();
-                                          })(v, 0, S + 4, 56, i),
-                                          (v.font = "bold 15px sans-serif"),
-                                          /* 昵称永远黑色，不跟主题色 */
-                                          (v.fillStyle = "#111"),
-                                          (v.textBaseline = "alphabetic"),
-                                          (v.textAlign = "left"),
-                                          v.fillText(i.name, 114, S + 24),
-                                          (v.font = "12px sans-serif"),
-                                          (v.fillStyle = "#999"),
-                                          v.fillText("@" + i.handle, 114, S + 42),
-                                          "classic" === n.layout)
-                                        ) {
-                                          var I = a.cn.split("<br>");
-                                          ((v.font = "11px sans-serif"),
-                                            (v.fillStyle = "#bbb"),
-                                            (v.textAlign = "right"),
-                                            v.fillText(I[0], 314, S + 14),
-                                            v.fillText(I[1] || "", 314, S + 29),
-                                            (v.textAlign = "left"));
-                                        }
-                                        return (
-                                          (S += 76),
-                                          "dateTop" === n.layout &&
-                                            ((v.font = "bold 24px sans-serif"),
-                                            (v.fillStyle = n.accent),
-                                            (v.textAlign = "left"),
-                                            (v.textBaseline = "alphabetic"),
-                                            v.fillText(a.ymd, 46, S + 24),
-                                            (S += y)),
-                                          (v.font = "17px sans-serif"),
-                                          (v.fillStyle = n.text),
-                                          (v.textBaseline = "alphabetic"),
-                                          (v.textAlign = "left"),
-                                          w.forEach(function (t) {
-                                            "" !== t ? (v.fillText(t, 46, S), (S += 30)) : (S += 15);
-                                          }),
-                                          (S += 12),
-                                          (v.textAlign = "left"),
-                                          (v.font = "12px sans-serif"),
-                                          (v.fillStyle = "#bbb"),
-                                          (v.textBaseline = "alphabetic"),
-                                          /* 时间前画线条时钟（比时间字大） */
-                                          (function () {
-                                            try {
-                                              (v.save(),
-                                                (v.strokeStyle = "#bbb"),
-                                                (v.lineWidth = 1.6),
-                                                (v.lineCap = "round"),
-                                                v.beginPath(),
-                                                v.arc(53, S + 5.5, 7.5, 0, 2 * Math.PI),
-                                                v.stroke(),
-                                                v.beginPath(),
-                                                v.moveTo(53, S + 1.5),
-                                                v.lineTo(53, S + 5.5),
-                                                v.lineTo(56.2, S + 7.8),
-                                                v.stroke(),
-                                                v.restore());
-                                            } catch (t) {}
-                                          })(),
-                                          v.fillText(a.time, 66, S + 10),
-                                          /* icity 白卡样式不要右下角文字；粉/蓝样式挪到底图最底部彩色区域 */
-                                          "classic" !== n.layout &&
-                                            (function () {
-                                              try {
-                                                ((v.fillStyle = "rgba(255,255,255,0.9)"),
-                                                  (v.font = "500 10px sans-serif"),
-                                                  (v.textAlign = "center"),
-                                                  v.fillText("Created from iCity | 我的日记", o / 2, b + p + r / 2 + 3.5),
-                                                  (v.textAlign = "left"));
-                                              } catch (t) {}
-                                            })(),
-                                          h.toDataURL("image/png")
-                                        );
-                                      })(t, e),
-                                    );
-                                  } catch (t) {
-                                    alert("生成图片失败，可能是头像图片跨域导致的。请尝试更换成emoji头像后重试。");
-                                  }
-                                else h(i);
-                              });
-                    }));
-              }
-              function g(t) {
-                var e = new Date(t.ts || Date.now()),
-                  n = e.getMonth() + 1,
-                  i = e.getDate(),
-                  a = e.getFullYear();
-                return {
-                  cn: n + "月" + i + "日 · 星期" + ["日", "一", "二", "三", "四", "五", "六"][e.getDay()] + "<br>" + a,
-                  ymd: a + "." + String(n).padStart(2, "0") + "." + String(i).padStart(2, "0"),
-                  time: String(e.getHours()).padStart(2, "0") + ":" + String(e.getMinutes()).padStart(2, "0"),
-                };
-              }
-              function f(t) {
-                var e = "me" === t.author || "me" === t.who,
-                  n = localStorage.getItem("akini_icity_my_nick") || "我",
-                  i = localStorage.getItem("akini_icity_my_handle") || n,
-                  a = "对方",
-                  o = "对方",
-                  r = localStorage.getItem("akini_ta_avatar") || "";
-                if (!e) {
-                  var c = t.authorId || t.contactId,
-                    s = null;
-                  if (c && "me" !== c && window.akiniContacts) {
-                    try {
-                      s = window.akiniContacts.getContactById && window.akiniContacts.getContactById(c);
-                    } catch (t) {}
-                    if (!s)
-                      try {
-                        s = window.akiniContacts.getChatTarget && window.akiniContacts.getChatTarget(c);
-                      } catch (t) {}
-                  }
-                  if (!s && window.akiniContacts)
-                    try {
-                      var l = window.akiniContacts.getActiveChatId && window.akiniContacts.getActiveChatId();
-                      l && (s = window.akiniContacts.getChatTarget(l));
-                    } catch (t) {}
-                  var d = t.name && "对方" !== t.name && "TA" !== t.name && "ta" !== t.name ? t.name : null,
-                    u = localStorage.getItem("akini_icity_ta_nick");
-                  ((u && "对方" !== u && "TA" !== u && "ta" !== u) || (u = null),
-                    (a = d || (s && (s.remark || s.name)) || u || "对方"));
-                  var m =
-                      t.handle && "对方" !== t.handle && "@对方" !== t.handle && "TA" !== t.handle && "@TA" !== t.handle
-                        ? String(t.handle).replace(/^@/, "")
-                        : null,
-                    w = localStorage.getItem("akini_icity_ta_handle");
-                  ((w && "对方" !== w && "@对方" !== w && "TA" !== w && "@TA" !== w) || (w = null),
-                    (o = m || (w ? String(w).replace(/^@/, "") : null) || a),
-                    s && s.avatar && (r = s.avatar));
-                }
-                return {
-                  isMe: e,
-                  name: e ? n : a,
-                  handle: e ? i : o,
-                  avatar: e
-                    ? localStorage.getItem("akini_my_avatar") ||
-                      localStorage.getItem("akini_icity_my_avatar") ||
-                      (window.__akiniAvatarCache && window.__akiniAvatarCache.my) ||
-                      ""
-                    : r,
-                };
-              }
-              function y(t) {
-                /* 天空：白色大圆点，直径 16.5，横向间距 48.2，行距 29.2、交错 24.1 */
-                if ("dots" === t.pattern) {
-                  var e = (function () {
-                    var n = "dots-v3";
-                    if (w[n]) return w[n];
-                    var i = document.createElement("canvas");
-                    ((i.width = 288), (i.height = 174));
-                    var a = i.getContext("2d");
-                    (a.scale(3, 3), (a.fillStyle = "rgba(255,255,255,0.3)"));
-                    [[8.25, 8.25], [56.45, 8.25], [32.35, 37.45], [80.55, 37.45]].forEach(function (p) {
-                      [p[0] - 96, p[0], p[0] + 96].forEach(function (cx) {
-                        [p[1] - 58, p[1], p[1] + 58].forEach(function (cy) {
-                          (a.beginPath(), a.arc(cx, cy, 8.25, 0, 2 * Math.PI), a.fill());
-                        });
-                      });
-                    });
-                    return ((w[n] = i.toDataURL("image/png")), w[n]);
-                  })();
-                  return (
-                    '<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;background-image:url(' +
-                    e +
-                    ');background-size:96px 58px;"></div>'
-                  );
-                }
-                /* 爱心：64px 交错网格平铺（与蓝色圆点同布局，形状为圆润爱心） */
-                if ("hearts" === t.pattern)
-                  return (
-                    '<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;background-image:url(&quot;' +
-                    _heartTile +
-                    '&quot;);background-size:64px 64px;"></div>'
-                  );
-                return "";
-              }
-              function p(t, e) {
-                if (t && a) {
-                  var n = m[e],
-                    i = f(t),
-                    o = g(t),
-                    r = avHiD
-                      ? '<img src="' +
-                        avHiD +
-                        '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'
-                      : zt(i.avatar, 256),
-                    c = y(n),
-                    font =
-                      "-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif",
-                    clock = function (size, color) {
-                      return (
-                        '<svg viewBox="0 0 24 24" fill="none" stroke="' +
-                        color +
-                        '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:' +
-                        size +
-                        'px;height:' +
-                        size +
-                        'px;flex-shrink:0;margin-right:5px;display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2.1"/></svg>'
-                      );
-                    },
-                    av = function (size, gap) {
-                      return (
-                        '<div class="icity-save-avatar" style="width:' +
-                        size +
-                        "px;height:" +
-                        size +
-                        "px;border-radius:50%;overflow:hidden;background:#f2f2f2;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-right:" +
-                        (gap == null ? 8 : gap) +
-                        "px;font-size:" +
-                        Math.round(size * 0.5) +
-                        'px;">' +
-                        r +
-                        "</div>"
-                      );
-                    },
-                    meta = function (nameSize, handleSize, handleColor) {
-                      return (
-                        '<div style="flex:1;min-width:0;text-align:left;"> <div style="font-size:' +
-                        nameSize +
-                        "px;font-weight:700;color:#000;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:" +
-                        font +
-                        ';">' +
-                        i.name +
-                        '</div> <div style="font-size:' +
-                        handleSize +
-                        "px;color:" +
-                        (handleColor || "#a3a3a3") +
-                        ";line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:" +
-                        font +
-                        ';">@' +
-                        i.handle +
-                        "</div> </div>"
-                      );
-                    },
-                    body = function (size, lineHeight, color) {
-                      return (
-                        '<div style="font-size:' +
-                        size +
-                        "px;color:" +
-                        color +
-                        ";line-height:" +
-                        lineHeight +
-                        ";word-break:break-word;white-space:pre-wrap;text-align:left;font-family:" +
-                        font +
-                        ';">' +
-                        t.text +
-                        "</div>"
-                      );
-                    },
-                    timeRow = function (size, color, iconSize, extra) {
-                      return (
-                        '<div style="display:flex;justify-content:flex-start;align-items:center;font-size:' +
-                        size +
-                        "px;color:" +
-                        color +
-                        ";line-height:1.2;font-family:" +
-                        font +
-                        ";" +
-                        (extra || "margin-top:5px;") +
-                        '">' +
-                        clock(iconSize || 14, color) +
-                        "<span>" +
-                        o.time +
-                        "</span></div>"
-                      );
-                    },
-                    html = "";
-                  if ("classic" === n.layout) {
-                    var cn = String(o.cn || "").split("<br>");
-                    html =
-                      '<div style="position:relative;width:100%;background:' +
-                      n.outer +
-                      ";padding:26px 0 26px;box-sizing:border-box;font-family:" +
-                      font +
-                      ';">' +
-                      '<div style="padding:0 32px 15px;line-height:1;white-space:nowrap;">' +
-                      '<span style="font-size:30px;font-weight:800;color:#383838;letter-spacing:0;">icity</span>' +
-                      '<span style="font-size:26px;font-weight:800;color:#383838;margin:0 2px 0 2px;">·</span>' +
-                      '<span style="font-size:22px;font-weight:600;color:#383838;">我的日记</span></div>' +
-                      '<div style="position:relative;background:#fff;margin:0 16px;padding:0;box-shadow:0 2px 12px rgba(0,0,0,.045);">' +
-                      '<div style="display:flex;align-items:center;padding:4px 11px;background:#fafafa;border-bottom:1px solid #f5f5f5;">' +
-                      av(38, 9) +
-                      meta(16, 12, "#aaa8a7") +
-                      '<div style="font-size:14px;color:#a3a3a3;text-align:right;line-height:1.45;flex-shrink:0;margin-left:10px;font-family:' +
-                      font +
-                      ';">' +
-                      cn[0] +
-                      (cn[1] ? '<br><span style="font-size:12px;">' + cn[1] + "</span>" : "") +
-                      "</div></div>" +
-                      '<div style="padding:16px 17px 10px;">' +
-                      body(16, 1.6, n.text) +
-                      timeRow(12, "#cfcfcf", 14, "margin-top:6px;") +
-                      "</div></div></div>";
-                  } else if ("heart" === n.layout) {
-                    html =
-                      '<div style="position:relative;width:100%;background:' +
-                      n.outer +
-                      ';padding:50px 14px 71px;box-sizing:border-box;overflow:hidden;font-family:' +
-                      font +
-                      ';">' +
-                      c +
-                      '<div style="position:relative;z-index:1;background:#fff;border-radius:14px;padding:23px 22px 34px;box-shadow:0 8px 26px rgba(120,60,70,.10);">' +
-                      '<div style="display:flex;align-items:flex-start;">' +
-                      av(44, 11) +
-                      meta(17, 13, "#a5a5a5") +
-                      "</div>" +
-                      '<div style="font-size:20px;font-weight:800;color:#000;margin-top:14px;letter-spacing:0;line-height:1.2;">' +
-                      o.ymd +
-                      "</div>" +
-                      '<div style="margin-top:12px;">' +
-                      body(18, 1.6, n.text) +
-                      timeRow(13, "#bfbfbf", 15, "margin-top:8px;") +
-                      "</div></div>" +
-                      '<div style="position:absolute;left:0;right:0;bottom:33px;text-align:center;font-size:14px;font-weight:500;color:rgba(255,255,255,.9);pointer-events:none;letter-spacing:.2px;">Created from iCity | 我的日记</div></div>';
-                  } else {
-                    html =
-                      '<div style="position:relative;width:100%;background:' +
-                      n.outer +
-                      ';padding:60px 23px 60px;box-sizing:border-box;overflow:hidden;font-family:' +
-                      font +
-                      ';">' +
-                      c +
-                      '<div style="position:relative;z-index:1;background:#fff;border-radius:10px;padding:24px 31px 34px;box-shadow:0 8px 26px rgba(80,120,160,.12);">' +
-                      '<div style="font-size:17px;font-weight:700;color:' +
-                      n.accent +
-                      ';letter-spacing:2px;margin-bottom:12px;text-align:left;white-space:nowrap;">' +
-                      o.ymd +
-                      "</div>" +
-                      '<div style="display:flex;align-items:flex-start;">' +
-                      av(44, 14) +
-                      meta(17, 13, "#000000") +
-                      "</div>" +
-                      '<div style="margin-top:22px;">' +
-                      body(18, 1.6, n.text) +
-                      timeRow(13, "#c6c6c6", 15, "margin-top:8px;") +
-                      "</div>" +
-                      '<div style="text-align:center;font-size:12.5px;color:#cbcbcb;margin-top:28px;letter-spacing:.3px;">Created from iCity | 我的日记</div>' +
-                      "</div></div>";
-                  }
-                  var _pw = (n.w || 440),
-                    _s = 1;
-                  try {
-                    var _pc = (a.parentNode && a.parentNode.clientWidth) || 0;
-                    if (_pc > 0 && _pc < _pw) _s = _pc / _pw;
-                    a.parentNode && (a.parentNode.style.overflow = "hidden");
-                  } catch (t2) {}
-                  ((a.style.width = _pw + "px"),
-                    (a.style.transformOrigin = "center center"),
-                    (a.style.transform = _s < 0.999 ? "scale(" + _s.toFixed(4) + ")" : "none"),
-                    (a.style.margin = "0 auto"),
-                    (a.style.background = "transparent"),
-                    (a.style.position = "relative"),
-                    (a.style.boxShadow = "none"),
-                    (a.style.borderRadius = "0"),
-                    (a.innerHTML = html));
-                }
-              }
-              function _() {
-                n &&
-                  ((n.innerHTML = ""),
-                  m.forEach(function (t, e) {
-                    var i = document.createElement("button"),
-                      a = e === l;
-                    i.style.cssText =
-                      "width:72px;border-radius:12px;border:2px solid " +
-                      (a ? "#4a90e2" : "transparent") +
-                      ";background:#fff;cursor:pointer;flex-shrink:0;position:relative;overflow:hidden;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,0.08);";
-                    var o =
-                      '<div style="width:100%;aspect-ratio:1;border-radius:9px;background:' +
-                      t.outerSolid +
-                      ';position:relative;overflow:hidden;">';
-                    if ("classic" === t.key)
-                      o +=
-                        '<div style="position:absolute;top:6px;left:5px;font-size:11px;font-weight:800;color:#141414;letter-spacing:-.6px;line-height:1;">icity</div><div style="position:absolute;top:2px;bottom:0;left:0;right:0;display:flex;align-items:flex-end;"><div style="width:100%;height:76%;background:#fff;"></div></div>';
-                    else if ("pink" === t.key)
-                      o +=
-                        '<div style="position:absolute;inset:0;background-image:url(&quot;' +
-                        _heartTile +
-                        '&quot;);background-size:32px 32px;"></div><div style="position:absolute;left:7px;right:7px;bottom:7px;height:52%;background:#fff;border-radius:5px;"></div>';
-                    else
-                      o +=
-                        '<div style="position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.6) 3px,transparent 3.5px);background-size:11px 11px;background-position:0 0;"></div><div style="position:absolute;left:8px;right:8px;bottom:8px;height:50%;background:#fff;border-radius:5px;"></div>';
-                    o += "</div>";
-                    if (a)
-                      o +=
-                        '<div style="position:absolute;top:4px;right:4px;width:18px;height:18px;background:#4a90e2;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;line-height:1;">✓</div>';
-                    o +=
-                      '<div style="margin-top:5px;font-size:12px;color:' +
-                      (a ? "#4a90e2" : "#888") +
-                      ";font-weight:" +
-                      (a ? "600" : "400") +
-                      ';">' +
-                      t.label +
-                      "</div>";
-                    i.innerHTML =
-                      '<div style="display:flex;flex-direction:column;align-items:center;">' +
-                      o +
-                      "</div>";
-                    i.addEventListener("click", function () {
-                      ((l = e), _(), p(s, l));
-                    });
-                    n.appendChild(i);
-                  }));
-              }
-              function h(t) {
-                if (o && c)
-                  (__akiniGuardHtml(c, '<img src="' + t + '" style="width:100%;display:block;" alt="日记图片">'),
-                    (o.style.display = "flex"));
-                else {
-                  var e = document.createElement("a");
-                  ((e.href = t),
-                    (e.download = "diary_" + Date.now() + ".png"),
-                    document.body.appendChild(e),
-                    e.click(),
-                    document.body.removeChild(e));
-                }
-              }
-                          })(),
-            document.querySelectorAll(".icity-nav-btn").forEach(function (t) {
-              c(t, function () {
-                window.akiniGoIcityTab(t.getAttribute("data-tab"));
-              });
-            }),
-            (window.akiniGoIcityTab = function (n) {
-              ((n = String(n)),
-                [1, 2, 3].forEach(function (t) {
-                  var e = document.getElementById("icityTab" + t);
-                  e && (e.style.display = t == n ? "flex" : "none");
-                }),
-                document.querySelectorAll(".icity-nav-btn").forEach(function (t) {
-                  var e = t.querySelector("span");
-                  if (e) {
-                    var i = t.getAttribute("data-tab") == n;
-                    ((e.style.color = i ? "#4a90e2" : "#aaa"), (e.style.fontWeight = i ? "600" : "400"));
-                  }
-                }));
-              var i = document.getElementById("icityTabTitle");
-              i && (i.textContent = "1" == n ? "我的日记" : "2" == n ? "发布" : "我的主页");
-              var a = document.getElementById("icityEditProfileBtn");
-              (a && (a.style.display = "3" == n ? "" : "none"), t(), "2" === n && e());
-            }));
-          var a = document.getElementById("icityPublishBtn"),
-            o = document.getElementById("icityWriteInput");
-          c(a, function () {
-            var e = o ? o.value.trim() : "";
-            if (e) {
-              var n = pt(),
-                i =
-                  (localStorage.getItem("akini_icity_my_nick"),
-                  localStorage.getItem("akini_icity_ta_nick"),
-                  localStorage.getItem("akini_icity_ta_avatar") || localStorage.getItem("akini_ta_avatar"),
-                  {
-                    id: Date.now() + "",
-                    author: "me",
-                    who: "me",
-                    text: e,
-                    ts: Date.now(),
-                    likes: 0,
-                    liked: !1,
-                    comments: [],
-                    likers: [],
-                  });
-              (n.push(i),
-                vt(n),
-                (function () {
-                  try {
-                    if (window.akiniTaPhoneCollectIcity) {
-                      var t =
-                        window.akiniContacts && window.akiniContacts.getActiveChatIdStrict
-                          ? window.akiniContacts.getActiveChatIdStrict()
-                          : null;
-                      window.akiniTaPhoneCollectIcity(t, e, i.ts, i.img ? [i.img] : null);
-                    }
-                  } catch (t) {}
-                })(),
-                window.scheduleTaLikeSoon && window.scheduleTaLikeSoon(i.id),
-                window.scheduleTaCommentSoon && window.scheduleTaCommentSoon(i.id),
-                (function () {
-                  try {
-                    if (window.akiniTriggerMomentAutoReply) {
-                      var t = window.akiniGetMomentReplyDelay
-                        ? window.akiniGetMomentReplyDelay()
-                        : 2e3 + 5e3 * Math.random();
-                      setTimeout(function () {
-                        window.akiniTriggerMomentAutoReply(i.id, "icity");
-                      }, t);
-                    }
-                  } catch (t) {}
-                })(),
-                o && (o.value = ""));
-              var a = document.getElementById("icityTab1"),
-                r = document.getElementById("icityTab2"),
-                c = document.getElementById("icityTab3");
-              (a && (a.style.display = "flex"),
-                r && (r.style.display = "none"),
-                c && (c.style.display = "none"),
-                document.querySelectorAll(".icity-nav-btn").forEach(function (t) {
-                  var e = t.querySelector("span");
-                  e &&
-                    ((e.style.color = "1" == t.getAttribute("data-tab") ? "#4a90e2" : "#aaa"),
-                    (e.style.fontWeight = "1" == t.getAttribute("data-tab") ? "600" : "400"));
-                }));
-              var s = document.getElementById("icityTabTitle");
-              (s && (s.textContent = "我的日记"), t());
-            } else alert("请输入日记内容");
-          });
-          var s = document.getElementById("icityActionSheet"),
-            l = document.getElementById("icityActionDelete"),
-            d = document.getElementById("icityActionPin"),
-            u = document.getElementById("icityActionCancel");
-          if (
-            (s &&
-              s.addEventListener("click", function (t) {
-                t.target === s && (s.style.display = "none");
-              }),
-            u)
-          ) {
-            function m() {
-              s && (s.style.display = "none");
-            }
-            u.addEventListener("click", function (t) {
-              m(t);
-            });
-          }
-          if (l) {
-            function w(e) {
-              var n = s._currentId,
-                removed = pt().find(function (t) {
-                  return String(t.id) === String(n);
-                });
-              (vt(
-                pt().filter(function (t) {
-                  return t.id != n;
-                }),
-              ),
-                window.__akiniRemoveMomentNotifs && window.__akiniRemoveMomentNotifs("icity", removed || n),
-                (s.style.display = "none"),
-                t());
-              var i = document.getElementById("icityDetailModal");
-              i && i._currentDiaryId == n && (i.style.display = "none");
-            }
-            l.addEventListener("click", function (t) {
-              w(t);
-            });
-          }
-          if (d) {
-            function g(e) {
-              var n = s._currentId,
-                i = pt(),
-                a = i.findIndex(function (t) {
-                  return t.id == n;
-                });
-              (a >= 0 && ((i[a].pinned = !i[a].pinned), vt(i)), (s.style.display = "none"), t());
-            }
-            d.addEventListener("click", function (t) {
-              g(t);
-            });
-          }
-          var f = document.getElementById("icityEditProfileBtn"),
-            y = document.getElementById("icityProfileEditModal"),
-            p = document.getElementById("icityProfileEditBack"),
-            _ = document.getElementById("icityProfileEditDone"),
-            h = document.getElementById("icityTaProfileBack");
-          function v(t) {
-            var e = r("akini_icity_profile_" + t, null),
-              n = window.akiniContacts ? window.akiniContacts.getContactById(t) : null,
-              i = localStorage.getItem("akini_icity_ta_nick") || "",
-              a = localStorage.getItem("akini_icity_ta_handle") || i,
-              o = !1;
-            if (n && window.akiniContacts) {
-              var c = window.akiniContacts.getContacts();
-              o = n.isDefault || (c.length > 0 && c[0].id === n.id);
-            }
-            return {
-              name: (e && e.name) || (o && i) || (n && n.name) || i || "对方",
-              handle: (e && e.handle) || (o && a) || (n && n.name) || a || i || "对方",
-              avatar: (e && e.avatar) || (n && n.avatar) || "",
-              bio: (e && e.bio) || "",
-            };
-          }
-          ((window.getIcityContactProfile = v),
-            (window._currentIcityContactId = null),
-            (window.showIcityTaProfile = function (t) {
-              if (window.akiniContacts) {
-                if (!t) {
-                  var e = window.akiniContacts.getContacts();
-                  t = (e[0] || {}).id;
-                }
-                if (t) {
-                  window._currentIcityContactId = t;
-                  var i = v(t),
-                    a = document.getElementById("icityTaProfileModal");
-                  if (a) {
-                    var o = a.querySelector(".icity-ta-bg-div");
-                    o &&
-                      ((o.style.backgroundImage = ""),
-                      (o.style.background = "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)"));
-                    var r = document.getElementById("icityTaProfileDiaries");
-                    r && (r.innerHTML = "");
-                    var c = document.getElementById("icityTaDiaryCount");
-                    c && (c.textContent = "0");
-                    var l = document.getElementById("icityTaAvatar3");
-                    if (l) {
-                      var _av = String(i.avatar || "").trim();
-                      if (!_av) {
-                        try {
-                          _av = String(localStorage.getItem("akini_contact_avatar_" + t) || "").trim();
-                        } catch (_e0) {}
-                      }
-                      var _h = "";
-                      if (!_av) {
-                        _h = window.__akiniLineAvatarImg ? window.__akiniLineAvatarImg() : "";
-                      } else if (0 === _av.indexOf("<img")) {
-                        _h = _av;
-                      } else if (
-                        0 === _av.indexOf("data:") ||
-                        0 === _av.indexOf("http") ||
-                        0 === _av.indexOf("blob:")
-                      ) {
-                        _h =
-                          '<img src="' +
-                          _av.replace(/"/g, "&quot;") +
-                          '" style="width:100%;height:100%;object-fit:cover;">';
-                      } else if (window.__akiniIsDefaultAvatarToken && window.__akiniIsDefaultAvatarToken(_av)) {
-                        _h = window.__akiniLineAvatarImg ? window.__akiniLineAvatarImg() : "";
-                      } else {
-                        _h = "<span>" + _av + "</span>";
-                      }
-                      l.innerHTML = _h;
-                      try {
-                        l.setAttribute("data-avatar-applied", _av);
-                      } catch (_e1) {}
-                    }
-                    var d = document.getElementById("icityTaNameDisplay");
-                    d && (d.textContent = i.name);
-                    var u = document.getElementById("icityTaHandleDisplay");
-                    u && (u.textContent = "@" + i.handle);
-                    var m = document.getElementById("icityTaBioDisplay");
-                    (m && (m.textContent = i.bio),
-                      ct("akini_icity_ta_bg_" + t, function (t) {
-                        var e = a.querySelector(".icity-ta-bg-div");
-                        e && t
-                          ? (__akiniGuardBg(e, t),
-                            e.style.setProperty("background-size", "cover", "important"),
-                            e.style.setProperty("background-position", "center center", "important"),
-                            e.style.setProperty("background-repeat", "no-repeat", "important"))
-                          : e &&
-                            ((e.style.backgroundImage = ""),
-                            (e.style.background =
-                              "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)"));
-                      }));
-                    var w = pt().filter(function (e) {
-                        return e.authorId === t || (e.author === i.name && !e.authorId);
-                      }).length,
-                      g = document.getElementById("icityTaDiaryCount");
-                    (g && (g.textContent = w),
-                      /* 先进界面再异步渲染日记列表：日记多/图大时同步渲染会阻塞主线程，
-                         表现为点击后要等一会儿才进界面 */
-                      (a.style.display = "flex"),
-                      requestAnimationFrame(function () {
-                        a.classList.add("show");
-                        setTimeout(function () {
-                          try {
-                            n("icityTaProfileDiaries", t);
-                          } catch (_e2) {}
-                        }, 30);
-                      }));
-                  }
-                }
-              }
-            }));
-          var k, b, S;
-          function x(t, e) {
-            var n = document.getElementById(t);
-            n &&
-              (e && (e.startsWith("data:") || e.startsWith("http"))
-                ? __akiniGuardHtml(
-                    n,
-                    '<img src="' + e + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">',
-                  )
-                : (n.textContent = e || ""));
-          }
-          function C() {
-            var t = document.getElementById("icityContactSelector");
-            if (t) {
-              t.style.display = "none";
-            }
-            if (window.akiniContacts) {
-              var e = window.akiniContacts.getContacts();
-              if (0 !== e.length) {
-                var n = "";
-                (e.forEach(function (t) {
-                  var e =
-                      t.id === window._icityEditContactId
-                        ? "border:2px solid #4a90e2;"
-                        : "border:2px solid transparent;",
-                    i = v(t.id).name || t.name || "对方";
-                  n +=
-                    '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;min-width:58px;" data-icity-edit-contact="' +
-                    t.id +
-                    '"><div style="width:44px;height:44px;border-radius:50%;background:#e8e8e8;overflow:hidden;display:flex;align-items:center;justify-content:center;' +
-                    e +
-                    '">' +
-                    zt(t.avatar, 44) +
-                    '</div><div style="font-size:11px;color:#555;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-                    Qt(i) +
-                    "</div></div>";
-                }),
-                  (t.innerHTML = n),
-                  t.querySelectorAll("[data-icity-edit-contact]").forEach(function (t) {
-                    t.addEventListener("click", function () {
-                      (E(),
-                        (window._icityEditContactId = this.getAttribute("data-icity-edit-contact")),
-                        A(window._icityEditContactId),
-                        C());
-                    });
-                  }));
-              } else t.innerHTML = '<div style="font-size:13px;color:#999;">暂无联系人</div>';
-            }
-          }
-          function E() {
-            var t = window._icityEditContactId;
-            if (t) {
-              var e = "akini_icity_profile_" + t,
-                n = r(e, {});
-              ((i = document.getElementById("icityTaNickInput")),
-                (a = document.getElementById("icityTaHandleInput")),
-                (o = document.getElementById("icityTaBioInput")));
-              (i && (n.name = i.value.trim()), a && (n.handle = a.value.trim()), o && (n.bio = o.value.trim()));
-              var c = JSON.stringify(n);
-              try {
-                localStorage.setItem(e, c);
-              } catch (t) {}
-              try {
-                window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet(e, c);
-              } catch (t) {}
-              _idbStore.set(e, c);
-            }
-          }
-          function A(t) {
-            var e = v(t),
-              n = document.getElementById("icityTaNickInput"),
-              i = document.getElementById("icityTaHandleInput"),
-              a = document.getElementById("icityTaBioInput");
-            (n && (n.value = e.name),
-              i && (i.value = e.handle),
-              a && (a.value = e.bio),
-              window.fillPreview("icityEditTaAvatarPreview", e.avatar || ""));
-            var o = document.getElementById("icityEditTaBgPreview");
-            ct("akini_icity_ta_bg_" + t, function (t) {
-              o && t
-                ? (__akiniGuardBg(o, t), (o.style.backgroundSize = "cover"))
-                : o &&
-                  ((o.style.backgroundImage = ""),
-                  (o.style.background = "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)"));
-            });
-          }
-          ((window.fillPreview = x),
-            (window._icityEditContactId = null),
-            f &&
-              c(f, function () {
-                if (((window._icityEditFromMyProfile = !0), y)) {
-                  var t = localStorage.getItem("akini_icity_my_nick") || localStorage.getItem("akini_my_name") || "",
-                    e = localStorage.getItem("akini_icity_my_handle") || t,
-                    n = localStorage.getItem("akini_icity_my_bio") || "",
-                    i = document.getElementById("icityMyNickInput"),
-                    a = document.getElementById("icityMyHandleInput"),
-                    o = document.getElementById("icityMyBioInput");
-                  (i && (i.value = t),
-                    a && (a.value = e || ""),
-                    o && (o.value = n),
-                    window.fillPreview(
-                      "icityEditMyAvatarPreview",
-                      localStorage.getItem("akini_my_avatar") || localStorage.getItem("akini_icity_my_avatar") || "",
-                    ));
-                  var r = document.getElementById("icityEditMyBgPreview");
-                  ct("akini_icity_my_bg", function (t) {
-                    r &&
-                      (t
-                        ? (__akiniGuardBg(r, t), (r.style.backgroundSize = "cover"))
-                        : ((r.style.backgroundImage = ""),
-                          (r.style.background =
-                            "linear-gradient(135deg,#f4f7fa 0%,#e9eef3 40%,#dde5ec 75%,#cfd9e3 100%)")));
-                  });
-                  var c = window.akiniContacts ? window.akiniContacts.getContacts() : [];
-                  ((window._icityEditContactId = c.length ? c[0].id : null),
-                    C(),
-                    window._icityEditContactId && A(window._icityEditContactId),
-                    y && ((y.style.display = "flex"), (y.style.visibility = "visible")));
-                }
-              }),
-            p &&
-              c(p, function (t) {
-                (y && ((y.style.display = "none"), (y.style.visibility = "hidden")),
-                  (window._icityEditFromMyProfile = !1),
-                  (window._icityEditContactId = null));
-              }),
-            h &&
-              c(h, function (t) {
-                var e = document.getElementById("icityTaProfileModal");
-                e && ((e.style.display = "none"), e.classList.remove("show"), (window._currentIcityContactId = null));
-              }),
-            _ &&
-              c(_, function (e) {
-                try {
-                  var n = document.getElementById("icityMyNickInput"),
-                    i = document.getElementById("icityMyHandleInput"),
-                    a = document.getElementById("icityMyBioInput");
-                  (n && n.value.trim() && rt("akini_icity_my_nick", n.value.trim()),
-                    i && rt("akini_icity_my_handle", i.value.trim()),
-                    a && rt("akini_icity_my_bio", a.value.trim()),
-                    E(),
-                    t(),
-                    y && ((y.style.display = "none"), (y.style.visibility = "hidden")),
-                    (window._icityEditFromMyProfile = !1),
-                    (window._icityEditContactId = null),
-                    window._renderIcity && window._renderIcity());
-                } catch (t) {
-                  (console.error("icity 个人设置保存失败", t), alert("保存失败，请稍后重试"));
-                }
-              }),
-            (k = "akini_icity_my_bg"),
-            (b = document.getElementById("icityEditMyBgBtn")),
-            (S = document.getElementById("icityMyBgInput")),
-            b &&
-              S &&
-              b.addEventListener("click", function (t) {
-                try {
-                  t.target !== S && (t.preventDefault(), S.click());
-                } catch (t) {}
-              }),
-            b &&
-              S &&
-              S.addEventListener("change", function () {
-                var t = this.files[0];
-                if (((this.value = ""), t)) {
-                  var e = new FileReader();
-                  ((e.onload = function (t) {
-                    try {
-                      (window._icityBgCache = window._icityBgCache || {})[k] = t.target.result;
-                    } catch (t) {}
-                    try {
-                      window.akiniStore &&
-                        window.akiniStore.memorySet &&
-                        window.akiniStore.memorySet(k, t.target.result);
-                    } catch (t) {}
-                    _idbStore.set(k, t.target.result, function () {
-                      try {
-                        localStorage.removeItem(k);
-                      } catch (t) {}
-                      try {
-                        window.akiniStore &&
-                          window.akiniStore.memorySet &&
-                          window.akiniStore.memorySet(k, t.target.result);
-                      } catch (t) {}
-                      try {
-                        (window._icityBgCache = window._icityBgCache || {})[k] = t.target.result;
-                      } catch (t) {}
-                    });
-                    var e = document.getElementById("icityEditMyBgPreview");
-                    e &&
-                      (k.indexOf("_bg") >= 0
-                        ? (__akiniGuardBg(e, t.target.result), (e.style.backgroundSize = "cover"))
-                        : __akiniGuardHtml(
-                            e,
-                            '<img src="' +
-                              t.target.result +
-                              '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">',
-                          ));
-                    var n = document.getElementById("icityMyBgArea");
-                    n &&
-                      (__akiniGuardBg(n, t.target.result),
-                      (n.style.backgroundSize = "cover"),
-                      (n.style.backgroundPosition = "center"));
-                  }),
-                    (e.onerror = function () {
-                      try {
-                        alert("图片读取失败，请换一张试试");
-                      } catch (t) {}
-                    }),
-                    e.readAsDataURL(t));
-                }
-              }));
-          var T = document.getElementById("icityEditTaBgBtn"),
-            M = document.getElementById("icityTaBgInput");
-          T &&
-            M &&
-            M.addEventListener("change", function () {
-              var t = this.files[0];
-              if (t && window._icityEditContactId) {
-                var e = new FileReader();
-                ((e.onload = function (t) {
-                  var e = "akini_icity_ta_bg_" + window._icityEditContactId;
-                  try {
-                    (window._icityBgCache = window._icityBgCache || {})[e] = t.target.result;
-                  } catch (t) {}
-                  try {
-                    window.akiniStore && window.akiniStore.memorySet && window.akiniStore.memorySet(e, t.target.result);
-                  } catch (t) {}
-                  _idbStore.set(e, t.target.result);
-                  var n = document.getElementById("icityEditTaBgPreview");
-                  n && (__akiniGuardBg(n, t.target.result), (n.style.backgroundSize = "cover"));
-                }),
-                  e.readAsDataURL(t));
-              }
-            });
-          var B = document.getElementById("icityEditTaAvatarBtn"),
-            L = document.getElementById("icityTaAvatarInput");
-          (B &&
-            L &&
-            B.addEventListener("click", function (t) {
-              try {
-                t.target !== L && (t.preventDefault(), L.click());
-              } catch (t) {}
-            }),
-            B &&
-              L &&
-              L.addEventListener("change", function () {
-                var t = this.files[0];
-                t &&
-                  window._icityEditContactId &&
-                  St(t, function (t) {
-                    if (t) {
-                      var e = window._icityEditContactId,
-                        n = "akini_icity_profile_" + e,
-                        i = r(n, {});
-                      if ((!i || !Object.keys(i).length) && !window.__akiniStorageRestored) return;
-                      i.avatar = t;
-                      var a = JSON.stringify(i);
-                      try {
-                        localStorage.setItem(n, a);
-                      } catch (t) {}
-                      (_idbStore.set(n, a),
-                        window.akiniContacts &&
-                          window.akiniContacts.updateContact &&
-                          window.akiniContacts.updateContact(e, {
-                            avatar: t,
-                          }));
-                      var o = document.getElementById("icityEditTaAvatarPreview");
-                      (o &&
-                        __akiniGuardHtml(
-                          o,
-                          '<img src="' + t + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">',
-                        ),
-                        C(),
-                        window._renderIcity && window._renderIcity(),
-                        "function" == typeof window._renderIcityContactProfiles &&
-                          window._renderIcityContactProfiles());
-                      try {
-                        var c = document.createElement("div");
-                        ((c.textContent = "头像已更新"),
-                          (c.style.cssText =
-                            "position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;z-index:9800;pointer-events:none"),
-                          document.body.appendChild(c),
-                          setTimeout(function () {
-                            c.remove();
-                          }, 1500));
-                      } catch (e) {}
-                    }
-                  });
-              }),
-            t());
         })(),
         window._akiniSetupBackup && window._akiniSetupBackup(),
         (window.__akiniVaultSave = function () {}),
@@ -18012,21 +14915,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             });
           }),
             t(localStorage.getItem("akini_bubble_color")));
-          const e = document.getElementById("inputSignature");
-          function n(t) {
-            (["desktopSignature", "homeSignature", "mainSignature", "subtitleText"].forEach((e) => {
-              const n = document.getElementById(e);
-              n && (n.innerText = t);
-            }),
-              localStorage.setItem("akini_signature", t));
-          }
-          if (e) {
-            e.addEventListener("input", function () {
-              n(this.value);
-            });
-            const t = localStorage.getItem("akini_signature");
-            t && ((e.value = t), n(t));
-          }
           const i = document.getElementById("inputFriendsSignature");
           function a(t) {
             const e = document.getElementById("friendsProfileSignature");
@@ -18038,34 +14926,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             });
             const t = localStorage.getItem("akini_friends_signature");
             t && ((i.value = t), a(t));
-          }
-          const o = document.getElementById("inputDayLabelBeautify");
-          function r(t) {
-            const e = document.getElementById("dayLabel");
-            (e && (e.innerText = t), localStorage.setItem("akini_day_label", t));
-          }
-          if (o) {
-            o.addEventListener("input", function () {
-              r(this.value);
-            });
-            const t = localStorage.getItem("akini_day_label");
-            t && ((o.value = t), r(t));
-          }
-          const c = document.getElementById("inputStartDateBeautify");
-          function s(t) {
-            if (!t) return;
-            const e = new Date(t),
-              n = new Date(),
-              i = Math.floor((n - e) / 864e5),
-              a = document.getElementById("dayNumber");
-            (a && (a.innerText = i >= 0 ? i : 0), localStorage.setItem("akini_start_date", t));
-          }
-          if (c) {
-            c.addEventListener("input", function () {
-              s(this.value);
-            });
-            const t = localStorage.getItem("akini_start_date");
-            t && ((c.value = t), s(t));
           }
           const l = document.getElementById("fileInputHomeBg");
           l &&
@@ -18434,10 +15294,8 @@ window.__akiniPatchAvatarCell = function (t, e) {
                         ? _vis("app-friends")
                         : "信箱" === _appName
                           ? _vis("app-mail")
-                          : "icity" === _appName
-                            ? _vis("icityArea")
-                            : "网易云" === _appName
-                              ? _vis("app-music")
+                          : "网易云" === _appName
+                            ? _vis("app-music")
                               : "陪伴" === _appName
                                 ? _vis("app-companion")
                                   : "商店" === _appName
@@ -19088,7 +15946,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 };
                 (t("akini_toggle_contactPokeToggle", "0"),
                   t("akini_toggle_contactFriendsToggle", "0"),
-                  t("akini_toggle_contactIcityToggle", "0"),
                   t("akini_toggle_contactMailToggle", "0"),
                   t("akini_toggle_emojiMixToggle", "0"));
                 var e = function (t, e, n, i, a) {
@@ -19098,7 +15955,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                     (localStorage.setItem(t, String(n)), localStorage.setItem(e, String(i)));
                 };
                 (e("akini_num_friendsPostMin", "akini_num_friendsPostMax", 30, 60, 1),
-                  e("akini_num_icityPostMin", "akini_num_icityPostMax", 30, 60, 1),
                   e("akini_num_activeMailMin", "akini_num_activeMailMax", 3, 6, 0.1),
                   e("akini_num_activeMsgMin", "akini_num_activeMsgMax", 5, 10, 0.1),
                   e("akini_num_replyDelayMin", "akini_num_replyDelayMax", 3, 7, 1),
@@ -19451,7 +16307,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             t("contactActiveMsgToggle", !1),
             t("contactShopToggle", !1),
             t("contactFriendsToggle", !1),
-            t("contactIcityToggle", !1),
             t("timestampToggle", !1),
             (function () {
               try {
@@ -19585,16 +16440,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                 def: "60",
               },
               {
-                id: "icityPostMin",
-                key: "akini_num_icityPostMin",
-                def: "30",
-              },
-              {
-                id: "icityPostMax",
-                key: "akini_num_icityPostMax",
-                def: "60",
-              },
-              {
                 id: "meaningfulNumbersInput",
                 key: "akini_meaningful_numbers",
                 def: "",
@@ -19628,9 +16473,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                       "akini_num_activeMsgMin" === t.key ||
                       "akini_num_activeMsgMax" === t.key ||
                       "akini_num_friendsPostMin" === t.key ||
-                      "akini_num_friendsPostMax" === t.key ||
-                      "akini_num_icityPostMin" === t.key ||
-                      "akini_num_icityPostMax" === t.key)
+                      "akini_num_friendsPostMax" === t.key)
                   ) {
                     if ("function" == typeof window._akiniRescheduleMail)
                       try {
@@ -19647,10 +16490,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                     if ("function" == typeof window._akiniRescheduleFriendsPost)
                       try {
                         window._akiniRescheduleFriendsPost();
-                      } catch (t) {}
-                    if ("function" == typeof window._akiniRescheduleIcityPost)
-                      try {
-                        window._akiniRescheduleIcityPost();
                       } catch (t) {}
                   }
                 }),
@@ -19683,7 +16522,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   }));
               }
             }),
-            ["inputSignature", "inputFriendsSignature", "inputDayLabelBeautify", "inputStartDateBeautify"].forEach(
+            ["inputFriendsSignature"].forEach(
               function (t) {
                 const e = document.getElementById(t);
                 e &&
@@ -19941,130 +16780,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             return !1;
           }
         }),
-        (function () {
-          var t = !1,
-            e = null;
-          function n() {
-            var t = parseFloat(localStorage.getItem("akini_num_icityPostMin") || "30"),
-              e = parseFloat(localStorage.getItem("akini_num_icityPostMax") || "60");
-            return (
-              (isNaN(t) || t < 1) && (t = 30),
-              (isNaN(e) || e < t) && (e = Math.max(t, 60)),
-              {
-                min: t,
-                max: e,
-              }
-            );
-          }
-          function a(t) {
-            try {
-              e && clearTimeout(e);
-            } catch (t) {}
-            if (window.__akiniToggleOn("contactIcityToggle", !1)) {
-              var i = n(),
-                a = i.min + Math.random() * Math.max(0, i.max - i.min),
-                r = Math.max(1e4, Math.floor(60 * a * 1e3));
-              console.log("[Akini iCity] 下次发布计划：", (r / 6e4).toFixed(1), "分钟后触发");
-              try {
-                localStorage.setItem("akini_next_icityPost", String(Date.now() + r));
-              } catch (t) {}
-              e = setTimeout(o, r);
-            } else
-              try {
-                localStorage.removeItem("akini_next_icityPost");
-              } catch (t) {}
-          }
-          function o() {
-            if (!t) {
-              t = !0;
-              try {
-                if (!window.__akiniToggleOn("contactIcityToggle", !1))
-                  return (window.__akiniPostLog && i("icity", "跳过：iCity开关关闭"), void a());
-                var e = 60 * n().min * 1e3 * 0.9,
-                  o = parseFloat(localStorage.getItem("akini_last_icityPost_run") || "0"),
-                  r = Date.now();
-                if (o > 0 && r - o < e) return (console.log("[Akini iCity] 距上次发布太近，跳过本次"), void a());
-                var c = parseFloat(localStorage.getItem("akini_next_icityPost") || "0") || 0,
-                  s = c > 0 && c <= r ? c : r;
-                (localStorage.setItem("akini_last_icityPost_run", String(r)),
-                  localStorage.setItem("akini_last_icityPost", String(r)));
-                var d = An(0);
-                if (d && (d = d.replace(/\n/g, " "))) {
-                  var u = window.akiniContacts ? window.akiniContacts.getContacts() : [],
-                    m = u.length ? u[Math.floor(Math.random() * u.length)] : null;
-                  if (!m) return void a();
-                  var w = m.id,
-                    g = getIcityContactProfile(m.id),
-                    f = g && g.name ? g.name : m.name,
-                    y = g && g.avatar ? g.avatar : m.avatar,
-                    p = pt();
-                  (window.__akiniPostLog && i("icity", "已发布：" + String(d || "").slice(0, 20)),
-                    p.push({
-                      id: s + "_" + Math.floor(1e3 * Math.random()),
-                      who: w,
-                      author: f,
-                      authorId: w,
-                      text: d,
-                      ts: s,
-                      likes: 0,
-                      likers: [],
-                      comments: [],
-                      liked: !1,
-                    }),
-                    vt(p),
-                    window._renderIcity && window._renderIcity(),
-                    window.renderIcityProfileDiaries &&
-                      window.renderIcityProfileDiaries("icityTaProfileDiaries", m.id));
-                  try {
-                    window.__akiniIncrFeatureUnread && window.__akiniIncrFeatureUnread("icity");
-                  } catch (t) {}
-                  ("function" == typeof window.showInAppNotif &&
-                    window.showInAppNotif({
-                      app: "icity",
-                      avatar: y,
-                      name: f,
-                      fullContent: !0,
-                      msg: d,
-                      onTap: function () {
-                        l("icityArea");
-                      },
-                    }),
-                    a());
-                } else (window.__akiniPostLog && i("icity", "跳过：日记内容为空"), a());
-              } catch (t) {
-                (console.error("[Akini iCity] 发布异常", t), a());
-              } finally {
-                t = !1;
-              }
-            }
-          }
-          ((window._akiniRescheduleIcityPost = function () {
-              try {
-                localStorage.removeItem("akini_next_icityPost");
-              } catch (t) {}
-              a();
-            }),
-            (function () {
-              try {
-                if (window.__akiniIcityCatchUpDone) return;
-                var t = parseFloat(localStorage.getItem("akini_next_icityPost") || "0") || 0;
-                t > 0 && Date.now() >= t
-                  ? ((window.__akiniIcityCatchUpDone = !0),
-                    console.log("[Akini iCity] 检测到离线到期，排期补发日记"),
-                    setTimeout(
-                      function () {
-                        try {
-                          o();
-                        } catch (t) {}
-                      },
-                      2500 + Math.floor(3e3 * Math.random()),
-                    ))
-                  : a();
-              } catch (t) {}
-            })());
-                                        ((window.scheduleTaLikeSoon = function (t) {}),
-            (window.scheduleTaCommentSoon = function (t) {}));
-        })(),
         (function () {
           function t(t, e) {
             if (t) {
@@ -21622,7 +18337,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                   [
                     "settingsArea",
                     "beautifyArea",
-                    "icityArea",
                     "wordbankOverlay",
                     "surveyListModal",
                     "surveyCreateModal",
@@ -23323,31 +20037,7 @@ window.__akiniPatchAvatarCell = function (t, e) {
         (window.__akiniBootComplete = !0),
         console.log("[Akini] 0825s build - DOMContentLoaded 执行完毕 ✅"));
     } catch (t) {}
-  var Mn, Bn, Ln, Dn, Pn, Nn, On, Rn;
-
-      (function () {
-                        try {
-          [
-            "appBtnChat",
-            "appBtnFriends",
-            "appBtnMusic",
-            "appBtnIcity",
-            "appBtnShop",
-            "settingsBtn",
-            "beautifyBtn",
-            "wordBtn",
-          ].filter(function (t) {
-            var e = document.getElementById(t);
-            return (e && e.onclick) || (e && e.getAttribute("data-bound"));
-          });
-          (window.akiniContacts && window.akiniContacts.getContacts().length,
-            window.AKR,
-            window._idbStore,
-            document.body.children.length);
-        } catch (t) {
-          t.message;
-        }
-      })();
+  var Mn, Ln, Dn, Pn, Nn, On, Rn;
   try {
       var Hn = null;
       function Fn() {
@@ -23420,7 +20110,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                               Lt();
                             } catch (t) {}
                             "function" == typeof window._renderPosts && window._renderPosts();
-                            "function" == typeof window._renderIcity && window._renderIcity();
                           };
                           if (window._akiniRestoreFromSnapshot) window._akiniRestoreFromSnapshot(done);
                           else done();
@@ -23478,24 +20167,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
                     }
                   }
                 } catch (t) {}
-                try {
-                  (yt && 0 !== yt.length) ||
-                    (window._idbStore &&
-                      window._idbStore.get &&
-                      window._idbStore.get("akini_icity_diaries", function (t) {
-                        var e =
-                          t ||
-                          localStorage.getItem("akini_icity_diaries") ||
-                          localStorage.getItem("akini_icity_diaries_backup");
-                        if (e) {
-                          try {
-                            var n = JSON.parse(e);
-                            Array.isArray(n) && n.length && kt(e, !0);
-                          } catch (t) {}
-                          "function" == typeof window._renderIcity && window._renderIcity();
-                        }
-                      }));
-                } catch (t) {}
               } catch (t) {}
             }
            }),
@@ -23505,9 +20176,6 @@ window.__akiniPatchAvatarCell = function (t, e) {
             (Fn(), Ut());
             try {
               dt && dt.length && gt(dt);
-            } catch (t) {}
-            try {
-              yt && yt.length && vt(yt);
             } catch (t) {}
           } catch (t) {}
         }, 6e5),

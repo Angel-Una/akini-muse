@@ -1,94 +1,3 @@
-/* 头像恢复与重绘 */
-
-(function () {
-  function restoreAvatar() {
-    var changed = false;
-    var my = localStorage.getItem("akini_my_avatar");
-    var myIc = localStorage.getItem("akini_icity_my_avatar");
-    if ((!my || my === "null" || my === "undefined") && myIc && myIc !== "null" && myIc !== "undefined") {
-      try {
-        localStorage.setItem("akini_my_avatar", myIc);
-        changed = true;
-      } catch (e) {}
-    }
-    var ta = localStorage.getItem("akini_ta_avatar");
-    var taIc = localStorage.getItem("akini_icity_ta_avatar");
-    if ((!ta || ta === "null" || ta === "undefined") && taIc && taIc !== "null" && taIc !== "undefined") {
-      try {
-        localStorage.setItem("akini_ta_avatar", taIc);
-        changed = true;
-      } catch (e) {}
-    }
-    if (changed) {
-      try {
-        window._renderIcity();
-        window.renderChatList();
-      } catch (e) {}
-    }
-  }
-  /* 等存储对账完成后再迁移旧 iCity 头像：
-     启动瞬间 memory/IDB 还没读回来，此时「新头像为空」可能只是假象，
-     直接把旧值写进去会把用户后来设置的新头像覆盖掉。 */
-  if (window.__akiniStorageRestored) {
-    restoreAvatar();
-  } else {
-    try {
-      window.addEventListener("akini-storage-restored", restoreAvatar, { once: true });
-    } catch (e) {
-      restoreAvatar();
-    }
-  }
-  function compress(file, cb) {
-    window.__akiniCropImageSquare(file, cb, 300);
-  }
-  document.addEventListener(
-    "change",
-    function (e) {
-      var t = e.target;
-      if (t && t.id === "icityEditMyAvatarInput") {
-        var file = t.files[0];
-        if (file) {
-          compress(file, function (data) {
-            try {
-              localStorage.setItem("akini_my_avatar", data);
-              localStorage.setItem("akini_icity_my_avatar", data);
-              localStorage.setItem("akini_s1_avatar", data);
-              localStorage.setItem("akini_avatar_left", data);
-              if (window._idbStore && window._idbStore.set) {
-                window._idbStore.set("akini_my_avatar", data);
-                window._idbStore.set("akini_icity_my_avatar", data);
-              }
-              if (window.akiniStore && window.akiniStore.memorySet) {
-                window.akiniStore.memorySet("akini_my_avatar", data);
-                window.akiniStore.memorySet("akini_icity_my_avatar", data);
-                window.akiniStore.memorySet("akini_s1_avatar", data);
-                window.akiniStore.memorySet("akini_avatar_left", data);
-              }
-              if (window.__akiniAvatarCache) window.__akiniAvatarCache.my = data;
-            } catch (err) {}
-            var p = document.getElementById("icityEditMyAvatarPreview");
-            if (p) {
-              p.innerHTML =
-                '<img src="' + data + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
-            }
-            try {
-              window.En(data);
-            } catch (e) {}
-            try {
-              window.updateChatPreview();
-            } catch (e) {}
-            try {
-              window.syncGlobalMyAvatar();
-            } catch (e) {}
-          });
-          t.value = "";
-        }
-      }
-    },
-    true,
-  );
-})();
-
 /* 背景图恢复 */
 
 (function () {
@@ -366,7 +275,7 @@
       var s1Av = pickImg("akini_s1_avatar") || pickImg("akini_my_avatar");
       if (s1Av) __akiniApplyAvatar("s1AvatarCircle", s1Av);
     } catch (e) {}
-    /* 聊天/音乐/icity 等背景由 core 的 applyBg 统一处理，这里在数据恢复后再触发一次 */
+    /* 聊天/音乐等背景由 core 的 applyBg 统一处理，这里在数据恢复后再触发一次 */
     try {
       if (typeof applyBg === "function") applyBg();
     } catch (e) {}

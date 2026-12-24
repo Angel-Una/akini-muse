@@ -136,15 +136,12 @@
     }
   }, 500);
 
-  /* 其余三个主动行为开关由 core 写入，这里负责在点击后重排 */
-  var WATCHED = ["contactActiveMsgToggle", "contactFriendsToggle", "contactIcityToggle", "contactMailToggle"];
+  /* 其余主动行为开关由 core 写入，这里负责在点击后重排 */
+  var WATCHED = ["contactActiveMsgToggle", "contactFriendsToggle", "contactMailToggle"];
   function _rearmAll() {
     restart();
     try {
       window._akiniRescheduleFriendsPost();
-    } catch (e) {}
-    try {
-      window._akiniRescheduleIcityPost();
     } catch (e) {}
     try {
       if (window.akiniMailEngine && window.akiniMailEngine.resetAutoSend) window.akiniMailEngine.resetAutoSend();

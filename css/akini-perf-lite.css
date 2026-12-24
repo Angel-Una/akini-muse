@@ -450,11 +450,7 @@ html body .settings-area [role="button"] {
 }
 
 #postList > *,
-#icityDiaryList > *,
-#icityMyProfileDiaries > *,
-#icityTaProfileDiaries > *,
 #friendsNotifList > *,
-#icityNotifList > *,
 #mailBody > *,
 #shopGrid > *,
 #shopOrderList > *,
@@ -462,8 +458,7 @@ html body .settings-area [role="button"] {
   content-visibility: auto;
   contain-intrinsic-size: auto 96px;
 }
-#postList > *,
-#icityDiaryList > * {
+#postList > * {
   contain-intrinsic-size: auto 260px;
 }
 

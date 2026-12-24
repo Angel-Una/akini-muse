@@ -287,29 +287,29 @@ window._akiniActiveMsgAction = null;
 })(),
   (function () {
     "use strict";
-    function t(t) {
-      return "icity" === t ? "akini_icity_notifications" : "akini_friends_notifications";
+    function t() {
+      return "akini_friends_notifications";
     }
-    function e(e) {
+    function e() {
       try {
-        var n = localStorage.getItem(t(e));
-        return (null == n && (n = localStorage.getItem(t(e) + "_backup")), JSON.parse(n || "[]"));
+        var n = localStorage.getItem(t());
+        return (null == n && (n = localStorage.getItem(t() + "_backup")), JSON.parse(n || "[]"));
       } catch (t) {
         return [];
       }
     }
-    function n(e, n) {
+    function n(e) {
       try {
-        var i = JSON.stringify(n);
-        localStorage.setItem(t(e), i);
+        var i = JSON.stringify(e);
+        localStorage.setItem(t(), i);
         try {
-          localStorage.setItem(t(e) + "_backup", i);
+          localStorage.setItem(t() + "_backup", i);
         } catch (t) {}
       } catch (t) {}
     }
     function notifMomentId(item) {
       if (!item) return "";
-      var id = item.momentId || item.postId || item.diaryId || item.targetId || "";
+      var id = item.momentId || item.postId || item.targetId || "";
       return String(id);
     }
     function removeMomentNotifs(app, moment) {
@@ -320,33 +320,23 @@ window._akiniActiveMsgAction = null;
           if (moment.ts != null) ids.push(String(moment.ts));
         } else if (moment != null && "" !== String(moment)) ids.push(String(moment));
         if (!ids.length) return;
-        var list = e(app);
+        var list = e();
         var kept = list.filter(function (item) {
           return ids.indexOf(notifMomentId(item)) < 0;
         });
         if (kept.length !== list.length) {
-          n(app, kept);
+          n(kept);
           window.__updateHomeBadges && window.__updateHomeBadges();
         }
       } catch (t) {}
     }
-    function findNotifMoment(app, id) {
+    function findNotifMoment(id) {
       var target = String(id == null ? "" : id);
       var list = [];
       try {
-        if ("icity" === app) {
-          list = window.__akiniGetIcity
-            ? window.__akiniGetIcity()
-            : JSON.parse(localStorage.getItem("akini_icity_diaries") || "[]");
-        } else {
-          list = (window.__akiniGetPosts ? window.__akiniGetPosts() : [])
-            .filter(function (item) {
-              return "icity" !== item.source;
-            })
-            .sort(function (a, b) {
-              return (b.ts || 0) - (a.ts || 0);
-            });
-        }
+        list = (window.__akiniGetPosts ? window.__akiniGetPosts() : []).slice().sort(function (a, b) {
+          return (b.ts || 0) - (a.ts || 0);
+        });
       } catch (t) {
         list = [];
       }
@@ -362,7 +352,7 @@ window._akiniActiveMsgAction = null;
       return { item: null, index: -1 };
     }
     function openMomentFromNotif(app, momentId) {
-      var modal = document.getElementById("icity" === app ? "icityNotifModal" : "friendsNotifModal");
+      var modal = document.getElementById("friendsNotifModal");
       if (modal) {
         modal.classList.remove("open");
         modal.style.display = "none";
@@ -370,29 +360,12 @@ window._akiniActiveMsgAction = null;
       var target = String(momentId == null ? "" : momentId);
       if (!target) return;
       try {
-        window.navTo && window.navTo("icity" === app ? "icity" : "friends");
+        window.navTo && window.navTo("friends");
       } catch (t) {}
       setTimeout(function () {
-        var found = findNotifMoment(app, target);
+        var found = findNotifMoment(target);
         if (!found.item) {
           window.__akiniToast && window.__akiniToast("对应动态已删除");
-          return;
-        }
-        if ("icity" === app) {
-          try {
-            window.akiniGoIcityTab && window.akiniGoIcityTab("1");
-          } catch (t) {}
-          if (window.openIcityDetail) {
-            window.openIcityDetail(found.item);
-            return;
-          }
-          var entries = document.querySelectorAll(".icity-diary-entry");
-          for (var i = 0; i < entries.length; i++) {
-            if (String(entries[i].getAttribute("data-diary-id")) === String(found.item.id)) {
-              entries[i].scrollIntoView({ behavior: "smooth", block: "center" });
-              return;
-            }
-          }
           return;
         }
         var requiredLimit = Math.max(30, Math.ceil((found.index + 1) / 30) * 30);
@@ -459,10 +432,10 @@ window._akiniActiveMsgAction = null;
         return 0;
       }
     }
-    function r(t) {
-      var n = document.getElementById("icity" === t ? "icityNotifBadge" : "friendsNotifBadge");
+    function r() {
+      var n = document.getElementById("friendsNotifBadge");
       if (n) {
-        var i = e(t).filter(function (t) {
+        var i = e().filter(function (t) {
           return !t.read;
         }).length;
         i > 0
@@ -485,40 +458,28 @@ window._akiniActiveMsgAction = null;
             n.style.setProperty("opacity", "0", "important"));
       }
     }
-    function o() {}
-    function c(t) {
-      var i = document.getElementById("icity" === t ? "icityNotifList" : "friendsNotifList");
+    function c() {
+      var i = document.getElementById("friendsNotifList");
       if (i) {
-        var a = e(t).slice().reverse();
+        var a = e().slice().reverse();
         if (((i.innerHTML = ""), a.length)) {
           a.forEach(function (e) {
             var n = document.createElement("div");
             n.style.cssText =
               "background:#fff;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent;border-bottom:1px solid #f0f0f0;";
-            var a = (function (t, e) {
+            var a = (function (id) {
                 try {
-                  if ("icity" === t) {
-                    for (
-                      var n = localStorage.getItem("akini_icity_diaries"), i = n ? JSON.parse(n) : [], a = 0;
-                      a < i.length;
-                      a++
-                    )
-                      if (String(i[a] && i[a].id) === String(e)) {
-                        var r = i[a];
-                        return { img: (r.images && r.images[0]) || "", text: (r.text || "").trim() };
-                      }
-                  } else
-                    for (var o = window.__akiniGetPosts ? window.__akiniGetPosts() : [], c = 0; c < o.length; c++)
-                      if (String(o[c] && o[c].id) === String(e)) {
-                        var s = o[c];
-                        return {
-                          img: s.img || (s.images && s.images[0]) || "",
-                          text: (s.text || s.content || "").trim(),
-                        };
-                      }
+                  for (var o = window.__akiniGetPosts ? window.__akiniGetPosts() : [], c = 0; c < o.length; c++)
+                    if (String(o[c] && o[c].id) === String(id)) {
+                      var s = o[c];
+                      return {
+                        img: s.img || (s.images && s.images[0]) || "",
+                        text: (s.text || s.content || "").trim(),
+                      };
+                    }
                 } catch (t) {}
                 return { img: "", text: "" };
-              })(t, e.momentId),
+              })(e.momentId),
               r =
                 "like" === e.type
                   ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;min-width:18px;min-height:18px;flex-shrink:0;display:inline-block;vertical-align:middle;"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>'
@@ -586,27 +547,27 @@ window._akiniActiveMsgAction = null;
               "</div></div>" +
               l),
               n.addEventListener("click", function () {
-                openMomentFromNotif(t, notifMomentId(e));
+                openMomentFromNotif("friends", notifMomentId(e));
               }),
               i.appendChild(n));
           });
           try {
             window.__akiniResolvePostImgs && window.__akiniResolvePostImgs(i);
           } catch (_nr) {}
-          var r = e(t),
+          var r = e(),
             o = !1;
           (r.forEach(function (t) {
             t.read || ((t.read = !0), (o = !0));
           }),
-            o && n(t, r),
+            o && n(r),
             window.__updateHomeBadges());
         } else
           i.innerHTML =
             '<div style="color:#999;text-align:center;padding:60px 20px;font-size:14px;">还没有新消息</div>';
       }
     }
-    function s(t) {
-      var e = document.getElementById("icity" === t ? "icityNotifModal" : "friendsNotifModal");
+    function s() {
+      var e = document.getElementById("friendsNotifModal");
       if (e) {
         try {
           e.style.setProperty("z-index", "2147483640", "important");
@@ -616,7 +577,7 @@ window._akiniActiveMsgAction = null;
         try {
           e.classList.add("open");
         } catch (t) {}
-        (c(t), (e.style.display = "flex"));
+        (c(), (e.style.display = "flex"));
       }
     }
     function l() {
@@ -625,14 +586,7 @@ window._akiniActiveMsgAction = null;
         !t.__bound &&
         ((t.__bound = 1),
         t.addEventListener("click", function (t) {
-          (t.preventDefault(), s("friends"));
-        }));
-      var e = document.getElementById("icityNotifBtn");
-      e &&
-        !e.__bound &&
-        ((e.__bound = 1),
-        e.addEventListener("click", function (t) {
-          (t.preventDefault(), s("icity"));
+          (t.preventDefault(), s());
         }));
       var n = document.getElementById("friendsNotifBack");
       n &&
@@ -647,24 +601,11 @@ window._akiniActiveMsgAction = null;
             t.style.display = "none";
           }
         }));
-      var i = document.getElementById("icityNotifBack");
-      i &&
-        !i.__bound &&
-        ((i.__bound = 1),
-        i.addEventListener("click", function () {
-          var t = document.getElementById("icityNotifModal");
-          if (t) {
-            try {
-              t.classList.remove("open");
-            } catch (t) {}
-            t.style.display = "none";
-          }
-        }));
     }
     ((window.__akiniPushNotif = function (t, i, a, r, o, c, s) {
       try {
-        if ("friends" !== t && "icity" !== t) return;
-        var l = e(t),
+        if ("friends" !== t) return;
+        var l = e(),
           d = {
             id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             type: i,
@@ -679,7 +620,7 @@ window._akiniActiveMsgAction = null;
           s && s.replyTo && (d.replyTo = s.replyTo),
           l.push(d),
           l.length > 100 && (l = l.slice(-100)),
-          n(t, l),
+          n(l),
           window.__updateHomeBadges && window.__updateHomeBadges());
       } catch (t) {}
     }),
@@ -720,26 +661,16 @@ window._akiniActiveMsgAction = null;
         } catch (t) {}
         try {
           var s =
-            e("friends").filter(function (t) {
+            e().filter(function (t) {
               return !t.read;
             }).length + a("friends");
           i("appBtnFriends", Math.max(0, s));
         } catch (t) {}
         try {
-          var l =
-            e("icity").filter(function (t) {
-              return !t.read;
-            }).length + a("icity");
-          i("appBtnIcity", Math.max(0, l));
-        } catch (t) {}
-        try {
           i("appBtnCompanion", a("companion"));
         } catch (t) {}
         try {
-          r("friends");
-        } catch (t) {}
-        try {
-          r("icity");
+          r();
         } catch (t) {}
         try {
           var _homeList = document.getElementById("app-chat-list");
@@ -777,9 +708,9 @@ window._akiniActiveMsgAction = null;
       }),
       "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", l) : l());
     setInterval(function () {
-      document.hidden || (o(), window.__updateHomeBadges && window.__updateHomeBadges());
+      document.hidden || (window.__updateHomeBadges && window.__updateHomeBadges());
     }, 3e4);
-    (window.__akiniOnVisible(function () { (o(), window.__updateHomeBadges()) }),
+    (window.__akiniOnVisible(function () { window.__updateHomeBadges(); }),
       setTimeout(window.__updateHomeBadges, 1200));
   })());
 /* 补发内容时间戳回写——离线期间应发的内容，时间用计划时间而非上线时间 */

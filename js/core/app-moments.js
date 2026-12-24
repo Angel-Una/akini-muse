@@ -18,22 +18,14 @@
     return null;
   }
 
-  // 朋友圈用微信设置的昵称头像；icity 用 icity 里设置的资料，两者不互通
-  function getContactName(contact, app) {
+  // 朋友圈使用微信设置的联系人昵称和头像
+  function getContactName(contact) {
     if (!contact) return "对方";
-    if (app === "icity" && window.getIcityContactProfile) {
-      var p = window.getIcityContactProfile(contact.id);
-      if (p && p.name) return p.name;
-    }
     return contact.name || "对方";
   }
 
-  function getContactAvatar(contact, app) {
+  function getContactAvatar(contact) {
     if (!contact) return "";
-    if (app === "icity" && window.getIcityContactProfile) {
-      var p = window.getIcityContactProfile(contact.id);
-      if (p && p.avatar) return p.avatar;
-    }
     return contact.avatar || "";
   }
 
@@ -125,34 +117,19 @@
 
   // ========== 数据读写 ==========
 
-  function getData(app) {
-    if (app === "icity") {
-      return window.__akiniGetIcity ? window.__akiniGetIcity() : [];
-    }
+  function getData() {
     return window.__akiniGetPosts ? window.__akiniGetPosts() : [];
   }
 
-  function saveData(app, data) {
+  function saveData(data) {
     try {
-      if (app === "icity") {
-        if (window.__akiniSaveIcity) window.__akiniSaveIcity(data);
-      } else {
-        if (window.__akiniSavePosts) window.__akiniSavePosts(data);
-      }
+      if (window.__akiniSavePosts) window.__akiniSavePosts(data);
     } catch (e) {}
   }
 
-  function render(app) {
+  function render() {
     try {
-      if (app === "icity") {
-        if (window._renderIcity) window._renderIcity();
-        if (window.renderIcityProfileDiaries) {
-          window.renderIcityProfileDiaries("icityMyProfileDiaries", "me");
-          window.renderIcityProfileDiaries("icityTaProfileDiaries", "ta");
-        }
-      } else {
-        if (window._renderPosts) window._renderPosts();
-      }
+      if (window._renderPosts) window._renderPosts();
     } catch (e) {}
   }
 
@@ -164,16 +141,15 @@
     return null;
   }
 
-  function notify(app, name, avatar, msg) {
+  function notify(name, avatar, msg) {
     try {
       if (window.showInAppNotif) {
         window.showInAppNotif({
-          app: app === "icity" ? "icity" : "朋友圈",
+          app: "朋友圈",
           avatar: avatar,
           name: name,
           fullContent: true,
           msg: msg,
-          onTap: function () {},
         });
       }
     } catch (e) {}
@@ -183,9 +159,9 @@
 
   // ========== 互动通知记录（消息中心数据源） ==========
 
-  function pushNotif(app, type, name, avatar, text, momentId, extra) {
+  function pushNotif(type, name, avatar, text, momentId, extra) {
     try {
-      var key = app === "icity" ? "akini_icity_notifications" : "akini_friends_notifications";
+      var key = "akini_friends_notifications";
       var list = [];
       try {
         list = JSON.parse(localStorage.getItem(key) || "[]");
@@ -211,32 +187,23 @@
     } catch (e) {}
   }
 
-  function likeMoment(moment, contact, app) {
-    var name = getContactName(contact, app);
+  function likeMoment(moment, contact) {
+    var name = getContactName(contact);
     var liked = false;
-    if (app === "icity") {
-      moment.likers = moment.likers || [];
-      if (moment.likers.indexOf(name) < 0) {
-        moment.likers.push(name);
-        moment.likes = (moment.likes || 0) + 1;
-        liked = true;
-      }
-    } else {
-      moment.likes = moment.likes || [];
-      if (moment.likes.indexOf(name) < 0) {
-        moment.likes.push(name);
-        liked = true;
-      }
+    moment.likes = moment.likes || [];
+    if (moment.likes.indexOf(name) < 0) {
+      moment.likes.push(name);
+      liked = true;
     }
     if (liked) {
       var preview = (moment.content || moment.text || "").replace(/\n/g, " ").slice(0, 30);
-      pushNotif(app, "like", name, getContactAvatar(contact, app), preview, moment.id);
+      pushNotif("like", name, getContactAvatar(contact), preview, moment.id);
     }
   }
 
-  function commentMoment(moment, contact, replyTo, app) {
-    var name = getContactName(contact, app);
-    var avatar = getContactAvatar(contact, app);
+  function commentMoment(moment, contact, replyTo) {
+    var name = getContactName(contact);
+    var avatar = getContactAvatar(contact);
 
     // 20% 概率附带该联系人专属表情包
     var stickers = getContactStickers(contact.id);
@@ -251,10 +218,9 @@
         ts: Date.now(),
       };
       if (replyTo) scomment.replyTo = replyTo;
-      if (app === "icity") scomment.avatar = avatar;
       moment.comments = moment.comments || [];
       moment.comments.push(scomment);
-      pushNotif(app, replyTo ? "reply" : "comment", name, avatar, "[表情包]", moment.id, {
+      pushNotif(replyTo ? "reply" : "comment", name, avatar, "[表情包]", moment.id, {
         sticker: st,
         replyTo: replyTo,
       });
@@ -274,18 +240,17 @@
       ts: Date.now(),
     };
     if (replyTo) comment.replyTo = replyTo;
-    if (app === "icity") comment.avatar = avatar;
 
     moment.comments = moment.comments || [];
     moment.comments.push(comment);
-    pushNotif(app, replyTo ? "reply" : "comment", name, avatar, text, moment.id, { replyTo: replyTo });
+    pushNotif(replyTo ? "reply" : "comment", name, avatar, text, moment.id, { replyTo: replyTo });
     return true;
   }
 
   // ========== 初始点赞/评论 ==========
 
-  function doInitialReply(momentId, app) {
-    var data = getData(app);
+  function doInitialReply(momentId) {
+    var data = getData();
     var moment = findMoment(data, momentId);
     if (!moment) return;
 
@@ -295,7 +260,7 @@
     var didAnything = false;
 
     contacts.forEach(function (contact) {
-      likeMoment(moment, contact, app);
+      likeMoment(moment, contact);
       didAnything = true;
     });
 
@@ -318,13 +283,12 @@
     }
     plan.forEach(function (p) {
       for (var ci = 0; ci < p.count; ci++) {
-        if (commentMoment(moment, p.contact, null, app)) {
+        if (commentMoment(moment, p.contact, null)) {
           didAnything = true;
           var _lc = moment.comments[moment.comments.length - 1];
           notify(
-            app,
-            getContactName(p.contact, app),
-            getContactAvatar(p.contact, app),
+            getContactName(p.contact),
+            getContactAvatar(p.contact),
             "评论了你的动态：" + (_lc.sticker ? "[表情包]" : String(_lc.text || "").slice(0, 20)),
           );
         }
@@ -332,27 +296,27 @@
     });
 
     if (didAnything) {
-      saveData(app, data);
-      render(app);
+      saveData(data);
+      render();
     }
   }
 
   // ========== 用户回复后再回复 ==========
 
-  function doReplyToUser(momentId, contactId, replyToName, app) {
-    var data = getData(app);
+  function doReplyToUser(momentId, contactId, replyToName) {
+    var data = getData();
     var moment = findMoment(data, momentId);
     if (!moment) return;
 
     var contact = getContactById(contactId);
     if (!contact) return;
 
-    if (commentMoment(moment, contact, replyToName, app)) {
-      saveData(app, data);
-      render(app);
+    if (commentMoment(moment, contact, replyToName)) {
+      saveData(data);
+      render();
       var _lc2 = moment.comments[moment.comments.length - 1];
       var _txt = _lc2.sticker ? "[表情包]" : String(_lc2.text || "");
-      notify(app, getContactName(contact, app), getContactAvatar(contact, app), "回复了你的评论：" + _txt.slice(0, 20));
+      notify(getContactName(contact), getContactAvatar(contact), "回复了你的评论：" + _txt.slice(0, 20));
     }
   }
 
@@ -376,30 +340,26 @@
 
   // ========== 暴露接口 ==========
 
-  window.akiniTriggerMomentAutoReply = function (momentId, app) {
+  window.akiniTriggerMomentAutoReply = function (momentId) {
     var delay = getMessageReplyDelay();
     setTimeout(function () {
-      doInitialReply(momentId, app);
+      doInitialReply(momentId);
     }, delay);
   };
 
-  // 用户评论/回复了朋友圈/iCity 后调用
+  // 用户评论/回复了朋友圈后调用
   // momentId: 动态 id
   // contactIdOrName: 被回复的联系人 id 或名字；若是动态作者则表示这是一条新评论
-  // app: 'friends' | 'icity'
-  window.akiniOnMomentUserReply = function (momentId, contactIdOrName, app) {
+  window.akiniOnMomentUserReply = function (momentId, contactIdOrName) {
     if (!momentId) return;
     var targetName = contactIdOrName || "";
     var contacts = getContacts();
     if (!contacts.length) return;
 
-    var data = getData(app);
+    var data = getData();
     var moment = findMoment(data, momentId);
     var authorName = moment ? moment.author || "" : "";
-    var myName =
-      app === "icity"
-        ? localStorage.getItem("akini_icity_my_nick") || localStorage.getItem("akini_my_name") || "我"
-        : localStorage.getItem("akini_my_name") || "我";
+    var myName = localStorage.getItem("akini_my_name") || "我";
 
     // 判断是否是“单独回复某条联系人评论”：targetName 不是动态作者，视为单独回复
     var isTopLevelComment = !targetName || (authorName && targetName === authorName);
@@ -411,7 +371,7 @@
         var delay = getMessageReplyDelay();
         setTimeout(
           function () {
-            doReplyToUser(momentId, contact.id, myName, app);
+            doReplyToUser(momentId, contact.id, myName);
           },
           delay + idx * 600 + Math.floor(Math.random() * 300),
         );
@@ -423,7 +383,7 @@
     var contact = getContactById(targetName);
     if (!contact) {
       for (var i = 0; i < contacts.length; i++) {
-        if (getContactName(contacts[i], app) === targetName || (contacts[i] && contacts[i].name === targetName)) {
+        if (getContactName(contacts[i]) === targetName || (contacts[i] && contacts[i].name === targetName)) {
           contact = contacts[i];
           break;
         }
@@ -433,12 +393,11 @@
 
     var delay = getMessageReplyDelay();
     setTimeout(function () {
-      doReplyToUser(momentId, contact.id, myName, app);
+      doReplyToUser(momentId, contact.id, myName);
     }, delay);
   };
 
-
   console.log(
-    "[akini-moments-engine] 朋友圈/iCity 点赞/评论引擎已加载（评论数量可调，20% 表情包评论，延迟=消息回复延迟）",
+    "[akini-moments-engine] 朋友圈点赞/评论引擎已加载（评论数量可调，20% 表情包评论，延迟=消息回复延迟）",
   );
 })();

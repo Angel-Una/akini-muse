@@ -31,7 +31,7 @@
              等于每启动一次就把几十 MB 文本重复写库一遍（旧代码还连跑 4 次），
              低端机重进时直接卡死/闪退 —— 已删除。
              图片键先按名字判断，未命中的键连字符串都不读。 */
-          /* 朋友圈 / iCity：旧版本把图片内联在整段 JSON 里，这里迁到 IDB 的「引用版」并清空 LS */
+          /* 朋友圈：旧版本把图片内联在整段 JSON 里，这里迁到 IDB 的「引用版」并清空 LS */
           if (_MEDIA_KEYS[k]) {
             var _mv = origGet ? origGet.call(rawLS, k) : rawLS.getItem(k);
             if (_mv && _mv.length > 40 * 1024) {
@@ -166,8 +166,6 @@
     akini_avatar_right: 1,
     akini_my_avatar: 1,
     akini_ta_avatar: 1,
-    akini_icity_my_avatar: 1,
-    akini_icity_ta_avatar: 1,
     akini_s1_avatar: 1,
     akini_music_bg: 1,
     akini_chat_bg: 1,
@@ -185,8 +183,6 @@
   // 带后缀的聊天背景/对方背景等：每个会话可独立设置聊天背景（akini_chat_bg_<chatId>）
   var _ESSENTIAL_IMG_PREFIXES = [
     "akini_chat_bg_",
-    "akini_icity_ta_bg_",
-    "akini_icity_my_bg_",
     "akini_contact_avatar_",
     "akini_music_custom_bg_",
     "akini_s1_",
@@ -198,14 +194,12 @@
     "akini_favs_",
   ];
   /* 轻量模式（主屏幕 PWA / 连续闪退）下不必在冷启动就把这些「进页面才用得到」的图片
-     全部读进内存：iCity 背景/ 表情包/ 聊天媒体/ 收藏/ 自定义音乐底图
+     全部读进内存：表情包/ 聊天媒体/ 收藏/ 自定义音乐底图
      在各自页面都有异步回填（loadBgFromStorage / ct / __akiniMedia.get / _stkRead）。
      头像、首页背景等首屏必需的图不在此列，仍随文本批次同步恢复。
      注意：akini_chat_bg_ 已从延迟列表移除——聊天背景是「点进聊天就必须立刻看到」的关键图，
      延迟恢复会导致每次重进网站打开聊天都闪空白。 */
   var _LITE_DEFER_IMG_PREFIXES = [
-    "akini_icity_ta_bg_",
-    "akini_icity_my_bg_",
     "akini_stickers_",
     "akini_media_",
     "akini_favs_",
@@ -236,7 +230,6 @@
     akini_mail_sent: 1,
     akini_mail_received: 1,
     akini_posts: 1,
-    akini_icity_diaries: 1,
     akini_shop_orders: 1,
     akini_shop_products: 1,
     akini_surveys: 1,
@@ -302,7 +295,6 @@
   var _KEEP_IN_LS_PREFIXES = [
     "akini_contacts",
     "akini_settings_",
-    "akini_icity_",
     "akini_chat_bg_",
     "akini_home_bg",
     "akini_bg",
@@ -469,8 +461,6 @@
   var IMG_EXACT = {
     akini_my_avatar: 1,
     akini_ta_avatar: 1,
-    akini_icity_my_avatar: 1,
-    akini_icity_ta_avatar: 1,
     akini_home_bg: 1,
     akini_bg_img: 1,
     akini_cover_img: 1,
@@ -478,8 +468,6 @@
     akini_call_bg: 1,
     akini_callmini_bg: 1,
     akini_chat_bg: 1,
-    akini_icity_my_bg: 1,
-    akini_icity_ta_bg: 1,
     akini_music_bg: 1,
     akini_s1_cover: 1,
     akini_s1_photo: 1,
@@ -495,8 +483,6 @@
   var IMG_PREFIXES = [
     "akini_contact_avatar_",
     "akini_chat_bg_",
-    "akini_icity_ta_bg_",
-    "akini_icity_my_bg_",
     "akini_media_",
     "akini_stickers_",
     "akini_net_",
@@ -751,7 +737,7 @@
     if (v.indexOf("data:") === 0) return true;
     if (v.indexOf("data:image/") < 0 && v.indexOf("data:video/") < 0 && v.indexOf("data:audio/") < 0)
       return false;
-    return /^(?:akini_(?:stickers_|favs_|media_|chat_history_)|akini_posts|akini_icity_diaries)/.test(String(k));
+    return /^(?:akini_(?:stickers_|favs_|media_|chat_history_)|akini_posts)/.test(String(k));
   }
   function _mediaUnlink(entry) {
     if (entry.prev) entry.prev.next = entry.next;
@@ -925,7 +911,7 @@
     _mediaRevQ.push(fp);
     while (_mediaRevQ.length > 512) delete _mediaRev[_mediaRevQ.shift()];
   }
-  var _MEDIA_KEYS = { akini_posts: 1, akini_posts_backup: 1, akini_icity_diaries: 1, akini_icity_diaries_backup: 1 };
+  var _MEDIA_KEYS = { akini_posts: 1, akini_posts_backup: 1 };
   var _DATAURL_RE = /^data:(?:image|video)\//;
   function _mediaRemember(id, d) {
     if (_mediaMem[id]) return;
@@ -1020,7 +1006,7 @@
       settled = 0,
       total = q.length,
       done = 0;
-    /* 启动期展开预算：朋友圈/iCity 图片会无限增长，全量换回 dataURL 等于把所有
+    /* 启动期展开预算：朋友圈图片会无限增长，全量换回 dataURL 等于把所有
        照片常驻内存（移动端首屏前就被杀进程）。只展开最近的一部分，剩余保留
        akini-ref:，由渲染层用 akiniStore.mediaGet 按需取图。 */
     var _EXPAND_CAP = _safeBoot ? 2 * 1024 * 1024 : _bootTight ? 4 * 1024 * 1024 : 8 * 1024 * 1024,
@@ -1345,7 +1331,7 @@
         _preRestorePending[k] = v;
       } else {
         queueIdbWrite(k, v);
-        /* 大体积关键文本（含图动态/日记/邮件）立即落 IDB，不等 500ms 防抖，防止退出丢数据 */
+        /* 大体积关键文本（含图动态/邮件）立即落 IDB，不等 500ms 防抖，防止退出丢数据 */
         if (isImgKey(k) || v.length > 200 * 1024) flushIdbQueue();
       }
     }
@@ -1354,8 +1340,6 @@
     if (
       k === "akini_my_avatar" ||
       k === "akini_ta_avatar" ||
-      k === "akini_icity_my_avatar" ||
-      k === "akini_icity_ta_avatar" ||
       k === "akini_avatar_left" ||
       k === "akini_avatar_right" ||
       k === "akini_s1_avatar" ||
@@ -1569,7 +1553,7 @@
            非关键图（表情包/媒体/收藏等）仍延后空闲水合，避免抢占首屏主线程。 */
         targets.forEach(function (k) {
           var _ksf = String(k);
-          /* 外置媒体 akini_mref_* 只在 _expandMedia 渲染朋友圈/iCity 时按需读取，
+          /* 外置媒体 akini_mref_* 只在 _expandMedia 渲染朋友圈时按需读取，
              启动期不读、不驻留，避免几百张图的 dataURL 在首屏前逐个反序列化。 */
           if (_ksf.indexOf("akini_mref_") === 0) {
             window.__akiniDeferredKeys[k] = 1;
@@ -1768,14 +1752,11 @@ window.__akiniRestoreSettled = true;
                      同步读（__wbRead → memoryGet → localStorage）两层都拿不到值，
                      字卡库就会随机显示为空，看起来就是"内容莫名其妙消失"。 */
                   _isEssentialTextKey(_ks2) ||
-                  /* 朋友圈/iCity 是用户的核心内容：绝不能被内存预算判为「大键」而跳过驻留，
+                  /* 朋友圈是用户的核心内容：绝不能被内存预算判为「大键」而跳过驻留，
                      否则界面同步读到空 → 看起来"帖子凭空消失"（媒体已经外置，体积可控） */
                   _ks2.indexOf("akini_posts") === 0 ||
-                  _ks2.indexOf("akini_icity_diaries") === 0 ||
                   _ks2.indexOf("akini_my_avatar") === 0 ||
                   _ks2.indexOf("akini_ta_avatar") === 0 ||
-                  _ks2.indexOf("akini_icity_my_avatar") === 0 ||
-                  _ks2.indexOf("akini_icity_ta_avatar") === 0 ||
                   _ks2.indexOf("akini_s1_avatar") === 0 ||
                   _ks2.indexOf("akini_home_bg") === 0 ||
                   _ks2.indexOf("akini_bg") === 0 ||
@@ -1788,13 +1769,11 @@ window.__akiniRestoreSettled = true;
                   /* 首屏/首交互就要立刻看到的背景与头像：不能因为「超过 4MB 或预算已满」
                      就被标记为 deferred 跳过驻留。否则冷启动后点进聊天/通话，ee/ct 同步读
                      拿不到值 → 走异步 IDB → 背景晚几十~几百 ms 才上屏，就是用户看到的
-                     “每次重进网站点开对话框背景都要闪一下”。聊天/通话/城市/iCity 每会话
-                     独立背景、联系人头像都在此列；表情包/媒体/收藏仍走预算与按需水合。 */
+                     “每次重进网站点开对话框背景都要闪一下”。聊天/通话背景、
+                     联系人头像都在此列；表情包/媒体/收藏仍走预算与按需水合。 */
                   _ks2.indexOf("akini_chat_bg_") === 0 ||
                   _ks2.indexOf("akini_call_bg") === 0 ||
                   _ks2.indexOf("akini_callmini_bg") === 0 ||
-                  _ks2.indexOf("akini_icity_ta_bg_") === 0 ||
-                  _ks2.indexOf("akini_icity_my_bg_") === 0 ||
                   _ks2.indexOf("akini_contact_avatar_") === 0 ||
                   _ks2.indexOf("akini_day_bg") === 0 ||
                   _ks2.indexOf("akini_anniv_bg") === 0 ||
@@ -2051,7 +2030,7 @@ _reconciledKeys = {};
                 idbGet(k, function (_v) {
                   if (_v != null && _v !== "" && _v !== "[]" && _v !== "{}" && _v !== "null") {
                     memSet(k, _v);
-                    /* 朋友圈/iCity 媒体键：_v 是展开后的完整 dataURL JSON（可到几十 MB），
+                    /* 朋友圈媒体键：_v 是展开后的完整 dataURL JSON（可到几十 MB），
                        绝不能整段写回 localStorage —— 手机配额只有 5MB，每次启动都会抛配额异常、
                        并在主线程上多复制几遍巨型字符串（重进卡死/闪退的主因之一）。
                        这些键的正文只在内存 + IndexedDB，写入路径本来就 removeItem(k)。 */
@@ -2658,7 +2637,7 @@ window.__akiniRestoreSettled = true;
 
   var SKIP_RE = /^(akini_next_|akini_last_)/;
   /* 大体积动态数据：只走 IDB 原键 + 内存，不重复进周期快照 */
-  var HOT_SKIP_RE = /^(akini_posts|akini_icity_diaries|akini_mail_sent|akini_mail_received)$/;
+  var HOT_SKIP_RE = /^(akini_posts|akini_mail_sent|akini_mail_received)$/;
   var SKIP_EXACT = {
     akini_ls_dirty: 1,
     akini_localstorage_snapshot: 1,
@@ -2668,7 +2647,7 @@ window.__akiniRestoreSettled = true;
   };
   // 视觉关键图片：优先进入 LS 小快照（但受 IMG_LS_MAX 限制）
   var PRIORITY_IMG_RE =
-    /^(akini_(home_bg|bg_img|cover_img|s1_cover|s1_photo|s2_cover|s2_day_bg|day_bg|my_avatar|ta_avatar|icity_my_avatar|icity_ta_avatar|chat_bg|music_bg|music_player_bg|polaroid_photo|friends_bg|call_bg|callmini_bg))|(akini_contact_avatar_)|(akini_chat_bg_)/;
+    /^(akini_(home_bg|bg_img|cover_img|s1_cover|s1_photo|s2_cover|s2_day_bg|day_bg|my_avatar|ta_avatar|chat_bg|music_bg|music_player_bg|polaroid_photo|friends_bg|call_bg|callmini_bg))|(akini_contact_avatar_)|(akini_chat_bg_)/;
 
   function store() {
     return window.akiniStore || null;
@@ -2775,7 +2754,7 @@ window.__akiniRestoreSettled = true;
       }
       var sv = v;
       if (isImg(k)) return;
-      /* 带图朋友圈/iCity/邮件这类大文本，原始副本已经在 IndexedDB 里，
+      /* 带图朋友圈/邮件这类大文本，原始副本已经在 IndexedDB 里，
          再复制一份进 20s 周期快照只会让每次 stringify 多背几 MB（低端机卡顿/闪退主因）。
          超过 900KB 的直接不参与快照，交付权威副本仍由 IDB 原键承担。 */
       if (HOT_SKIP_RE.test(k) && sv.length > 900 * 1024) return;
