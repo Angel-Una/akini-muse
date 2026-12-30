@@ -288,7 +288,7 @@
       } catch (e) {}
       _idbReadRaw(k, function (v) {
         var hist = mem || v || "";
-        /* IDB 里可能是数组 JSON：导出仍还原成 HTML，兼容旧版导入 */
+        /* IDB 里可能是数组 JSON：导出仍转回 HTML，兼容旧版导入 */
         if (hist && hist.charAt(0) === "[") {
           try {
             var _a = JSON.parse(hist);

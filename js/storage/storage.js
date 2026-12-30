@@ -475,7 +475,7 @@
     akini_s2_day_bg: 1,
     akini_music_player_bg: 1,
     akini_polaroid_photo: 1,
-    /* 纪念日底图：必须和 other 背景图一样被当作图片键处理（时间戳校验/IDB 镜像/按需恢复），
+    /* 纪念日底图：和其它图片键走同一套处理（时间戳校验/IDB 镜像/按需恢复），
        否则新图会被存储层当成普通大文本，恢复时被更早的旧值判为「旧图」→ 过一段时间底图回退 */
     akini_day_bg: 1,
     akini_anniv_bg: 1,
@@ -1038,7 +1038,7 @@
       finish();
       return;
     }
-    /* 并发上限 4：几百张图一次性并发读会把内存顶起来（低端机闪退） */
+    /* 并发上限 4：大量图片同时并发读会把内存顶起来（低端机闪退） */
     function pump() {
       while (running < 4 && q.length) {
         if (_expanded >= _EXPAND_CAP) {
@@ -1283,7 +1283,7 @@
     if (isBigVal(v)) {
       if (isImgKey(k)) {
         /* 图片全量迁移：不写 localStorage，只进内存镜像 + IndexedDB。
-           小图/大图一视同仁，LS 配额全部留给文字/名字/设置。 */
+           所有尺寸的图片都只登记引用，LS 配额全部留给文字/名字/设置。 */
         lsRemoveRaw(k);
       } else if (_isEssentialTextKey(k)) {
         var _txtLsOk = false;

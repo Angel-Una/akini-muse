@@ -125,27 +125,35 @@ function __akiniCapHistory(html, t, maxRows) {
   (window.__akiniSilentUrl = function () {
     try {
       if (window.__akiniSilentBlobUrl) return window.__akiniSilentBlobUrl;
-      var t = 8e3,
-        e = new ArrayBuffer(4800044),
-        n = new DataView(e),
-        i = function (t, e) {
-          for (var i = 0; i < e.length; i++) n.setUint8(t + i, e.charCodeAt(i));
+      /* 16bit / 22.05kHz / 单声道 / 15 秒，循环播放时听不出接缝。
+         采样值取 ±1 LSB 的极低抖动而不是全零：
+         全零音频在部分系统上会被判定为“无声流”而提前结束音频会话，
+         1 LSB 的抖动听感上依然完全无声，但能稳定占住后台音频会话。 */
+      var rate = 22050,
+        seconds = 15,
+        samples = rate * seconds,
+        dataBytes = samples * 2,
+        buf = new ArrayBuffer(44 + dataBytes),
+        view = new DataView(buf),
+        writeStr = function (off, s) {
+          for (var k = 0; k < s.length; k++) view.setUint8(off + k, s.charCodeAt(k));
         };
+      (writeStr(0, "RIFF"),
+        view.setUint32(4, 36 + dataBytes, !0),
+        writeStr(8, "WAVEfmt "),
+        view.setUint32(16, 16, !0),
+        view.setUint16(20, 1, !0),
+        view.setUint16(22, 1, !0),
+        view.setUint32(24, rate, !0),
+        view.setUint32(28, rate * 2, !0),
+        view.setUint16(32, 2, !0),
+        view.setUint16(34, 16, !0),
+        writeStr(36, "data"),
+        view.setUint32(40, dataBytes, !0));
+      for (var i = 0; i < samples; i++) view.setInt16(44 + i * 2, (i >> 7) & 1 ? 1 : -1, !0);
       return (
-        i(0, "RIFF"),
-        n.setUint32(4, 4800036, !0),
-        i(8, "WAVEfmt "),
-        n.setUint32(16, 16, !0),
-        n.setUint16(20, 1, !0),
-        n.setUint16(22, 1, !0),
-        n.setUint32(24, t, !0),
-        n.setUint32(28, 2 * t, !0),
-        n.setUint16(32, 2, !0),
-        n.setUint16(34, 16, !0),
-        i(36, "data"),
-        n.setUint32(40, 48e5, !0),
         (window.__akiniSilentBlobUrl = URL.createObjectURL(
-          new Blob([e], {
+          new Blob([buf], {
             type: "audio/wav",
           }),
         )),

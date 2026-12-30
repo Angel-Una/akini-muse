@@ -13,7 +13,7 @@
     });
   }
 
-  // 记录最近活跃时间，用于离线补发来信时还原"离线期间"的时间段
+  // 记录最近活跃时间，用于离线补发来信时回填"离线期间"的时间段
   function markActive() {
     if (document.hidden) return;
     try {
@@ -123,7 +123,7 @@
           var recv = getReceived();
           recv.push({
             content: s.replyContent || genReplyText() || genLetter(),
-            // 用回信预约时间作为显示时间，还原"离线期间"对方回信的时间段
+            // 用回信预约时间作为显示时间，回填"离线期间"对方回信的时间段
             date: fmtDateAt(s.replyTime),
             ts: s.replyTime,
             from: s.replyFromName || s.to || "对方",
@@ -270,7 +270,7 @@
     } catch (e) {}
   }
 
-  // 投递一封主动来信；ts 为计划发送时间（离线补发时用它还原"离线期间"的时间）
+  // 投递一封主动来信；ts 为计划发送时间（离线补发时用它回填"离线期间"的时间）
   function deliverActiveLetter(ts) {
     var c = window.__akiniDefaultContact ? window.__akiniDefaultContact() : null;
     if (!c && window.akiniContacts) {

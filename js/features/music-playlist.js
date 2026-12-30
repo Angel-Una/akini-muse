@@ -39,7 +39,7 @@
       window._renderPlaylist();
     } catch (e) {}
     sheet.style.display = "flex";
-    /* 打开后定位到正在播放的歌曲（图一行为：当前曲滚动到可视区中部） */
+    /* 打开后定位到正在播放的歌曲（当前曲滚动到可视区中部） */
     setTimeout(function () {
       try {
         var box = document.getElementById("musicPlaylistContainer");

@@ -143,7 +143,7 @@
     });
   }
 
-  /* 导入聊天记录：不再把 mediaStore 里的图片还原成内联 base64（单条会话可到几十 MB，
+  /* 导入聊天记录：不再把 mediaStore 里的图片转回内联 base64（单条会话可到几十 MB，
      手机导入必闪退）。直接改写成运行时本来就会用的 data-mh 占位 + 外置媒体，
      并把媒体写进 akini_media_ 的 IDB 键，渲染时按需取图。 */
   function rewriteImgTag(tag, hash, ph) {
@@ -193,7 +193,7 @@
         state.map.set(str, id);
         state.store[id] = str;
       }
-      // __raw 标记该值原本是普通字符串（data URL），导入时应还原为字符串而非 JSON
+      // __raw 标记该值原本是普通字符串（data URL），导入时应转回字符串而非 JSON
       return JSON.stringify({ __mRef: id, __raw: true });
     }
     try {
@@ -208,14 +208,14 @@
   function processLocalStorageValueForImport(str, store, key) {
     if (str == null) return str;
     if (typeof str !== "string") return str;
-    /* 聊天记录：导出时用正则抽走了内嵌 data URL，这里反向还原，不 JSON.parse。
+    /* 聊天记录：导出时用正则抽走了内嵌 data URL，这里反向转回，不 JSON.parse。
        注意用带外置的版本：图片改写成 data-mh 占位，绝不把几十 MB base64 塞回历史。 */
     if (key && key.indexOf("akini_chat_history_") === 0) {
       return importChatHistory(str, store);
     }
     try {
       var parsed = JSON.parse(str);
-      // 原本就是 data URL 字符串的值，直接还原为 data URL 字符串
+      // 原本就是 data URL 字符串的值，直接转回 data URL 字符串
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.__mRef && parsed.__raw === true) {
         var blob = store[parsed.__mRef];
         return blob !== undefined && blob !== null ? String(blob) : str;

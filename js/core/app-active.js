@@ -1,6 +1,6 @@
-/* 联系人主动发消息：一个自续期的 setTimeout 串到底，与 ZY 的写法一致。
+/* 联系人主动发消息：一个自续期的 setTimeout 串到底。
    开关或间隔变化时重新开一轮，新间隔立即生效；不再把"下次时间"存进 localStorage，
-   否则改间隔/重开开关时会继续沿用旧排期，出现"超过设置时间一条都不发"。 */
+   否则改间隔/重开开关时会继续使用旧排期，出现"超过设置时间一条都不发"。 */
 (function () {
   "use strict";
   if (window.__akiniActiveEngineReady) return;

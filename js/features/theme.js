@@ -1118,7 +1118,7 @@
       }
     }
     setTimeout(_retryLoadIcons, 0);
-    // 从后台切回/页面恢复时重新应用自定义图标，防止被 DOM 重建还原
+    // 从后台切回/页面恢复时重新应用自定义图标，防止被 DOM 重建覆盖
     function _reapplyIcons() {
       try {
         saveOriginalIcons();

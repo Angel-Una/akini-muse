@@ -201,7 +201,7 @@ html body #app-chat .chat-body .msg-row .bubble.music-recommend-bubble > .bubble
 }
 
 /* akini-ticket-style */
-/* 飞机票精准还原图三样式：白底圆角卡片，虚线+小飞机水平居中朝右，下方飞行时长 */
+/* 飞机票卡片：白底圆角卡片，虚线+小飞机水平居中朝右，下方飞行时长 */
 #ticketStrip, .ticket-strip {
   display: flex;
   align-items: center;

@@ -972,7 +972,7 @@
     _srvBindGroupModal();
   }
 
-  /* 字卡库【问卷】Tab 原生渲染，完全复刻表情包联系人横条逻辑（无我的，每个联系人独立问卷，右上角新增进创建问卷） */
+  /* 字卡库【问卷】Tab 原生渲染，以消息 Tab 的联系人横条方式渲染（无我的，每个联系人独立问卷，右上角新增进创建问卷） */
   function renderSurveyWbTab(_keep) {
     var box = _wbSrvPanel();
     if (!box) return;
